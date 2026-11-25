@@ -68,28 +68,45 @@ compiles without changes; `Image` is added as an alias of `PlotImg`.
 
 ### 4.2 Stays in `TPlotImage`
 
-`FState, FDragAction, FGridMask, FMarkerList, FAxesMarkers, FBoxMarkers, FEdgeMarkers,
-FPlots, FPlotIndex, FDigitThread, FStartPi, FCurrentDigitMode`, edition-mode/drag fields,
-`OnStateChanged, OnActivePlot*, OnActiveCurve*`, and every plot/curve/axes/box/grid/digitize
-method (`Digitize*, AdjustCurve, Smooth, Interpolate, CorrectCurve, RemoveGrid, UndistortImage,
-Add/Delete/Move Plot and Curve, Undo/Redo, Axes/Box properties, ConvertCoords`, ...).
+`FState, FMarkerList, FAxesMarkers, FPlots, FPlotIndex, FDigitThread, FStartPi,
+FCurrentDigitMode`, edition-mode fields, `OnStateChanged, OnActivePlot*, OnActiveCurve*`, and
+every plot/curve/axes/digitize method (`Digitize*, AdjustCurve, Smooth, Interpolate,
+CorrectCurve, Add/Delete/Move Plot and Curve, Undo/Redo, Axes properties, ConvertCoords`, ...).
+
+### 4.2.1 Box and grid removal (shared)
+
+The perspective box (`Box`, box/edge markers, drag actions, `UndistortImage`) and grid
+removal (`GridMask`, `SwitchGrid`, `MergeGridMask`, `RemoveGrid`) live in `TImageViewer`, so
+plots and maps both use them. The viewer owns one box; `TPlotImage` overrides the hooks
+below to use the box of the active plot and the polar grid of its scale.
+
+| Hook | Default | `TPlotImage` override |
+|---|---|---|
+| `GetBox` | own box | active plot box |
+| `IsEditingBox` / `SetEditingBox` | `EditingBox` property | `State = piSetPlotBox` |
+| `GridBoxes`, `GridIsPolar` | own box, cartesian | all plot boxes, scale coordinates |
+| `RebuildGridCurves` | none | rebuilds the curves after removal |
+| `ImageReplaced` (after undistort) | `ResetBox` | plot point markers, box state |
+
+`TMapImage` leaves box editing when a map tool is picked and saves `<box>` and `<grid>`
+under `<map>`. Undistorting a map resets it (features, calibration and raw data).
 
 ### 4.3 Virtual hooks in `TImageViewer`
 
 | Hook | Default | `TPlotImage` override |
 |---|---|---|
-| `GetSourcePixel(X, Y)` | `PlotImg` pixel | grid mask over image |
-| `OverlayZoomImage` | none | copies the grid mask |
-| `ImageSizeChanged` | none | resizes and resets the grid mask |
-| `ScaleContent(Factor)` (in `ResizeToZoom`) | none | scales, boxes, curve points, grid mask |
+| `GetSourcePixel(X, Y)` | grid mask over image | inherited |
+| `OverlayZoomImage` | copies the grid mask | inherited |
+| `ImageSizeChanged` | resizes the grid mask, resets the box | inherited |
+| `ScaleContent(Factor)` (in `ResizeToZoom`) | scales box and grid mask | plot boxes, curve points |
 | `SyncMarkersToModel` / `SyncMarkersFromModel` | none | `UpdateMarkersInCurve/InImage` |
 | `DrawContent(PaintRect)` (under markers) | none | state-dependent curve/axes/box |
 | `DrawForeground(PaintRect)` (over markers) | none | hover dot |
-| `MarkerRemoving(Marker, RealDelete)` | False | axes/box/curve marker bookkeeping |
+| `MarkerRemoving(Marker, RealDelete)` | box marker bookkeeping | axes/curve marker bookkeeping |
 | `RepaintForMarkerMove(Marker)` | repaint marker | full repaint with the virtual curve |
 | `HandleMouseDown/Move/Up` | False | drag of curve points |
-| `MarkerClicked`, `BeforeMarkerMove`, `AfterMarkerMove` | none | box drag actions, axes repaint |
-| `MarkerDropped`, `MarkerDropDone` | none | scale points, box notifications, rotation |
+| `MarkerClicked`, `BeforeMarkerMove`, `AfterMarkerMove` | box drag actions | axes repaint |
+| `MarkerDropped`, `MarkerDropDone` | box notifications, rotation | scale points |
 | `MouseHover(X, Y)` | none | hover index |
 | `CanStartRegion(Shift)`, `CanSelectRegion` | False, True | curve state and edition mode |
 | `Reset` (virtual, called from `AfterConstruction`) | viewer fields | plots, state, drag fields |
@@ -185,8 +202,10 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
 * File > New map from image... (or drop a .dm3 file) opens an image or DM3 file as a map.
   DM3 files are calibrated from the file and keep their raw values.
 * Pick a tool on the toolbar or in Map > Tool (they are actions, category `Map`), then click
-  on the image. Clicking the active tool again releases it. The side panel shows the
-  calibration, features, colour bar and particle settings.
+  on the image. Clicking the active tool again releases it. The side panel tabs show the
+  calibration, features, colour bar, particle settings, perspective box and grid removal.
+* Box tab: drag the four corners (or type them) and correct the perspective; this resets
+  the map. Grid tab: pick the grid and background colours on the image, then remove the grid.
   Distance and angle finish by themselves; polylines, polygons and profiles finish with a
   double click, Enter or Map > Finish drawing; Esc cancels.
 * Scale bar, reference points and colour bar ask for their values after the last click.
@@ -215,8 +234,15 @@ The main form is a shell; every plot or map lives in its own tab.
   * `uplotframe.pas` – `TPlotFrame`: the former plot panels of the main form (input
     panel, chart, data table, log) and their code, unchanged except for the shell
     references.
-  * `umapframe.pas` – `TMapFrame`: `TMapImage` + `TMapPanel`, built in code, with its own
-    zoom inset and log.
+  * `umapframe.pas` – `TMapFrame`: `TMapImage` (created in code) and the option tabs
+    Calibration, Features, Colour bar, Particles, Box and Grid, with its own zoom inset and
+    log. `AskValues` (small value dialog) lives here.
+  * `uboxframe.pas` – `TBoxFrame`: box vertices and perspective correction.
+  * `ugridframe.pas` – `TGridFrame`: grid colours, tolerances and removal; grid colours are
+    picked with the next click on the image (`Pick`).
+* Both documents put their options in a `TExtPageCtrl` (`pcInput`, button tabs), the same
+  on every OS; the Box and Grid tabs hold a `TBoxFrame` and a `TGridFrame`. Box and grid
+  shell actions go to `ActiveDocument.BoxFrame` / `GridFrame`.
 * The shell keeps the single `ActionList`, main menu, toolbar, status bar and dialogs.
   Plot actions call the same-named method of the active `TPlotFrame`; zoom, undo/redo,
   paste, save and log actions use the active document of either kind. Frames refer to
@@ -233,5 +259,6 @@ The main form is a shell; every plot or map lives in its own tab.
   restorer walks the whole form, so while one document is saved or restored the panels of
   the other tabs opt out with `Tag = -1`.
 * Icons: one `TExtSVGImageList` (`ImageList`, 16 px base, extra scales up to 400 %) serves
-  menus and action lists; toolbars and the input tabs use it with `ImagesWidth = 32`. The
+  menus and action lists; toolbars use it with `ImagesWidth = 32`, the option tabs with
+  `ImagesWidth.TabsWidth = 24`. The
   SVG sources are in `icons/`, see `icons/README.md`; map tools use indexes 68 to 78.
