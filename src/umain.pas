@@ -1070,7 +1070,7 @@ begin
   if Assigned(ActivePlot) then
     with ActivePlot do
     begin
-      pcInput.ActivePageIndex := Integer(PlotImage.State);
+      pcInput.PageIndex := Integer(PlotImage.State);
       InputPanelResize(Self);
     end;
   UpdateControls;

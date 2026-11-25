@@ -29,14 +29,12 @@ inherited MapFrame: TMapFrame
       Top = 0
       Width = 220
       Align = alClient
-      ParentShowHint = False
       ShowHint = True
       TabSize = 32
       TabStyle = etsButton
       TabOptions = [etoActivateNewTab]
       ImagesWidth.TabsWidth = 24
       PageIndex = 0
-      TabOrder = 0
       OnTabChanged = pcInputTabChanged
       object tsCalibration: TExtPage
         Tab.Hint = 'Calibration|Map calibration'

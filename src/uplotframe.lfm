@@ -374,14 +374,12 @@ inherited PlotFrame: TPlotFrame
       Width = 220
       Align = alClient
       BorderSpacing.Top = 5
-      ParentShowHint = False
       ShowHint = True
       TabSize = 32
       TabStyle = etsButton
       TabOptions = [etoActivateNewTab]
       ImagesWidth.TabsWidth = 24
       PageIndex = 0
-      TabOrder = 0
       OnTabChanged = pcInputTabChanged
       object tsCurve: TExtPage
         Tab.Hint = 'Curve options|Options to configure the digitization of the current curve'
@@ -898,7 +896,6 @@ inherited PlotFrame: TPlotFrame
       end
       object tsScale: TExtPage
         Tab.Hint = 'Set scale|Set plot scale'
-        AutoSize = True
         Tab.Caption = 'Scale'
         Tab.ImageIndex = 41
         ParentShowHint = False
