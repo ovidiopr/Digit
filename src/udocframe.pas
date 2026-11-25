@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Types, LCLType, Forms, Controls, Graphics, Dialogs,
-  StdCtrls, ExtCtrls, uImageViewer;
+  StdCtrls, ExtCtrls, uImageViewer, uBoxFrame, uGridFrame;
 
 type
   TDocumentKind = (dkPlot, dkMap);
@@ -33,6 +33,8 @@ type
     function Viewer: TImageViewer; virtual; abstract;
     function ZoomView: TImage; virtual; abstract;
     function LogBox: TListBox; virtual; abstract;
+    function BoxFrame: TBoxFrame; virtual;
+    function GridFrame: TGridFrame; virtual;
 
     function Title: String;
     function IsActive: Boolean;
@@ -99,6 +101,16 @@ end;
 procedure TDocumentFrame.ShowCancelButton(AVisible: Boolean);
 begin
   // Nothing by default
+end;
+
+function TDocumentFrame.BoxFrame: TBoxFrame;
+begin
+  Result := nil;
+end;
+
+function TDocumentFrame.GridFrame: TGridFrame;
+begin
+  Result := nil;
 end;
 
 function TDocumentFrame.Title: String;

@@ -11,7 +11,7 @@ uses
   ActnList, ValEdit, Spin, ExtDlgs, MaskEdit, BCTrackbarUpdown, FileUtil,
   BGRABitmapTypes, GraphType, Grids, ExtTabCtrl, Math, Types,
   uChartScale, uUtils, uCoordinates, uCurves, uMarker, uPlotImage,
-  uImageViewer, uDocFrame;
+  uImageViewer, uDocFrame, ExtPageCtrl, uBoxFrame, uGridFrame;
 
 type
   { TPlotFrame }
@@ -27,21 +27,13 @@ type
     ScrollBox: TScrollBox;
     btnCancel: TToolButton;
     sep08: TToolButton;
-    btnMergeMask: TToolButton;
     sep10: TToolButton;
     btnClearLog: TToolButton;
     btnSaveLog: TToolButton;
-    btnBackground: TColorButton;
-    btnBackgroundColor: TSpeedButton;
     btnColor: TColorButton;
-    btnMajorGrid: TColorButton;
-    btnMajorGridColor: TSpeedButton;
-    btnMinorGrid: TColorButton;
-    btnMinorGridColor: TSpeedButton;
     cbbCoords: TComboBox;
     cbbXScale: TComboBox;
     cbbYScale: TComboBox;
-    chbRebuildCurve: TCheckBox;
     EditIX1: TBCTrackbarUpdown;
     EditIX2: TBCTrackbarUpdown;
     EditIX3: TBCTrackbarUpdown;
@@ -54,17 +46,6 @@ type
     EditPY1: TEdit;
     EditPY2: TEdit;
     EditPY3: TEdit;
-    EditVX1: TBCTrackbarUpdown;
-    EditVX2: TBCTrackbarUpdown;
-    EditVX3: TBCTrackbarUpdown;
-    EditVX4: TBCTrackbarUpdown;
-    EditVY1: TBCTrackbarUpdown;
-    EditVY2: TBCTrackbarUpdown;
-    EditVY3: TBCTrackbarUpdown;
-    EditVY4: TBCTrackbarUpdown;
-    edtGridMask: TBCTrackbarUpdown;
-    edtGridThreshold: TBCTrackbarUpdown;
-    edtGridTolerance: TBCTrackbarUpdown;
     edtInterval: TBCTrackbarUpdown;
     edtSpread: TBCTrackbarUpdown;
     edtStep: TBCTrackbarUpdown;
@@ -75,24 +56,14 @@ type
     gbPoint1: TGroupBox;
     gbPoint2: TGroupBox;
     gbPoint3: TGroupBox;
-    gbVertex1: TGroupBox;
-    gbVertex2: TGroupBox;
-    gbVertex3: TGroupBox;
-    gbVertex4: TGroupBox;
     gbX: TGroupBox;
     gbY: TGroupBox;
-    lblBackground: TLabel;
     lblColor: TLabel;
-    lblGridMask: TLabel;
-    lblGridThreshold: TLabel;
-    lblGridTolerance: TLabel;
     lblImg1: TLabel;
     lblImg2: TLabel;
     lblImg3: TLabel;
     lblInterpDegree: TLabel;
     lblInterval: TLabel;
-    lblMajorGrid: TLabel;
-    lblMinorGrid: TLabel;
     lblPlt1: TLabel;
     lblPlt2: TLabel;
     lblPlt3: TLabel;
@@ -102,14 +73,6 @@ type
     lblSpread: TLabel;
     lblStep: TLabel;
     lblTolerance: TLabel;
-    lblVX1: TLabel;
-    lblVX2: TLabel;
-    lblVX3: TLabel;
-    lblVX4: TLabel;
-    lblVY1: TLabel;
-    lblVY2: TLabel;
-    lblVY3: TLabel;
-    lblVY4: TLabel;
     lblX: TLabel;
     lblX1: TLabel;
     lblX2: TLabel;
@@ -120,19 +83,11 @@ type
     lblY2: TLabel;
     lblY3: TLabel;
     lblYScale: TLabel;
-    pcInput: TPageControl;
+    pcInput: TExtPageCtrl;
     rgDirection: TRadioGroup;
     sbCurve: TScrollBox;
-    sbGrid: TScrollBox;
-    sbPlotBox: TScrollBox;
     sbScale: TScrollBox;
     seInterpDegree: TSpinEdit;
-    tbBox: TToolBar;
-    tbCorrectDistortion: TToolButton;
-    tbGrid: TToolBar;
-    tbRemoveGrid: TToolButton;
-    tbResetBox: TToolButton;
-    tbShowHideGrid: TToolButton;
     atInverse: TUserDefinedAxisTransform;
     AxisTransformInv: TChartAxisTransformations;
     atLog: TLogarithmAxisTransform;
@@ -166,24 +121,22 @@ type
     seXf: TFloatSpinEdit;
     seXo: TFloatSpinEdit;
     tbPlot: TToolBar;
-    tsCurve: TTabSheet;
-    tsGrid: TTabSheet;
-    tsBox: TTabSheet;
+    tsCurve: TExtPage;
+    tsGrid: TExtPage;
+    fraGrid: TGridFrame;
+    tsBox: TExtPage;
+    fraBox: TBoxFrame;
     tsLog: TTabSheet;
     tsPicture: TTabSheet;
     tsPlot: TTabSheet;
-    tsScale: TTabSheet;
+    tsScale: TExtPage;
     ZoomImage: TImage;
     procedure atInverseAxisToGraph(AX: Double; out AT: Double);
     procedure atInverseGraphToAxis(AX: Double; out AT: Double);
-    procedure btnBackgroundColorChanged(Sender: TObject);
     procedure btnColorColorChanged(Sender: TObject);
-    procedure btnMajorGridColorChanged(Sender: TObject);
-    procedure btnMinorGridColorChanged(Sender: TObject);
     procedure cbbCoordsChange(Sender: TObject);
     procedure cbbXScaleChange(Sender: TObject);
     procedure cbbYScaleChange(Sender: TObject);
-    procedure chbRebuildCurveChange(Sender: TObject);
     procedure DigitizeFromHereItemClick(Sender: TObject);
     procedure EditCopyCurveExecute(Sender: TObject);
     procedure EditIX1Change(Sender: TObject; AByUser: Boolean);
@@ -194,11 +147,6 @@ type
     procedure EditShowLineUpdate(Sender: TObject);
     procedure EditShowSymbolsExecute(Sender: TObject);
     procedure EditShowSymbolsUpdate(Sender: TObject);
-    procedure EditVX1Change(Sender: TObject; AByUser: Boolean);
-    procedure EditVY1Change(Sender: TObject; AByUser: Boolean);
-    procedure edtGridMaskChange(Sender: TObject; AByUser: Boolean);
-    procedure edtGridThresholdChange(Sender: TObject; AByUser: Boolean);
-    procedure edtGridToleranceChange(Sender: TObject; AByUser: Boolean);
     procedure edtIntervalChange(Sender: TObject; AByUser: Boolean);
     procedure edtSpreadChange(Sender: TObject; AByUser: Boolean);
     procedure edtStepChange(Sender: TObject; AByUser: Boolean);
@@ -207,27 +155,18 @@ type
     procedure edtYEditingDone(Sender: TObject);
     procedure FileExportExecute(Sender: TObject);
     procedure gbResampleResize(Sender: TObject);
-    procedure GridMergeMaskExecute(Sender: TObject);
-    procedure GridRemovalExecute(Sender: TObject);
-    procedure GridShowHideExecute(Sender: TObject);
     procedure leDataSelectCell(Sender: TObject; aCol, aRow: Integer; var CanSelect: Boolean);
     procedure leDataValidateEntry(Sender: TObject; aCol, aRow: Integer; const OldValue: String; var NewValue: String);
     procedure MainPlotMouseLeave(Sender: TObject);
-    procedure ModeBackgroundColorExecute(Sender: TObject);
-    procedure ModeBackgroundColorUpdate(Sender: TObject);
     procedure ModeColorUpdate(Sender: TObject);
     procedure ModeCursorUpdate(Sender: TObject);
     procedure ModeDeletePointsUpdate(Sender: TObject);
     procedure ModeDragPointsUpdate(Sender: TObject);
     procedure ModeGroupPointsUpdate(Sender: TObject);
-    procedure ModeMajorGridColorExecute(Sender: TObject);
-    procedure ModeMajorGridColorUpdate(Sender: TObject);
     procedure ModeMarkersUpdate(Sender: TObject);
-    procedure ModeMinorGridColorExecute(Sender: TObject);
-    procedure ModeMinorGridColorUpdate(Sender: TObject);
     procedure ModeSegmentUpdate(Sender: TObject);
     procedure ModeStepsUpdate(Sender: TObject);
-    procedure pcInputChange(Sender: TObject);
+    procedure pcInputTabChanged(Sender: TObject; NewIndex: Integer);
     procedure PlotImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure PlotImageMouseLeave(Sender: TObject);
     procedure PlotImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -272,7 +211,6 @@ type
     procedure ToolAdjustCurveExecute(Sender: TObject);
     procedure ToolAdjustNoiseExecute(Sender: TObject);
     procedure ToolConvertToSymbolsExecute(Sender: TObject);
-    procedure ToolCorrectDistortionExecute(Sender: TObject);
     procedure ToolCurveAddExecute(Sender: TObject);
     procedure ToolCurveDeleteExecute(Sender: TObject);
     procedure ToolCurveLeftExecute(Sender: TObject);
@@ -289,7 +227,6 @@ type
     procedure ToolPlotDeleteExecute(Sender: TObject);
     procedure ToolPlotNameExecute(Sender: TObject);
     procedure ToolPolynomialExecute(Sender: TObject);
-    procedure ToolResetBoxExecute(Sender: TObject);
     procedure ToolPlotOptionsExecute(Sender: TObject);
     procedure ToolSmoothExecute(Sender: TObject);
     procedure ToolCurveUpExecute(Sender: TObject);
@@ -350,6 +287,7 @@ type
 
     procedure SetSavedState(Value, UpdateTable: Boolean);
     procedure BindShell;
+    procedure GridRemoved(Sender: TObject);
   protected
     procedure SetIsSaved(Value: Boolean); override;
     procedure ShowCancelButton(AVisible: Boolean); override;
@@ -364,6 +302,8 @@ type
     function Viewer: TImageViewer; override;
     function ZoomView: TImage; override;
     function LogBox: TListBox; override;
+    function BoxFrame: TBoxFrame; override;
+    function GridFrame: TGridFrame; override;
 
     procedure Activate; override;
     procedure Undo; override;
@@ -444,6 +384,10 @@ begin
     Options := DigitMainForm.PlotOptions;
   end;
 
+  fraBox.Viewer := PlotImage;
+  fraGrid.Viewer := PlotImage;
+  fraGrid.OnGridRemoved := @GridRemoved;
+
   BindShell;
 end;
 
@@ -458,22 +402,8 @@ procedure TPlotFrame.BindShell;
 begin
   // Shared actions, images and menus live in the main form
   pcInput.Images := DigitMainForm.ImageList;
-  pcInput.ImagesWidth := 32;
-  tbBox.Images := DigitMainForm.ImageList;
-  tbBox.ImagesWidth := 32;
-  tbCorrectDistortion.Action := DigitMainForm.ToolCorrectDistortion;
-  tbResetBox.Action := DigitMainForm.ToolResetBox;
-  tbGrid.Images := DigitMainForm.ImageList;
-  tbGrid.ImagesWidth := 32;
-  tbRemoveGrid.Action := DigitMainForm.GridRemoval;
-  tbShowHideGrid.Action := DigitMainForm.GridShowHide;
-  btnMergeMask.Action := DigitMainForm.GridMergeMask;
-  btnMajorGridColor.Action := DigitMainForm.ModeMajorGridColor;
-  btnMajorGridColor.Images := DigitMainForm.ImageList;
-  btnMinorGridColor.Action := DigitMainForm.ModeMinorGridColor;
-  btnMinorGridColor.Images := DigitMainForm.ImageList;
-  btnBackgroundColor.Action := DigitMainForm.ModeBackgroundColor;
-  btnBackgroundColor.Images := DigitMainForm.ImageList;
+  fraBox.BindShell;
+  fraGrid.BindShell;
   tbPlot.Images := DigitMainForm.ImageList;
   tbPlot.ImagesWidth := 32;
   btnDigitize.Action := DigitMainForm.ToolDigitLineFollowing;
@@ -512,6 +442,21 @@ begin
   Result := msgArea;
 end;
 
+function TPlotFrame.BoxFrame: TBoxFrame;
+begin
+  Result := fraBox;
+end;
+
+function TPlotFrame.GridFrame: TGridFrame;
+begin
+  Result := fraGrid;
+end;
+
+procedure TPlotFrame.GridRemoved(Sender: TObject);
+begin
+  CurveToGUI;
+end;
+
 procedure TPlotFrame.ShowCancelButton(AVisible: Boolean);
 begin
   sep08.Visible := AVisible;
@@ -522,7 +467,7 @@ procedure TPlotFrame.Activate;
 begin
   DigitMainForm.tbWidth.Value := PlotImage.Options.DragGaussWidth;
   UpdateButtons;
-  pcInput.ActivePageIndex := Integer(PlotImage.State);
+  pcInput.PageIndex := Integer(PlotImage.State);
   InputPanelResize(Self);
   UpdatePopupMenu;
 
@@ -614,9 +559,6 @@ begin
     DigitMainForm.ModeGroupPoints.Enabled := (State = piSetCurve) and HasPoints;
     DigitMainForm.ModeDeletePoints.Enabled := (State = piSetCurve) and HasPoints;
     DigitMainForm.ModeDragPoints.Enabled := (State = piSetCurve) and HasPoints;
-    DigitMainForm.ModeMajorGridColor.Enabled := ImageIsLoaded and (State = piSetGrid);
-    DigitMainForm.ModeMinorGridColor.Enabled := ImageIsLoaded and (State = piSetGrid);
-    DigitMainForm.ModeBackgroundColor.Enabled := ImageIsLoaded and (State = piSetGrid);
 
     DigitMainForm.tbWidth.Enabled := (MouseMode = mdDrag);
 
@@ -653,12 +595,8 @@ begin
     DigitMainForm.MarkersMoveRight.Enabled := ImageIsLoaded and assigned(ActiveMarker);
     DigitMainForm.MarkersDelete.Enabled := ImageIsLoaded and assigned(ActiveMarker) and not ActiveMarker.IsPersistent;
 
-    DigitMainForm.ToolCorrectDistortion.Enabled := ImageIsLoaded and (State = piSetPlotBox) and PlotImage.Plot.Box.IsConvex;
-    DigitMainForm.ToolResetBox.Enabled := ImageIsLoaded and (State = piSetPlotBox);
-
-    DigitMainForm.GridRemoval.Enabled := ImageIsLoaded and (State = piSetGrid) and not (GridMask.IsValid and GridMask.IsActive);
-    DigitMainForm.GridShowHide.Enabled := ImageIsLoaded and (State = piSetGrid) and GridMask.IsValid;
-    DigitMainForm.GridMergeMask.Enabled := ImageIsLoaded and (State = piSetGrid) and GridMask.IsValid and GridMask.IsActive;
+    fraBox.UpdateShellActions(State = piSetPlotBox);
+    fraGrid.UpdateShellActions(State = piSetGrid);
 
     DigitMainForm.PlotExport.Enabled := (State = piSetCurve) and HasPoints;
     DigitMainForm.PlotScale.Enabled := (State = piSetCurve) and HasPoints;
@@ -979,7 +917,7 @@ begin
   IsSaved := True;
   leData.Strings.Clear;
   PageControl.ActivePage := tsPicture;
-  pcInput.ActivePageIndex := Integer(PlotImage.State);
+  pcInput.PageIndex := Integer(PlotImage.State);
   DigitMainForm.tbWidth.Value := PlotImage.Options.DragGaussWidth;
 
   UpdateButtons;
@@ -1056,18 +994,6 @@ begin
     end;
 end;
 
-procedure TPlotFrame.btnMajorGridColorChanged(Sender: TObject);
-begin
-  if (PlotImage.GridMask.MajorGridColor <> btnMajorGrid.ButtonColor) then
-    PlotImage.GridMask.MajorGridColor := btnMajorGrid.ButtonColor;
-end;
-
-procedure TPlotFrame.btnBackgroundColorChanged(Sender: TObject);
-begin
-  if (PlotImage.GridMask.BckgndColor <> btnBackground.ButtonColor) then
-    PlotImage.GridMask.BckgndColor := btnBackground.ButtonColor;
-end;
-
 procedure TPlotFrame.btnColorColorChanged(Sender: TObject);
 begin
   if (PlotImage.Plot.DigitCurve.Color <> btnColor.ButtonColor) then
@@ -1090,12 +1016,6 @@ begin
   AT := 1/AX;
 end;
 
-procedure TPlotFrame.btnMinorGridColorChanged(Sender: TObject);
-begin
-  if (PlotImage.GridMask.MinorGridColor <> btnMinorGrid.ButtonColor) then
-    PlotImage.GridMask.MinorGridColor := btnMinorGrid.ButtonColor;
-end;
-
 procedure TPlotFrame.cbbXScaleChange(Sender: TObject);
 begin
   if (PlotImage.Plot.Scale.XScale <> TScaleType(cbbXScale.ItemIndex)) then
@@ -1112,12 +1032,6 @@ begin
     PlotImage.Plot.Scale.YScale := TScaleType(cbbYScale.ItemIndex);
     UpdatePlotYScale;
   end;
-end;
-
-procedure TPlotFrame.chbRebuildCurveChange(Sender: TObject);
-begin
-  if (PlotImage.GridMask.FixCurve <> chbRebuildCurve.Checked) then
-    PlotImage.GridMask.FixCurve := chbRebuildCurve.Checked;
 end;
 
 procedure TPlotFrame.EditCopyCurveExecute(Sender: TObject);
@@ -1189,38 +1103,6 @@ end;
 procedure TPlotFrame.EditShowSymbolsUpdate(Sender: TObject);
 begin
   DigitMainForm.EditShowSymbols.Checked := PlotImage.Plot.Curves[PlotImage.CurveIndex].ShowAsSymbols;
-end;
-
-procedure TPlotFrame.EditVX1Change(Sender: TObject; AByUser: Boolean);
-begin
-  if AByUser then
-    with TBCTrackbarUpdown(Sender) do
-      PlotImage.BoxVertex[Tag] := TCurvePoint.Create(Value, PlotImage.Zoom*PlotImage.BoxVertex[Tag].Y);
-end;
-
-procedure TPlotFrame.EditVY1Change(Sender: TObject; AByUser: Boolean);
-begin
-  if AByUser then
-    with TBCTrackbarUpdown(Sender) do
-      PlotImage.BoxVertex[Tag] := TCurvePoint.Create(PlotImage.Zoom*PlotImage.BoxVertex[Tag].X, Value);
-end;
-
-procedure TPlotFrame.edtGridMaskChange(Sender: TObject; AByUser: Boolean);
-begin
-  if AByUser and (PlotImage.GridMask.MaskSize <> edtGridMask.Value) then
-    PlotImage.GridMask.MaskSize := edtGridMask.Value;
-end;
-
-procedure TPlotFrame.edtGridThresholdChange(Sender: TObject; AByUser: Boolean);
-begin
-  if AByUser and (PlotImage.GridMask.Threshold <> edtGridThreshold.Value/100) then
-    PlotImage.GridMask.Threshold := edtGridThreshold.Value/100;
-end;
-
-procedure TPlotFrame.edtGridToleranceChange(Sender: TObject; AByUser: Boolean);
-begin
-  if AByUser and (PlotImage.GridMask.Tolerance <> edtGridTolerance.Value) then
-    PlotImage.GridMask.Tolerance := edtGridTolerance.Value;
 end;
 
 procedure TPlotFrame.edtIntervalChange(Sender: TObject; AByUser: Boolean);
@@ -1311,34 +1193,6 @@ begin
   leData.ColWidths[0] := leData.Width div 2;
 end;
 
-procedure TPlotFrame.GridMergeMaskExecute(Sender: TObject);
-begin
-  if (MessageDlg('You are about to merge the grid mask with the plot image.' +
-    ' This action cannot be undone. Continue?', mtWarning, [mbYes, mbNo], 0) = mrYes) then
-    PlotImage.MergeGridMask;
-end;
-
-procedure TPlotFrame.GridRemovalExecute(Sender: TObject);
-begin
-  PlotImage.RemoveGrid(btnMajorGrid.ButtonColor, btnMinorGrid.ButtonColor,
-    btnBackground.ButtonColor,
-    edtGridTolerance.Value, edtGridThreshold.Value/100.0,
-    chbRebuildCurve.Checked, edtGridMask.Value);
-  CurveToGUI;
-end;
-
-procedure TPlotFrame.GridShowHideExecute(Sender: TObject);
-begin
-  PlotImage.SwitchGrid;
-  DigitMainForm.GridShowHide.Checked := PlotImage.GridMask.IsActive;
-  DigitMainForm.GridRemoval.Enabled := not PlotImage.GridMask.IsActive;
-
-  if DigitMainForm.GridShowHide.Checked then
-    DigitMainForm.GridShowHide.ImageIndex := 40
-  else
-    DigitMainForm.GridShowHide.ImageIndex := 39;
-end;
-
 procedure TPlotFrame.leDataSelectCell(Sender: TObject; aCol, aRow: Integer;
   var CanSelect: Boolean);
 var
@@ -1418,18 +1272,6 @@ begin
   DigitMainForm.StatusBar.Panels[2].Text := '';
 end;
 
-procedure TPlotFrame.ModeBackgroundColorExecute(Sender: TObject);
-begin
-  MouseMode := mdBackgroundColor;
-end;
-
-procedure TPlotFrame.ModeBackgroundColorUpdate(Sender: TObject);
-begin
-  TAction(Sender).Checked := MouseMode = mdBackgroundColor;
-  if assigned(btnBackgroundColor.Action) and (btnBackgroundColor.Action = Sender) then
-    btnBackgroundColor.Down := TAction(Sender).Checked;
-end;
-
 procedure TPlotFrame.ModeColorUpdate(Sender: TObject);
 begin
   TAction(Sender).Checked := MouseMode = mdColor;
@@ -1465,35 +1307,11 @@ begin
     DigitMainForm.btnGroupPointsmode.Down := TAction(Sender).Checked;
 end;
 
-procedure TPlotFrame.ModeMajorGridColorExecute(Sender: TObject);
-begin
-  MouseMode := mdMajorGridColor;
-end;
-
-procedure TPlotFrame.ModeMajorGridColorUpdate(Sender: TObject);
-begin
-  TAction(Sender).Checked := MouseMode = mdMajorGridColor;
-  if assigned(btnMajorGridColor.Action) and (btnMajorGridColor.Action = Sender) then
-    btnMajorGridColor.Down := TAction(Sender).Checked;
-end;
-
 procedure TPlotFrame.ModeMarkersUpdate(Sender: TObject);
 begin
   TAction(Sender).Checked := MouseMode = mdMarkers;
   if assigned(DigitMainForm.btnMarkersMode.Action) and (DigitMainForm.btnMarkersMode.Action = Sender) then
     DigitMainForm.btnMarkersMode.Down := TAction(Sender).Checked;
-end;
-
-procedure TPlotFrame.ModeMinorGridColorExecute(Sender: TObject);
-begin
-  MouseMode := mdMinorGridColor;
-end;
-
-procedure TPlotFrame.ModeMinorGridColorUpdate(Sender: TObject);
-begin
-  TAction(Sender).Checked := MouseMode = mdMinorGridColor;
-  if assigned(btnMinorGridColor.Action) and (btnMinorGridColor.Action = Sender) then
-    btnMinorGridColor.Down := TAction(Sender).Checked;
 end;
 
 procedure TPlotFrame.ModeSegmentUpdate(Sender: TObject);
@@ -1510,12 +1328,15 @@ begin
     DigitMainForm.btnCorrectPoints.Down := TAction(Sender).Checked;
 end;
 
-procedure TPlotFrame.pcInputChange(Sender: TObject);
+procedure TPlotFrame.pcInputTabChanged(Sender: TObject; NewIndex: Integer);
 begin
+  // Tabs can change while the frame is still being created
+  if not Assigned(PlotImage) then Exit;
+
   // Update PlotImage state
-  PlotImage.State := TPlotImageState(pcInput.ActivePageIndex);
+  PlotImage.State := TPlotImageState(pcInput.PageIndex);
   UpdatePopupMenu;
-  if (pcInput.ActivePageIndex <> Integer(piSetCurve)) then
+  if (pcInput.PageIndex <> Integer(piSetCurve)) then
     MouseMode := mdCursor;
 end;
 
@@ -1617,7 +1438,7 @@ end;
 procedure TPlotFrame.UpdatePopupMenu;
 begin
   // The context menu is only available in cursor mode on the Curve tab.
-  if (FMouseMode = mdCursor) and (pcInput.ActivePageIndex = Integer(piSetCurve)) then
+  if (FMouseMode = mdCursor) and (pcInput.PageIndex = Integer(piSetCurve)) then
     PlotImage.PopupMenu := DigitMainForm.DigitPopupMenu
   else
     PlotImage.PopupMenu := nil;
@@ -1997,7 +1818,7 @@ end;
 procedure TPlotFrame.UpdateGUI;
 begin
   // Update relevant fields
-  case TPlotImageState(pcInput.ActivePageIndex) of
+  case TPlotImageState(pcInput.PageIndex) of
     piSetCurve: CurveToGUI;
     piSetScale: begin
       with PlotImage.Plot do
@@ -2016,31 +1837,8 @@ begin
         PlotPoint[3] := Scale.PlotPoint[3];
       end;
     end;
-    piSetPlotBox: begin
-      with PlotImage.Plot.Box do
-      begin
-        EditVX1.Value := Round(PlotImage.Zoom*Vertex[0].X);
-        EditVY1.Value := Round(PlotImage.Zoom*Vertex[0].Y);
-        EditVX2.Value := Round(PlotImage.Zoom*Vertex[1].X);
-        EditVY2.Value := Round(PlotImage.Zoom*Vertex[1].Y);
-        EditVX3.Value := Round(PlotImage.Zoom*Vertex[2].X);
-        EditVY3.Value := Round(PlotImage.Zoom*Vertex[2].Y);
-        EditVX4.Value := Round(PlotImage.Zoom*Vertex[3].X);
-        EditVY4.Value := Round(PlotImage.Zoom*Vertex[3].Y);
-      end;
-    end;
-    piSetGrid: begin
-      with PlotImage.GridMask do
-      begin
-        btnMajorGrid.ButtonColor := MajorGridColor;
-        btnMinorGrid.ButtonColor := MinorGridColor;
-        btnBackground.ButtonColor := BckgndColor;
-        edtGridTolerance.Value := Tolerance;
-        edtGridThreshold.Value := Round(100*Threshold);
-        chbRebuildCurve.Checked := FixCurve;
-        edtGridMask.Value := MaskSize;
-      end;
-    end;
+    piSetPlotBox: fraBox.UpdateEditors;
+    piSetGrid: fraGrid.UpdateEditors;
   end;
 end;
 
@@ -2085,11 +1883,7 @@ begin
     end;
   end;
 
-  DigitMainForm.GridShowHide.Checked := PlotImage.GridMask.IsValid and PlotImage.GridMask.IsActive;
-  if DigitMainForm.GridShowHide.Checked then
-    DigitMainForm.GridShowHide.ImageIndex := 40
-  else
-    DigitMainForm.GridShowHide.ImageIndex := 39;
+  fraGrid.UpdateShowHide;
 end;
 
 procedure TPlotFrame.DigitizeCurve(AMode: TDigitization; AnAction: TAction);
@@ -2152,6 +1946,13 @@ var
 begin
   case Button of
     mbLeft: begin
+      // Grid colours are picked by the grid tab
+      if fraGrid.PickColor(X, Y) then
+      begin
+        UpdateControls;
+        Exit;
+      end;
+
       case MouseMode of
         //We are adding markers
         mdMarkers: begin
@@ -2163,18 +1964,6 @@ begin
           btnColor.ButtonColor := PlotImage.GetPixel(X, Y);
           PlotImage.Plot.DigitCurve.Color := PlotImage.GetPixel(X, Y);
           PlotImage.RedrawMarkers;
-          MouseMode := mdCursor;
-        end;
-        mdMajorGridColor: begin
-          btnMajorGrid.ButtonColor := PlotImage.GetPixel(X, Y);
-          MouseMode := mdCursor;
-        end;
-        mdMinorGridColor: begin
-          btnMinorGrid.ButtonColor := PlotImage.GetPixel(X, Y);
-          MouseMode := mdCursor;
-        end;
-        mdBackgroundColor: begin
-          btnBackground.ButtonColor := PlotImage.GetPixel(X, Y);
           MouseMode := mdCursor;
         end;
       end;
@@ -2251,16 +2040,9 @@ begin
     EditIY2.MaxValue := Height - 1;
     EditIX3.MaxValue := Width - 1;
     EditIY3.MaxValue := Height - 1;
-
-    EditVX1.MaxValue := Width - 1;
-    EditVY1.MaxValue := Height - 1;
-    EditVX2.MaxValue := Width - 1;
-    EditVY2.MaxValue := Height - 1;
-    EditVX3.MaxValue := Width - 1;
-    EditVY3.MaxValue := Height - 1;
-    EditVX4.MaxValue := Width - 1;
-    EditVY4.MaxValue := Height - 1;
   end;
+
+  fraBox.UpdateLimits;
 end;
 
 procedure TPlotFrame.PlotImageChange(Sender: TObject);
@@ -2288,8 +2070,8 @@ end;
 procedure TPlotFrame.PlotImageStateChanged(Sender: TObject;
   NewState: TPlotImageState);
 begin
-  if (pcInput.ActivePageIndex <> Integer(NewState)) then
-    pcInput.ActivePageIndex := Integer(NewState);
+  if (pcInput.PageIndex <> Integer(NewState)) then
+    pcInput.PageIndex := Integer(NewState);
 
   UpdateControls;
 
@@ -2323,12 +2105,7 @@ begin
       UpdateEditors(PlotImage.Plot.Scale.ImagePoint[2], EditIX2, EditIY2);
       UpdateEditors(PlotImage.Plot.Scale.ImagePoint[3], EditIX3, EditIY3);
     end;
-    piSetPlotBox: begin
-      UpdateEditors(PlotImage.BoxVertex[1], EditVX1, EditVY1);
-      UpdateEditors(PlotImage.BoxVertex[2], EditVX2, EditVY2);
-      UpdateEditors(PlotImage.BoxVertex[3], EditVX3, EditVY3);
-      UpdateEditors(PlotImage.BoxVertex[4], EditVX4, EditVY4);
-    end;
+    piSetPlotBox: fraBox.UpdateEditors;
   end;
 
   if Zoom then
@@ -2405,20 +2182,10 @@ begin
   EditIY2.Invalidate;
   EditIX3.Invalidate;
   EditIY3.Invalidate;
-
-  EditVX1.Invalidate;
-  EditVY1.Invalidate;
-  EditVX2.Invalidate;
-  EditVY2.Invalidate;
-  EditVX3.Invalidate;
-  EditVY3.Invalidate;
-  EditVX4.Invalidate;
-  EditVY4.Invalidate;
-
-  edtGridTolerance.Invalidate;
-  edtGridThreshold.Invalidate;
-  edtGridMask.Invalidate;
   {$endif}
+
+  fraBox.InvalidateEditors;
+  fraGrid.InvalidateEditors;
 end;
 
 procedure TPlotFrame.MainPlotMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -2654,15 +2421,6 @@ begin
   CurveToGUI;
 end;
 
-procedure TPlotFrame.ToolCorrectDistortionExecute(Sender: TObject);
-begin
-  // Almost ready, but not yet
-  if (MessageDlg('You are about to crop the current plot image.' +
-    ' This action cannot be undone and will reset the digitization. Continue?',
-    mtWarning, [mbYes, mbNo], 0) = mrYes) then
-    PlotImage.UndistortImage;
-end;
-
 procedure TPlotFrame.ToolCurveAddExecute(Sender: TObject);
 begin
   PlotImage.AddCurve;
@@ -2766,23 +2524,6 @@ end;
 procedure TPlotFrame.ToolPolynomialExecute(Sender: TObject);
 begin
   InterpolateCurve(itpPoly, TAction(Sender));
-end;
-
-procedure TPlotFrame.ToolResetBoxExecute(Sender: TObject);
-begin
-  PlotImage.ResetBox;
-
-  with PlotImage.Plot.Box do
-  begin
-    EditVX1.Value := Round(PlotImage.Zoom*Vertex[0].X);
-    EditVY1.Value := Round(PlotImage.Zoom*Vertex[0].Y);
-    EditVX2.Value := Round(PlotImage.Zoom*Vertex[1].X);
-    EditVY2.Value := Round(PlotImage.Zoom*Vertex[1].Y);
-    EditVX3.Value := Round(PlotImage.Zoom*Vertex[2].X);
-    EditVY3.Value := Round(PlotImage.Zoom*Vertex[2].Y);
-    EditVX4.Value := Round(PlotImage.Zoom*Vertex[3].X);
-    EditVY4.Value := Round(PlotImage.Zoom*Vertex[3].Y);
-  end;
 end;
 
 procedure TPlotFrame.ToolPlotOptionsExecute(Sender: TObject);

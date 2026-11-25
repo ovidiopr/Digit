@@ -18,7 +18,7 @@ uses
   BGRABitmapTypes, GraphType, Grids, ExtTabCtrl, Math, Types,
   uSciRestorer, uChartScale, uUtils, uCoordinates, uCurves, uMarker, uPlotImage,
   uImageViewer, uMapImage, uMapPanel, ExtPageCtrl, uDocFrame, uPlotFrame,
-  uMapFrame, uExtSVGImageList;
+  uMapFrame, uExtSVGImageList, uBoxFrame, uGridFrame;
 
 type
   { TDigitMainForm }
@@ -381,6 +381,8 @@ type
     function ActiveDocument: TDocumentFrame;
     function ActivePlot: TPlotFrame;
     function ActiveMap: TMapFrame;
+    function ActiveBox: TBoxFrame;
+    function ActiveGrid: TGridFrame;
     function Viewer: TImageViewer;
 
     function NewPlot: TPlotFrame;
@@ -469,6 +471,22 @@ begin
   Doc := ActiveDocument;
   if Assigned(Doc) and (Doc.Kind = dkMap) then
     Result := TMapFrame(Doc)
+  else
+    Result := nil;
+end;
+
+function TDigitMainForm.ActiveBox: TBoxFrame;
+begin
+  if Assigned(ActiveDocument) then
+    Result := ActiveDocument.BoxFrame
+  else
+    Result := nil;
+end;
+
+function TDigitMainForm.ActiveGrid: TGridFrame;
+begin
+  if Assigned(ActiveDocument) then
+    Result := ActiveDocument.GridFrame
   else
     Result := nil;
 end;
@@ -1480,20 +1498,20 @@ end;
 
 procedure TDigitMainForm.GridMergeMaskExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.GridMergeMaskExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.MergeMask;
 end;
 
 procedure TDigitMainForm.GridRemovalExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.GridRemovalExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.RemoveGrid;
 end;
 
 procedure TDigitMainForm.GridShowHideExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.GridShowHideExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.ShowHideGrid;
 end;
 
 procedure TDigitMainForm.MarkersDeleteExecute(Sender: TObject);
@@ -1510,14 +1528,14 @@ end;
 
 procedure TDigitMainForm.ModeBackgroundColorExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeBackgroundColorExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.TogglePick(gpBackground);
 end;
 
 procedure TDigitMainForm.ModeBackgroundColorUpdate(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeBackgroundColorUpdate(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.UpdatePickAction(Sender, gpBackground);
 end;
 
 procedure TDigitMainForm.ModeColorExecute(Sender: TObject);
@@ -1582,14 +1600,14 @@ end;
 
 procedure TDigitMainForm.ModeMajorGridColorExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeMajorGridColorExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.TogglePick(gpMajor);
 end;
 
 procedure TDigitMainForm.ModeMajorGridColorUpdate(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeMajorGridColorUpdate(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.UpdatePickAction(Sender, gpMajor);
 end;
 
 procedure TDigitMainForm.ModeMarkersExecute(Sender: TObject);
@@ -1606,14 +1624,14 @@ end;
 
 procedure TDigitMainForm.ModeMinorGridColorExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeMinorGridColorExecute(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.TogglePick(gpMinor);
 end;
 
 procedure TDigitMainForm.ModeMinorGridColorUpdate(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ModeMinorGridColorUpdate(Sender);
+  if Assigned(ActiveGrid) then
+    ActiveGrid.UpdatePickAction(Sender, gpMinor);
 end;
 
 procedure TDigitMainForm.ModeSegmentExecute(Sender: TObject);
@@ -1684,8 +1702,8 @@ end;
 
 procedure TDigitMainForm.ToolCorrectDistortionExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ToolCorrectDistortionExecute(Sender);
+  if Assigned(ActiveBox) then
+    ActiveBox.CorrectDistortion;
 end;
 
 procedure TDigitMainForm.ToolCurveAddExecute(Sender: TObject);
@@ -1798,8 +1816,8 @@ end;
 
 procedure TDigitMainForm.ToolResetBoxExecute(Sender: TObject);
 begin
-  if Assigned(ActivePlot) then
-    ActivePlot.ToolResetBoxExecute(Sender);
+  if Assigned(ActiveBox) then
+    ActiveBox.ResetBox;
 end;
 
 procedure TDigitMainForm.ToolSmoothExecute(Sender: TObject);

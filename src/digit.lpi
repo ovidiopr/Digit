@@ -138,7 +138,7 @@
         <PackageName Value="ExtSVGImageList"/>
       </Item9>
     </RequiredPackages>
-    <Units Count="9">
+    <Units Count="11">
       <Unit0>
         <Filename Value="digit.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -204,6 +204,22 @@
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uMapFrame"/>
       </Unit8>
+      <Unit9>
+        <Filename Value="uboxframe.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="BoxFrame"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Frame"/>
+        <UnitName Value="uBoxFrame"/>
+      </Unit9>
+      <Unit10>
+        <Filename Value="ugridframe.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="GridFrame"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Frame"/>
+        <UnitName Value="uGridFrame"/>
+      </Unit10>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
