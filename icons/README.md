@@ -40,7 +40,7 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 24 | `24_down.svg` | MarkersMoveDown, ToolCurveDown | new |
 | 25 | `25_add_item.svg` | ToolCurveAdd, ToolPlotAdd | new |
 | 26 | `26_delete_item.svg` | ToolCurveDelete, ToolPlotDelete | new |
-| 27 | `27_gtk-edit.svg` | ToolCurveName, ToolPlotName | IconImages/GIMP/gtk-edit.svg |
+| 27 | `27_edit.svg` | ToolCurveName, ToolPlotName | new |
 | 28 | `28_about.svg` | HelpAbout | new |
 | 29 | `29_set_scale.svg` | PlotScale | new |
 | 30 | `30_left.svg` | MarkersMoveLeft, ToolCurveLeft | new |
