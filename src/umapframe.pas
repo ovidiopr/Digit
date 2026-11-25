@@ -88,7 +88,6 @@ type
     { Private declarations }
     FUpdating: Boolean;
 
-    procedure BindShell;
     function AskFile(const ATitle, AName: String): Boolean;
     procedure ParamsToMap;
     procedure ShowResults;
@@ -273,16 +272,7 @@ begin
   chHist.BottomAxis.Title.Visible := True;
 
   pcInput.PageIndex := 0;
-  BindShell;
   ParamsFromMap;
-end;
-
-procedure TMapFrame.BindShell;
-begin
-  // Shared actions and images live in the main form
-  pcInput.Images := DigitMainForm.ImageList;
-  fraBox.BindShell;
-  fraGrid.BindShell;
 end;
 
 function TMapFrame.Kind: TDocumentKind;

@@ -1,30 +1,31 @@
 object BoxFrame: TBoxFrame
   Left = 0
-  Height = 300
+  Height = 333
   Top = 0
-  Width = 212
-  ClientHeight = 300
-  ClientWidth = 212
+  Width = 220
+  ClientHeight = 333
+  ClientWidth = 220
+  LCLVersion = '4.8.0.0'
   TabOrder = 0
   DesignLeft = 300
   DesignTop = 200
   object sbPlotBox: TScrollBox
     Left = 0
-    Height = 158
+    Height = 333
     Top = 0
-    Width = 212
-    HorzScrollBar.Page = 89
-    VertScrollBar.Page = 154
+    Width = 220
+    HorzScrollBar.Page = 97
+    VertScrollBar.Page = 324
     Align = alClient
-    ClientHeight = 154
-    ClientWidth = 191
+    ClientHeight = 331
+    ClientWidth = 218
     ParentBackground = False
     TabOrder = 0
     object gbVertex1: TGroupBox
       Left = 0
-      Height = 62
+      Height = 71
       Top = 40
-      Width = 191
+      Width = 218
       Align = alTop
       AutoSize = True
       Caption = 'Vertex 1'
@@ -32,7 +33,7 @@ object BoxFrame: TBoxFrame
       ChildSizing.Layout = cclLeftToRightThenTopToBottom
       ChildSizing.ControlsPerLine = 2
       ClientHeight = 44
-      ClientWidth = 187
+      ClientWidth = 208
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -44,7 +45,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 0
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'X:'
         Font.Color = clBlack
@@ -57,10 +58,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVX1: TBCTrackbarUpdown
         Tag = 1
-        Left = 22
+        Left = 29
         Height = 22
         Top = 0
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -138,7 +139,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 22
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'Y:'
         Layout = tlCenter
@@ -146,10 +147,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVY1: TBCTrackbarUpdown
         Tag = 1
-        Left = 22
+        Left = 29
         Height = 22
         Top = 22
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -226,9 +227,9 @@ object BoxFrame: TBoxFrame
     end
     object gbVertex2: TGroupBox
       Left = 0
-      Height = 62
-      Top = 102
-      Width = 191
+      Height = 71
+      Top = 111
+      Width = 218
       Align = alTop
       AutoSize = True
       Caption = 'Vertex 2'
@@ -236,7 +237,7 @@ object BoxFrame: TBoxFrame
       ChildSizing.Layout = cclLeftToRightThenTopToBottom
       ChildSizing.ControlsPerLine = 2
       ClientHeight = 44
-      ClientWidth = 187
+      ClientWidth = 208
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -248,7 +249,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 0
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'X:'
         Font.Color = clBlack
@@ -261,10 +262,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVX2: TBCTrackbarUpdown
         Tag = 2
-        Left = 22
+        Left = 29
         Height = 22
         Top = 0
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -342,7 +343,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 22
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'Y:'
         Layout = tlCenter
@@ -350,10 +351,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVY2: TBCTrackbarUpdown
         Tag = 2
-        Left = 22
+        Left = 29
         Height = 22
         Top = 22
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -430,9 +431,9 @@ object BoxFrame: TBoxFrame
     end
     object gbVertex3: TGroupBox
       Left = 0
-      Height = 62
-      Top = 164
-      Width = 191
+      Height = 71
+      Top = 182
+      Width = 218
       Align = alTop
       AutoSize = True
       Caption = 'Vertex 3'
@@ -440,7 +441,7 @@ object BoxFrame: TBoxFrame
       ChildSizing.Layout = cclLeftToRightThenTopToBottom
       ChildSizing.ControlsPerLine = 2
       ClientHeight = 44
-      ClientWidth = 187
+      ClientWidth = 208
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -452,7 +453,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 0
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'X:'
         Font.Color = clBlack
@@ -465,10 +466,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVX3: TBCTrackbarUpdown
         Tag = 3
-        Left = 22
+        Left = 29
         Height = 22
         Top = 0
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -546,7 +547,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 22
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'Y:'
         Layout = tlCenter
@@ -554,10 +555,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVY3: TBCTrackbarUpdown
         Tag = 3
-        Left = 22
+        Left = 29
         Height = 22
         Top = 22
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -634,9 +635,9 @@ object BoxFrame: TBoxFrame
     end
     object gbVertex4: TGroupBox
       Left = 0
-      Height = 62
-      Top = 226
-      Width = 191
+      Height = 71
+      Top = 253
+      Width = 218
       Align = alTop
       AutoSize = True
       Caption = 'Vertex 4'
@@ -644,7 +645,7 @@ object BoxFrame: TBoxFrame
       ChildSizing.Layout = cclLeftToRightThenTopToBottom
       ChildSizing.ControlsPerLine = 2
       ClientHeight = 44
-      ClientWidth = 187
+      ClientWidth = 208
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -656,7 +657,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 0
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'X:'
         Font.Color = clBlack
@@ -669,10 +670,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVX4: TBCTrackbarUpdown
         Tag = 4
-        Left = 22
+        Left = 29
         Height = 22
         Top = 0
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -750,7 +751,7 @@ object BoxFrame: TBoxFrame
         Left = 0
         Height = 22
         Top = 22
-        Width = 22
+        Width = 29
         Alignment = taRightJustify
         Caption = 'Y:'
         Layout = tlCenter
@@ -758,10 +759,10 @@ object BoxFrame: TBoxFrame
       end
       object EditVY4: TBCTrackbarUpdown
         Tag = 4
-        Left = 22
+        Left = 29
         Height = 22
         Top = 22
-        Width = 165
+        Width = 179
         AllowNegativeValues = False
         BarExponent = 1
         Increment = 1
@@ -840,22 +841,24 @@ object BoxFrame: TBoxFrame
       Left = 0
       Height = 40
       Top = 0
-      Width = 191
+      Width = 218
       ButtonHeight = 36
       ButtonWidth = 32
       Caption = 'tbBox'
-      ParentShowHint = False
-      ShowHint = True
+      Images = DigitMainForm.ImageList
+      ImagesWidth = 32
       TabOrder = 4
       object tbCorrectDistortion: TToolButton
         Left = 1
         Top = 2
+        Action = DigitMainForm.ToolCorrectDistortion
         ParentShowHint = False
         ShowHint = True
       end
       object tbResetBox: TToolButton
         Left = 37
         Top = 2
+        Action = DigitMainForm.ToolResetBox
       end
     end
   end

@@ -5,6 +5,7 @@ object GridFrame: TGridFrame
   Width = 212
   ClientHeight = 300
   ClientWidth = 212
+  LCLVersion = '4.8.0.0'
   TabOrder = 0
   DesignLeft = 300
   DesignTop = 200
@@ -16,38 +17,41 @@ object GridFrame: TGridFrame
     ButtonHeight = 36
     ButtonWidth = 32
     Caption = 'tbGrid'
-    ParentShowHint = False
-    ShowHint = True
+    Images = DigitMainForm.ImageList
+    ImagesWidth = 32
     TabOrder = 0
     object tbRemoveGrid: TToolButton
       Left = 1
       Top = 2
+      Action = DigitMainForm.GridRemoval
       ParentShowHint = False
       ShowHint = True
     end
     object tbShowHideGrid: TToolButton
       Left = 37
       Top = 2
+      Action = DigitMainForm.GridShowHide
       ParentShowHint = False
       ShowHint = True
     end
     object btnMergeMask: TToolButton
       Left = 73
       Top = 2
+      Action = DigitMainForm.GridMergeMask
       ParentShowHint = False
       ShowHint = True
     end
   end
   object sbGrid: TScrollBox
     Left = 0
-    Height = 118
+    Height = 260
     Top = 40
     Width = 212
-    HorzScrollBar.Page = 140
-    VertScrollBar.Page = 114
+    HorzScrollBar.Page = 145
+    VertScrollBar.Page = 179
     Align = alClient
-    ClientHeight = 114
-    ClientWidth = 191
+    ClientHeight = 258
+    ClientWidth = 210
     ParentBackground = False
     TabOrder = 1
     object lblMajorGrid: TLabel
@@ -56,7 +60,7 @@ object GridFrame: TGridFrame
       Left = 0
       Height = 13
       Top = 14
-      Width = 58
+      Width = 61
       BorderSpacing.Top = 14
       Caption = 'Major grid:'
       Font.Color = clBlack
@@ -71,10 +75,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Control = lblMajorGrid
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = btnMajorGridColor
-      Left = 63
+      Left = 66
       Height = 25
       Top = 8
-      Width = 93
+      Width = 109
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 5
       BorderWidth = 2
@@ -91,14 +95,16 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 156
+      Left = 175
       Height = 25
       Top = 8
       Width = 30
+      Action = DigitMainForm.ModeMajorGridColor
       AllowAllUp = True
       Anchors = [akTop, akRight]
       BorderSpacing.Right = 5
       GroupIndex = 1
+      Images = DigitMainForm.ImageList
       ImageIndex = 43
       ParentShowHint = False
     end
@@ -109,7 +115,7 @@ object GridFrame: TGridFrame
       Left = 0
       Height = 13
       Top = 41
-      Width = 59
+      Width = 61
       BorderSpacing.Top = 14
       Caption = 'Minor grid:'
       Font.Color = clBlack
@@ -124,10 +130,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Control = lblMinorGrid
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = btnMinorGridColor
-      Left = 64
+      Left = 66
       Height = 25
       Top = 35
-      Width = 92
+      Width = 109
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 5
       BorderWidth = 2
@@ -144,14 +150,16 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 156
+      Left = 175
       Height = 25
       Top = 35
       Width = 30
+      Action = DigitMainForm.ModeMinorGridColor
       AllowAllUp = True
       Anchors = [akTop, akRight]
       BorderSpacing.Right = 5
       GroupIndex = 1
+      Images = DigitMainForm.ImageList
       ImageIndex = 43
       ParentShowHint = False
     end
@@ -162,7 +170,7 @@ object GridFrame: TGridFrame
       Left = 0
       Height = 13
       Top = 68
-      Width = 66
+      Width = 71
       BorderSpacing.Top = 14
       Caption = 'Background:'
       Font.Color = clBlack
@@ -177,10 +185,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Control = lblBackground
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = btnMinorGridColor
-      Left = 71
+      Left = 76
       Height = 25
       Top = 62
-      Width = 85
+      Width = 99
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 5
       BorderSpacing.Top = 3
@@ -198,14 +206,16 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 156
+      Left = 175
       Height = 25
       Top = 62
       Width = 30
+      Action = DigitMainForm.ModeBackgroundColor
       AllowAllUp = True
       Anchors = [akTop, akRight]
       BorderSpacing.Right = 5
       GroupIndex = 1
+      Images = DigitMainForm.ImageList
       ImageIndex = 43
       ParentShowHint = False
     end
@@ -216,7 +226,7 @@ object GridFrame: TGridFrame
       Left = 0
       Height = 13
       Top = 93
-      Width = 52
+      Width = 59
       BorderSpacing.Top = 12
       Caption = 'Tolerance:'
       Font.Color = clBlack
@@ -232,10 +242,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 57
+      Left = 64
       Height = 22
       Top = 88
-      Width = 129
+      Width = 141
       AllowNegativeValues = False
       BarExponent = 1
       Increment = 1
@@ -318,7 +328,7 @@ object GridFrame: TGridFrame
       Left = 0
       Height = 13
       Top = 118
-      Width = 55
+      Width = 60
       BorderSpacing.Top = 12
       Caption = 'Threshold:'
       Font.Color = clBlack
@@ -334,10 +344,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 60
+      Left = 65
       Height = 22
       Top = 113
-      Width = 126
+      Width = 140
       AllowNegativeValues = False
       BarExponent = 1
       Increment = 1
@@ -419,10 +429,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 60
-      Height = 17
+      Left = 65
+      Height = 18
       Top = 137
-      Width = 126
+      Width = 140
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Top = 2
       BorderSpacing.Right = 5
@@ -441,8 +451,8 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrCenter
       Left = 0
       Height = 13
-      Top = 161
-      Width = 53
+      Top = 162
+      Width = 59
       BorderSpacing.Top = 12
       Caption = 'Mask size:'
       Font.Color = clBlack
@@ -458,10 +468,10 @@ object GridFrame: TGridFrame
       AnchorSideTop.Side = asrBottom
       AnchorSideRight.Control = sbGrid
       AnchorSideRight.Side = asrBottom
-      Left = 58
+      Left = 64
       Height = 22
-      Top = 156
-      Width = 128
+      Top = 157
+      Width = 141
       AllowNegativeValues = False
       BarExponent = 1
       Increment = 1

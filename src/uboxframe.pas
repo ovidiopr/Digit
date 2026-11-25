@@ -41,7 +41,6 @@ type
   private
     FViewer: TImageViewer;
   public
-    procedure BindShell;
     procedure UpdateEditors;
     procedure UpdateLimits;
     procedure UpdateShellActions(Active: Boolean);
@@ -77,15 +76,6 @@ begin
       FViewer.BoxVertex[Tag] := TCurvePoint.Create(FViewer.Zoom*FViewer.BoxVertex[Tag].X, Value);
       FViewer.Invalidate;
     end;
-end;
-
-procedure TBoxFrame.BindShell;
-begin
-  // Shared actions and images live in the main form
-  tbBox.Images := DigitMainForm.ImageList;
-  tbBox.ImagesWidth := 32;
-  tbCorrectDistortion.Action := DigitMainForm.ToolCorrectDistortion;
-  tbResetBox.Action := DigitMainForm.ToolResetBox;
 end;
 
 procedure TBoxFrame.UpdateEditors;

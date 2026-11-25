@@ -49,7 +49,6 @@ type
     FOnGridRemoved: TNotifyEvent;
     procedure SetPick(Value: TGridPick);
   public
-    procedure BindShell;
     procedure UpdateEditors;
     procedure UpdateShowHide;
     procedure UpdateShellActions(Active: Boolean);
@@ -125,22 +124,6 @@ begin
     else
       FViewer.Cursor := crHandPoint;
   end;
-end;
-
-procedure TGridFrame.BindShell;
-begin
-  // Shared actions and images live in the main form
-  tbGrid.Images := DigitMainForm.ImageList;
-  tbGrid.ImagesWidth := 32;
-  tbRemoveGrid.Action := DigitMainForm.GridRemoval;
-  tbShowHideGrid.Action := DigitMainForm.GridShowHide;
-  btnMergeMask.Action := DigitMainForm.GridMergeMask;
-  btnMajorGridColor.Action := DigitMainForm.ModeMajorGridColor;
-  btnMajorGridColor.Images := DigitMainForm.ImageList;
-  btnMinorGridColor.Action := DigitMainForm.ModeMinorGridColor;
-  btnMinorGridColor.Images := DigitMainForm.ImageList;
-  btnBackgroundColor.Action := DigitMainForm.ModeBackgroundColor;
-  btnBackgroundColor.Images := DigitMainForm.ImageList;
 end;
 
 procedure TGridFrame.UpdateEditors;

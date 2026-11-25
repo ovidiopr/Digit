@@ -286,7 +286,6 @@ type
     procedure ChangeMouseMode(AMode: TMouseMode; AnAction: TAction);
 
     procedure SetSavedState(Value, UpdateTable: Boolean);
-    procedure BindShell;
     procedure GridRemoved(Sender: TObject);
   protected
     procedure SetIsSaved(Value: Boolean); override;
@@ -387,8 +386,6 @@ begin
   fraBox.Viewer := PlotImage;
   fraGrid.Viewer := PlotImage;
   fraGrid.OnGridRemoved := @GridRemoved;
-
-  BindShell;
 end;
 
 destructor TPlotFrame.Destroy;
@@ -396,30 +393,6 @@ begin
   // No chart events once the image is gone
   MainPlot.OnMouseMove := nil;
   inherited Destroy;
-end;
-
-procedure TPlotFrame.BindShell;
-begin
-  // Shared actions, images and menus live in the main form
-  pcInput.Images := DigitMainForm.ImageList;
-  fraBox.BindShell;
-  fraGrid.BindShell;
-  tbPlot.Images := DigitMainForm.ImageList;
-  tbPlot.ImagesWidth := 32;
-  btnDigitize.Action := DigitMainForm.ToolDigitLineFollowing;
-  btnDigitize.DropdownMenu := DigitMainForm.DigitizeMenu;
-  btnMoveUp.Action := DigitMainForm.ToolCurveUp;
-  btnMoveDown.Action := DigitMainForm.ToolCurveDown;
-  btnClear.Action := DigitMainForm.ToolClear;
-  btnAdjustCurve.Action := DigitMainForm.ToolAdjustCurve;
-  btnExportPlot.Action := DigitMainForm.PlotExport;
-  btnSetScale.Action := DigitMainForm.PlotScale;
-  btnAdjustNoise.Action := DigitMainForm.ToolAdjustNoise;
-  btnCancel.Action := DigitMainForm.ToolCancelAction;
-  btnClearLog.Action := DigitMainForm.LogClear;
-  btnSaveLog.Action := DigitMainForm.LogSave;
-  btnShowLine.Action := DigitMainForm.EditShowLine;
-  btnShowSymbols.Action := DigitMainForm.EditShowSymbols;
 end;
 
 function TPlotFrame.Kind: TDocumentKind;
