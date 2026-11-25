@@ -7,7 +7,7 @@ interface
 uses {$ifdef windows}Windows,{$endif} Forms, Classes, Controls, Graphics,
   ExtDlgs, Fgl, ComCtrls, SysUtils, DOM, XMLWrite, XMLRead, Dialogs, Types,
   Base64, BGRABitmap, BGRABitmapTypes, BGRAreadTiff, Math,
-  uUtils, uCurves, uCoordinates, uScale, uMarker, uGrid, uCurveDigitizer, uImageViewer;
+  uUtils, uCurves, uCoordinates, uScale, uMarker, uPolygons, uGrid, uCurveDigitizer, uImageViewer;
 
 type
   TPlotImageState = (piSetCurve, piSetScale, piSetPlotBox, piSetGrid);
