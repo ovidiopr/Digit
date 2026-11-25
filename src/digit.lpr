@@ -10,7 +10,7 @@ uses
   Forms, tachartlazaruspkg, lazcontrols,
   uMain {DigitMainForm},
   uAbout {AboutBox},
-  uChartScale, uOptions, uMapPanel, uDocFrame, uPlotFrame, uMapFrame,
+  uChartScale, uOptions, uDocFrame, uPlotFrame, uMapFrame,
   uBoxFrame, uGridFrame;
 
 {$R *.res}

@@ -138,7 +138,7 @@
         <PackageName Value="ExtSVGImageList"/>
       </Item9>
     </RequiredPackages>
-    <Units Count="11">
+    <Units Count="10">
       <Unit0>
         <Filename Value="digit.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -176,50 +176,45 @@
         <UnitName Value="uOptions"/>
       </Unit4>
       <Unit5>
-        <Filename Value="umappanel.pas"/>
-        <IsPartOfProject Value="True"/>
-        <UnitName Value="uMapPanel"/>
-      </Unit5>
-      <Unit6>
         <Filename Value="udocframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="DocumentFrame"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uDocFrame"/>
-      </Unit6>
-      <Unit7>
+      </Unit5>
+      <Unit6>
         <Filename Value="uplotframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="PlotFrame"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uPlotFrame"/>
-      </Unit7>
-      <Unit8>
+      </Unit6>
+      <Unit7>
         <Filename Value="umapframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="MapFrame"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uMapFrame"/>
-      </Unit8>
-      <Unit9>
+      </Unit7>
+      <Unit8>
         <Filename Value="uboxframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="BoxFrame"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uBoxFrame"/>
-      </Unit9>
-      <Unit10>
+      </Unit8>
+      <Unit9>
         <Filename Value="ugridframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="GridFrame"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <UnitName Value="uGridFrame"/>
-      </Unit10>
+      </Unit9>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -5,37 +5,116 @@ unit uMapFrame;
 interface
 
 uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, ComCtrls, ActnList, uDocFrame, uImageViewer, uCoordinates,
-  uMapImage, uMapPanel;
+  Classes, SysUtils, Math, Types, Forms, Controls, Graphics, Dialogs, StdCtrls,
+  ExtCtrls, ComCtrls, ActnList, Spin, TAGraph, TASeries, ExtTabCtrl, ExtPageCtrl, uDocFrame,
+  uImageViewer, uCoordinates, uMapScale, uMapFeatures, uParticles, uMapImage,
+  uMarker, uBoxFrame, uGridFrame;
 
 type
   { TMapFrame }
-  // Map document, its controls are built in code
+  // Map document: image, option tabs and analyses
   TMapFrame = class(TDocumentFrame)
+    MapLeftPanel: TPanel;
+    ZoomImage: TImage;
+    pcInput: TExtPageCtrl;
+    tsCalibration: TExtPage;
+    sbCalibration: TScrollBox;
+    lblCalib: TLabel;
+    chkYUp: TCheckBox;
+    btnClearCalib: TButton;
+    tsFeatures: TExtPage;
+    sbFeatures: TScrollBox;
+    lvFeatures: TListView;
+    btnFinish: TButton;
+    btnDelete: TButton;
+    btnExportVertices: TButton;
+    btnExportSummary: TButton;
+    btnExportProfile: TButton;
+    tsColorBar: TExtPage;
+    sbColorBar: TScrollBox;
+    lblColorBar: TLabel;
+    lblStep: TLabel;
+    seStep: TSpinEdit;
+    btnExportGrid: TButton;
+    btnClearColorBar: TButton;
+    tsParticles: TExtPage;
+    sbParticles: TScrollBox;
+    chkAuto: TCheckBox;
+    lblThreshold: TLabel;
+    seThreshold: TFloatSpinEdit;
+    chkDark: TCheckBox;
+    lblOpen: TLabel;
+    seOpen: TSpinEdit;
+    lblClose: TLabel;
+    seClose: TSpinEdit;
+    lblMinArea: TLabel;
+    seMinArea: TSpinEdit;
+    chkFill: TCheckBox;
+    chkEdges: TCheckBox;
+    chkShow: TCheckBox;
+    btnAnalyze: TButton;
+    btnExportParticles: TButton;
+    lblResults: TLabel;
+    chHist: TChart;
+    srHist: TBarSeries;
+    tsBox: TExtPage;
+    fraBox: TBoxFrame;
+    tsGrid: TExtPage;
+    fraGrid: TGridFrame;
+    LeftSplitter: TSplitter;
+    PageControl: TPageControl;
+    tsPicture: TTabSheet;
+    ScrollBox: TScrollBox;
+    tsLog: TTabSheet;
+    msgArea: TListBox;
+    SaveDlg: TSaveDialog;
+    procedure MapLeftPanelResize(Sender: TObject);
+    procedure pcInputTabChanged(Sender: TObject; NewIndex: Integer);
+    procedure chkYUpClick(Sender: TObject);
+    procedure btnClearCalibClick(Sender: TObject);
+    procedure lvFeaturesSelectItem(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure btnFinishClick(Sender: TObject);
+    procedure btnDeleteClick(Sender: TObject);
+    procedure btnExportVerticesClick(Sender: TObject);
+    procedure btnExportSummaryClick(Sender: TObject);
+    procedure btnExportProfileClick(Sender: TObject);
+    procedure btnExportGridClick(Sender: TObject);
+    procedure btnClearColorBarClick(Sender: TObject);
+    procedure chkAutoClick(Sender: TObject);
+    procedure btnAnalyzeClick(Sender: TObject);
+    procedure btnExportParticlesClick(Sender: TObject);
+    procedure chkShowClick(Sender: TObject);
   private
     { Private declarations }
-    FLeftPanel: TPanel;
-    FSplitter: TSplitter;
-    FZoomImage: TImage;
-    FPages: TPageControl;
-    FImageSheet: TTabSheet;
-    FLogSheet: TTabSheet;
-    FScrollBox: TScrollBox;
-    FLog: TListBox;
+    FUpdating: Boolean;
 
-    procedure LeftPanelResize(Sender: TObject);
+    procedure BindShell;
+    function AskFile(const ATitle, AName: String): Boolean;
+    procedure ParamsToMap;
+    procedure ShowResults;
+    procedure RunAnalysis(const Region: TRect);
+    procedure UpdatePanel;
+
+    procedure MapImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseLeave(Sender: TObject);
     procedure MapImageChange(Sender: TObject);
+    procedure MapImageResize(Sender: TObject);
+    procedure MapImageMarkerDragged(Sender: TObject; Marker: TMarker; Zoom: Boolean);
     procedure MapImagePrintMessage(Sender: TObject; Msg: String; MsgType: TMsgDlgType);
     procedure MapImageZoomChanged(Sender: TObject; Zoom: Double);
+    procedure MapScaleBarPicked(Sender: TObject; const P1, P2: TCurvePoint);
+    procedure MapReferencePicked(Sender: TObject; const ImgPts: TScalePoints);
+    procedure MapColorBarPicked(Sender: TObject; const P1, P2: TCurvePoint);
+    procedure MapFeatureAdded(Sender: TObject; Feature: TMapFeature);
+    procedure MapSelectionChanged(Sender: TObject);
+    procedure MapRegionSelected(Sender: TObject; RegionRect: TRect);
+    procedure GridRemoved(Sender: TObject);
     procedure MapLoaded;
   public
     { Public declarations }
     MapImage: TMapImage;
-    MapPanel: TMapPanel;
 
     constructor Create(AOwner: TComponent); override;
 
@@ -43,6 +122,8 @@ type
     function Viewer: TImageViewer; override;
     function ZoomView: TImage; override;
     function LogBox: TListBox; override;
+    function BoxFrame: TBoxFrame; override;
+    function GridFrame: TGridFrame; override;
 
     function LoadImageFile(const FileName: TFileName): Boolean;
     function OpenProject(FileName: TFileName): Boolean;
@@ -51,7 +132,12 @@ type
     procedure Undo; override;
     procedure Redo; override;
     procedure PasteImage(Stream: TStream); override;
+    procedure ParamsFromMap;
   end;
+
+// Small modal form; prompts starting with '?' are check boxes
+function AskValues(const ACaption: String; const Prompts: array of String;
+  var Values: array of String): Boolean;
 
 implementation
 
@@ -60,81 +146,149 @@ implementation
 uses
   uMain;
 
+function AskValues(const ACaption: String; const Prompts: array of String;
+  var Values: array of String): Boolean;
+var
+  Dlg: TForm;
+  Grid, Buttons: TPanel;
+  Lbl: TLabel;
+  Ctrls: array of TControl;
+  i: Integer;
+  Btn: TButton;
+begin
+  Result := False;
+  Dlg := TForm.CreateNew(nil);
+  try
+    Dlg.Caption := ACaption;
+    Dlg.BorderStyle := bsDialog;
+    Dlg.Position := poMainFormCenter;
+    Dlg.AutoSize := True;
+
+    Grid := TPanel.Create(Dlg);
+    Grid.Parent := Dlg;
+    Grid.Align := alTop;
+    Grid.BevelOuter := bvNone;
+    Grid.AutoSize := True;
+    Grid.BorderSpacing.Around := 8;
+    Grid.ChildSizing.Layout := cclLeftToRightThenTopToBottom;
+    Grid.ChildSizing.ControlsPerLine := 2;
+    Grid.ChildSizing.HorizontalSpacing := 8;
+    Grid.ChildSizing.VerticalSpacing := 6;
+
+    SetLength(Ctrls, Length(Prompts));
+    for i := 0 to High(Prompts) do
+    begin
+      Lbl := TLabel.Create(Dlg);
+      Lbl.Parent := Grid;
+      if (Copy(Prompts[i], 1, 1) = '?') then
+      begin
+        Lbl.Caption := '';
+        Ctrls[i] := TCheckBox.Create(Dlg);
+        TCheckBox(Ctrls[i]).Caption := Copy(Prompts[i], 2, MaxInt);
+        TCheckBox(Ctrls[i]).Checked := SameText(Values[i], 'True');
+      end
+      else
+      begin
+        Lbl.Caption := Prompts[i];
+        Ctrls[i] := TEdit.Create(Dlg);
+        TEdit(Ctrls[i]).Text := Values[i];
+        Ctrls[i].Width := 160;
+      end;
+      Ctrls[i].Parent := Grid;
+    end;
+
+    Buttons := TPanel.Create(Dlg);
+    Buttons.Parent := Dlg;
+    Buttons.Align := alTop;
+    Buttons.Top := Grid.Top + Grid.Height + 1;
+    Buttons.BevelOuter := bvNone;
+    Buttons.AutoSize := True;
+    Buttons.BorderSpacing.Around := 8;
+    Buttons.ChildSizing.Layout := cclLeftToRightThenTopToBottom;
+    Buttons.ChildSizing.ControlsPerLine := 2;
+    Buttons.ChildSizing.HorizontalSpacing := 8;
+
+    Btn := TButton.Create(Dlg);
+    Btn.Parent := Buttons;
+    Btn.Caption := 'OK';
+    Btn.ModalResult := mrOK;
+    Btn.Default := True;
+
+    Btn := TButton.Create(Dlg);
+    Btn.Parent := Buttons;
+    Btn.Caption := 'Cancel';
+    Btn.ModalResult := mrCancel;
+    Btn.Cancel := True;
+
+    if (Dlg.ShowModal = mrOK) then
+    begin
+      for i := 0 to High(Prompts) do
+        if (Ctrls[i] is TCheckBox) then
+          Values[i] := BoolToStr(TCheckBox(Ctrls[i]).Checked, True)
+        else
+          Values[i] := TEdit(Ctrls[i]).Text;
+      Result := True;
+    end;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+//==============================|TMapFrame|===================================//
 constructor TMapFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
 
-  // Side panel: map tools on top, zoom inset at the bottom
-  FLeftPanel := TPanel.Create(Self);
-  FLeftPanel.Name := 'MapLeftPanel';
-  FLeftPanel.Caption := '';
-  FLeftPanel.BevelOuter := bvNone;
-  FLeftPanel.Width := 220;
-  FLeftPanel.Align := alLeft;
-  FLeftPanel.Parent := Self;
-  FLeftPanel.OnResize := @LeftPanelResize;
-
-  FZoomImage := TImage.Create(Self);
-  FZoomImage.Align := alBottom;
-  FZoomImage.Height := FLeftPanel.Width;
-  FZoomImage.Parent := FLeftPanel;
-
-  FSplitter := TSplitter.Create(Self);
-  FSplitter.Align := alLeft;
-  FSplitter.Left := FLeftPanel.Width + 1;
-  FSplitter.Parent := Self;
-
-  // Image and message log
-  FPages := TPageControl.Create(Self);
-  FPages.Align := alClient;
-  FPages.Parent := Self;
-
-  FImageSheet := FPages.AddTabSheet;
-  FImageSheet.Caption := 'Image';
-  FLogSheet := FPages.AddTabSheet;
-  FLogSheet.Caption := 'Log';
-  FPages.ActivePage := FImageSheet;
-
-  FScrollBox := TScrollBox.Create(Self);
-  FScrollBox.Align := alClient;
-  FScrollBox.HorzScrollBar.Page := 1;
-  FScrollBox.VertScrollBar.Page := 1;
-  FScrollBox.ParentBackground := False;
-  FScrollBox.Parent := FImageSheet;
-
-  FLog := TListBox.Create(Self);
-  FLog.Align := alClient;
-  FLog.Style := lbOwnerDrawFixed;
-  FLog.OnDrawItem := @msgAreaDrawItem;
-  FLog.Parent := FLogSheet;
-
-  MapImage := TMapImage.Create(FScrollBox);
+  MapImage := TMapImage.Create(ScrollBox);
   with MapImage do
   begin
-    Parent := FScrollBox;
+    Parent := ScrollBox;
     Visible := False;
     Options := DigitMainForm.PlotOptions;
+    OnMouseDown := @MapImageMouseDown;
     OnMouseMove := @MapImageMouseMove;
     OnMouseUp := @MapImageMouseUp;
     OnMouseLeave := @MapImageMouseLeave;
     OnChange := @MapImageChange;
+    OnResize := @MapImageResize;
+    OnMarkerDragged := @MapImageMarkerDragged;
     OnPrintMessage := @MapImagePrintMessage;
     OnShowProgress := @ViewerShowProgress;
     OnHideProgress := @ViewerHideProgress;
     OnZoomChanged := @MapImageZoomChanged;
+    OnScaleBarPicked := @MapScaleBarPicked;
+    OnReferencePicked := @MapReferencePicked;
+    OnColorBarPicked := @MapColorBarPicked;
+    OnFeatureAdded := @MapFeatureAdded;
+    OnSelectionChanged := @MapSelectionChanged;
+    OnRegionSelected := @MapRegionSelected;
   end;
 
-  MapPanel := TMapPanel.Create(Self);
-  MapPanel.Parent := FLeftPanel;
-  MapPanel.Align := alClient;
-  MapPanel.MapImage := MapImage;
+  fraBox.Viewer := MapImage;
+  fraGrid.Viewer := MapImage;
+  fraGrid.OnGridRemoved := @GridRemoved;
+  // Maps have no curves to rebuild
+  fraGrid.chbRebuildCurve.Visible := False;
+
+  chHist.BottomAxis.Title.Visible := True;
+
+  pcInput.PageIndex := 0;
+  BindShell;
+  ParamsFromMap;
+end;
+
+procedure TMapFrame.BindShell;
+begin
+  // Shared actions and images live in the main form
+  pcInput.Images := DigitMainForm.ImageList;
+  fraBox.BindShell;
+  fraGrid.BindShell;
 end;
 
 function TMapFrame.Kind: TDocumentKind;
 begin
   Result := dkMap;
 end;
-
 function TMapFrame.Viewer: TImageViewer;
 begin
   Result := MapImage;
@@ -142,18 +296,31 @@ end;
 
 function TMapFrame.ZoomView: TImage;
 begin
-  Result := FZoomImage;
+  Result := ZoomImage;
 end;
 
 function TMapFrame.LogBox: TListBox;
 begin
-  Result := FLog;
+  Result := msgArea;
+end;
+
+function TMapFrame.BoxFrame: TBoxFrame;
+begin
+  Result := fraBox;
+end;
+
+function TMapFrame.GridFrame: TGridFrame;
+begin
+  Result := fraGrid;
 end;
 
 procedure TMapFrame.MapLoaded;
 begin
   MapImage.Visible := MapImage.ImageIsLoaded;
-  MapPanel.ParamsFromMap;
+  ParamsFromMap;
+  fraBox.UpdateLimits;
+  fraBox.UpdateEditors;
+  fraGrid.UpdateEditors;
   UpdateControls;
 end;
 
@@ -168,7 +335,6 @@ begin
   end;
   MapLoaded;
 end;
-
 function TMapFrame.OpenProject(FileName: TFileName): Boolean;
 begin
   MapImage.Options := DigitMainForm.PlotOptions;
@@ -180,7 +346,6 @@ begin
   end;
   MapLoaded;
 end;
-
 procedure TMapFrame.SaveProject(FileName: TFileName);
 begin
   if MapImage.SaveToXML(FileName) then
@@ -196,6 +361,13 @@ var
   ImageLoaded: Boolean;
   Cat: String;
 begin
+  // A map tool leaves box editing, so leave the box tab too
+  if (pcInput.ActivePage = tsBox) and (not MapImage.EditingBox) and
+     (MapImage.Tool <> mtNone) then
+    pcInput.PageIndex := tsFeatures.PageIndex;
+
+  UpdatePanel;
+
   // Only the active document drives the shell controls
   if not IsActive then Exit;
 
@@ -209,6 +381,8 @@ begin
        (Cat = 'Grid') or (Cat = 'Chart') then
       TAction(DigitMainForm.ActionList.Actions[i]).Enabled := False;
   end;
+  fraBox.UpdateShellActions(pcInput.ActivePage = tsBox);
+  fraGrid.UpdateShellActions(pcInput.ActivePage = tsGrid);
   DigitMainForm.ToolCancelAction.Enabled := MapImage.RunningAction;
 
   DigitMainForm.FileSave.Enabled := ImageLoaded and (not IsSaved);
@@ -228,22 +402,107 @@ begin
   DigitMainForm.EditZoomOut.Enabled := ImageLoaded;
   DigitMainForm.EditZoomFit.Enabled := ImageLoaded;
   DigitMainForm.EditZoomResize.Enabled := ImageLoaded and (MapImage.Zoom <> 1);
-
-  MapPanel.UpdateControls;
 end;
 
+procedure TMapFrame.UpdatePanel;
+var
+  i: Integer;
+  Item: TListItem;
+  F: TMapFeature;
+  S: TMapScale;
+  ListChanged: Boolean;
+begin
+  if not Assigned(MapImage) then Exit;
+  FUpdating := True;
+  try
+    S := MapImage.MapScale;
+    case S.Mode of
+      mcScaleBar:
+        lblCalib.Caption := Format('Scale bar: %.4g %s over %.1f px',
+          [S.BarLength, S.Units, S.BarStart.DistanceTo(S.BarEnd)]);
+      mcReference:
+        lblCalib.Caption := Format('Reference points (%s)', [S.Units]);
+      mcAxes:
+        lblCalib.Caption := Format('From file: %.4g x %.4g %s/px',
+          [S.PixelSize.X, S.PixelSize.Y, S.Units]);
+      else
+        lblCalib.Caption := 'Not calibrated (pixels)';
+    end;
+    if S.IsCalibrated then
+      lblCalib.Caption := lblCalib.Caption + LineEnding +
+        Format('1 px = %.4g %s', [Sqrt(S.PixelArea), S.Units]);
+    chkYUp.Checked := S.YUp;
+    chkYUp.Enabled := (S.Mode = mcScaleBar);
+
+    // Feature list, rebuilt only when its contents change
+    ListChanged := (lvFeatures.Items.Count <> MapImage.Features.Count);
+    for i := 0 to MapImage.Features.Count - 1 do
+    begin
+      if ListChanged then Break;
+      F := MapImage.Features[i];
+      Item := lvFeatures.Items[i];
+      ListChanged := (Item.Caption <> F.Name) or (Item.SubItems.Count = 0) or
+        (Item.SubItems[0] <> F.Summary(S));
+    end;
+    if ListChanged then
+    begin
+      lvFeatures.Items.BeginUpdate;
+      try
+        lvFeatures.Items.Clear;
+        for i := 0 to MapImage.Features.Count - 1 do
+        begin
+          F := MapImage.Features[i];
+          Item := lvFeatures.Items.Add;
+          Item.Caption := F.Name;
+          Item.SubItems.Add(F.Summary(S));
+        end;
+      finally
+        lvFeatures.Items.EndUpdate;
+      end;
+    end;
+    if (MapImage.SelectedIndex >= 0) and (MapImage.SelectedIndex < lvFeatures.Items.Count) then
+    begin
+      if not lvFeatures.Items[MapImage.SelectedIndex].Selected then
+        lvFeatures.Items[MapImage.SelectedIndex].Selected := True;
+    end
+    else if Assigned(lvFeatures.Selected) then
+      lvFeatures.Selected := nil;
+    btnFinish.Enabled := Assigned(MapImage.PendingFeature);
+    btnDelete.Enabled := MapImage.SelectedIndex >= 0;
+    btnExportVertices.Enabled := MapImage.Features.Count > 0;
+    btnExportSummary.Enabled := MapImage.Features.Count > 0;
+    btnExportProfile.Enabled := Assigned(MapImage.SelectedFeature) and (MapImage.SelectedFeature.Count > 1);
+
+    // Colour bar
+    with MapImage.ColorBar do
+      if Defined or NeedsRebuild then
+      begin
+        lblColorBar.Caption := Format('%.4g to %.4g %s', [ValueStart, ValueEnd, Units]);
+        if LogScale then
+          lblColorBar.Caption := lblColorBar.Caption + ' (log)';
+      end
+      else
+        lblColorBar.Caption := 'Not defined: pick both ends with the Colour bar tool';
+    btnExportGrid.Enabled := MapImage.ColorBar.Defined or MapImage.ColorBar.NeedsRebuild;
+    btnClearColorBar.Enabled := btnExportGrid.Enabled;
+
+    btnAnalyze.Enabled := MapImage.ImageIsLoaded;
+    btnExportParticles.Enabled := MapImage.Particles.Count > 0;
+    seThreshold.Enabled := not chkAuto.Checked;
+  finally
+    FUpdating := False;
+  end;
+end;
 procedure TMapFrame.Undo;
 begin
   MapImage.Undo;
   UpdateControls;
 end;
-
 procedure TMapFrame.Redo;
 begin
   MapImage.Redo;
   UpdateControls;
 end;
-
 procedure TMapFrame.PasteImage(Stream: TStream);
 begin
   // Maps just replace the image
@@ -258,9 +517,38 @@ begin
   MapLoaded;
 end;
 
-procedure TMapFrame.LeftPanelResize(Sender: TObject);
+procedure TMapFrame.MapLeftPanelResize(Sender: TObject);
 begin
-  FZoomImage.Height := FLeftPanel.Width;
+  ZoomImage.Height := MapLeftPanel.Width;
+  fraBox.InvalidateEditors;
+  fraGrid.InvalidateEditors;
+end;
+
+procedure TMapFrame.pcInputTabChanged(Sender: TObject; NewIndex: Integer);
+begin
+  // Tabs can change while the frame is still being created
+  if not Assigned(MapImage) then Exit;
+
+  MapImage.EditingBox := (pcInput.ActivePage = tsBox);
+  if (pcInput.ActivePage = tsBox) then
+  begin
+    fraBox.UpdateLimits;
+    fraBox.UpdateEditors;
+  end;
+  if (pcInput.ActivePage = tsGrid) then
+  begin
+    fraGrid.UpdateEditors;
+    fraGrid.UpdateShowHide;
+  end;
+  UpdateControls;
+end;
+
+procedure TMapFrame.MapImageMouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  // Grid colours are picked by the grid tab
+  if (Button = mbLeft) and fraGrid.PickColor(X, Y) then
+    UpdateControls;
 end;
 
 procedure TMapFrame.MapImageMouseMove(Sender: TObject; Shift: TShiftState;
@@ -301,10 +589,29 @@ begin
   DigitMainForm.StatusBar.Panels[1].Text := '';
   DigitMainForm.StatusBar.Panels[2].Text := '';
 end;
-
 procedure TMapFrame.MapImageChange(Sender: TObject);
 begin
   IsSaved := False;
+end;
+
+procedure TMapFrame.MapImageResize(Sender: TObject);
+begin
+  fraBox.UpdateLimits;
+end;
+
+procedure TMapFrame.MapImageMarkerDragged(Sender: TObject; Marker: TMarker;
+  Zoom: Boolean);
+begin
+  if MapImage.EditingBox then
+    fraBox.UpdateEditors;
+  if Zoom then
+    with Marker.Position do
+      MapImageMouseMove(Sender, [], Round(X), Round(Y));
+end;
+
+procedure TMapFrame.GridRemoved(Sender: TObject);
+begin
+  UpdateControls;
 end;
 
 procedure TMapFrame.MapImagePrintMessage(Sender: TObject; Msg: String;
@@ -312,11 +619,217 @@ procedure TMapFrame.MapImagePrintMessage(Sender: TObject; Msg: String;
 begin
   PrintUserMessage(Msg, MsgType);
 end;
-
 procedure TMapFrame.MapImageZoomChanged(Sender: TObject; Zoom: Double);
 begin
   DigitMainForm.tbZoom.Value := Round(Zoom*100);
   UpdateControls;
 end;
-
+procedure TMapFrame.chkYUpClick(Sender: TObject);
+begin
+  if FUpdating or (not Assigned(MapImage)) then Exit;
+  MapImage.MapScale.YUp := chkYUp.Checked;
+  UpdateControls;
+end;
+procedure TMapFrame.btnClearCalibClick(Sender: TObject);
+begin
+  if not Assigned(MapImage) then Exit;
+  MapImage.MapScale.Clear;
+  UpdateControls;
+end;
+procedure TMapFrame.lvFeaturesSelectItem(Sender: TObject; Item: TListItem; Selected: Boolean);
+begin
+  if FUpdating or (not Assigned(MapImage)) or (not Selected) then Exit;
+  MapImage.SelectedIndex := Item.Index;
+end;
+procedure TMapFrame.btnFinishClick(Sender: TObject);
+begin
+  if Assigned(MapImage) then
+    MapImage.FinishFeature;
+  UpdateControls;
+end;
+procedure TMapFrame.btnDeleteClick(Sender: TObject);
+begin
+  if Assigned(MapImage) then
+    MapImage.DeleteSelectedFeature;
+  UpdateControls;
+end;
+procedure TMapFrame.btnExportVerticesClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and AskFile('Export feature vertices', 'features.csv') then
+    MapImage.Features.SaveVerticesCSV(SaveDlg.FileName, MapImage.MapScale);
+end;
+procedure TMapFrame.btnExportSummaryClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and AskFile('Export measurement summary', 'measurements.csv') then
+    MapImage.Features.SaveSummaryCSV(SaveDlg.FileName, MapImage.MapScale);
+end;
+procedure TMapFrame.btnExportProfileClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and Assigned(MapImage.SelectedFeature) and
+     AskFile('Export line profile', MapImage.SelectedFeature.Name + '.csv') then
+    MapImage.SaveProfileCSV(MapImage.SelectedFeature, SaveDlg.FileName);
+end;
+procedure TMapFrame.btnExportGridClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and AskFile('Export z grid', 'zgrid.csv') then
+    MapImage.SaveZGridCSV(TRect.Create(0, 0, 0, 0), seStep.Value, SaveDlg.FileName);
+end;
+procedure TMapFrame.btnClearColorBarClick(Sender: TObject);
+begin
+  if Assigned(MapImage) then
+    MapImage.ClearColorBar;
+  UpdateControls;
+end;
+procedure TMapFrame.chkAutoClick(Sender: TObject);
+begin
+  seThreshold.Enabled := not chkAuto.Checked;
+end;
+procedure TMapFrame.btnAnalyzeClick(Sender: TObject);
+begin
+  RunAnalysis(TRect.Create(0, 0, 0, 0));
+end;
+procedure TMapFrame.btnExportParticlesClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and AskFile('Export particles', 'particles.csv') then
+    MapImage.Particles.SaveCSV(SaveDlg.FileName, MapImage.MapScale);
+end;
+procedure TMapFrame.chkShowClick(Sender: TObject);
+begin
+  if FUpdating or (not Assigned(MapImage)) then Exit;
+  MapImage.ShowParticles := chkShow.Checked;
+end;
+function TMapFrame.AskFile(const ATitle, AName: String): Boolean;
+begin
+  SaveDlg.Title := ATitle;
+  SaveDlg.FileName := AName;
+  Result := SaveDlg.Execute;
+end;
+procedure TMapFrame.ParamsToMap;
+var
+  P: TParticleParams;
+begin
+  P := MapImage.Particles.Params;
+  P.AutoThreshold := chkAuto.Checked;
+  P.Threshold := seThreshold.Value;
+  P.DarkObjects := chkDark.Checked;
+  P.OpenRadius := seOpen.Value;
+  P.CloseRadius := seClose.Value;
+  P.FillHoles := chkFill.Checked;
+  P.MinArea := seMinArea.Value;
+  P.ExcludeEdges := chkEdges.Checked;
+  MapImage.Particles.Params := P;
+end;
+procedure TMapFrame.ParamsFromMap;
+var
+  P: TParticleParams;
+begin
+  P := MapImage.Particles.Params;
+  chkAuto.Checked := P.AutoThreshold;
+  seThreshold.Value := P.Threshold;
+  chkDark.Checked := P.DarkObjects;
+  seOpen.Value := P.OpenRadius;
+  seClose.Value := P.CloseRadius;
+  chkFill.Checked := P.FillHoles;
+  seMinArea.Value := P.MinArea;
+  chkEdges.Checked := P.ExcludeEdges;
+  chkShow.Checked := MapImage.ShowParticles;
+  seThreshold.Enabled := not chkAuto.Checked;
+end;
+procedure TMapFrame.RunAnalysis(const Region: TRect);
+begin
+  if not Assigned(MapImage) then Exit;
+  ParamsToMap;
+  Screen.Cursor := crHourGlass;
+  try
+    MapImage.AnalyzeParticles(Region);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  ShowResults;
+  UpdateControls;
+end;
+procedure TMapFrame.ShowResults;
+var
+  i, Bins: Integer;
+  St: TParticleStats;
+  Edges, Counts: TDoubleDynArray;
+  U: String;
+begin
+  srHist.Clear;
+  St := MapImage.Particles.DiameterStats;
+  U := MapImage.MapScale.Units;
+  if (St.Count = 0) then
+  begin
+    lblResults.Caption := 'No particles found';
+    Exit;
+  end;
+  lblResults.Caption := Format('N = %d, threshold = %.4g' + LineEnding +
+    'Eq. diameter = %.4g ± %.4g %s' + LineEnding + 'Median = %.4g %s, range %.4g-%.4g',
+    [St.Count, MapImage.Particles.UsedThreshold, St.Mean, St.SD, U, St.Median, U,
+     St.MinValue, St.MaxValue]);
+  chHist.BottomAxis.Title.Caption := 'Equivalent diameter (' + U + ')';
+  Bins := EnsureRange(Round(Sqrt(St.Count)), 5, 30);
+  MapImage.Particles.DiameterHistogram(Bins, Edges, Counts);
+  for i := 0 to Bins - 1 do
+    srHist.AddXY((Edges[i] + Edges[i + 1])/2, Counts[i]);
+end;
+procedure TMapFrame.MapScaleBarPicked(Sender: TObject; const P1, P2: TCurvePoint);
+var
+  V: array [0..1] of String;
+begin
+  V[0] := '100';
+  V[1] := 'nm';
+  if AskValues('Scale bar', ['Length', 'Units'], V) and (ParseFloat(V[0]) > 0) then
+    MapImage.MapScale.SetScaleBar(P1, P2, ParseFloat(V[0]), Trim(V[1]));
+  MapImage.Tool := mtSelect;
+  UpdateControls;
+end;
+procedure TMapFrame.MapReferencePicked(Sender: TObject; const ImgPts: TScalePoints);
+var
+  V: array [0..6] of String;
+  MapPts: TScalePoints;
+  i: Integer;
+begin
+  for i := 0 to 5 do
+    V[i] := '0';
+  V[6] := 'm';
+  if AskValues('Reference points',
+    ['Point 1: x', 'Point 1: y', 'Point 2: x', 'Point 2: y', 'Point 3: x', 'Point 3: y', 'Units'], V) then
+  begin
+    for i := 1 to 3 do
+      MapPts[i] := TCurvePoint.Create(ParseFloat(V[2*i - 2]), ParseFloat(V[2*i - 1]));
+    MapImage.MapScale.SetReference(ImgPts, MapPts, Trim(V[6]));
+    if not MapImage.MapScale.IsValid then
+      MessageDlg('The three reference points are collinear.', mtWarning, [mbOK], 0);
+  end;
+  MapImage.Tool := mtSelect;
+  UpdateControls;
+end;
+procedure TMapFrame.MapColorBarPicked(Sender: TObject; const P1, P2: TCurvePoint);
+var
+  V: array [0..3] of String;
+begin
+  V[0] := '0';
+  V[1] := '1';
+  V[2] := '';
+  V[3] := 'False';
+  if AskValues('Colour bar', ['Value at first point', 'Value at second point', 'Units',
+    '?Logarithmic scale'], V) then
+    MapImage.SetColorBar(P1, P2, ParseFloat(V[0]), ParseFloat(V[1]),
+                     SameText(V[3], 'True'), Trim(V[2]));
+  MapImage.Tool := mtSelect;
+  UpdateControls;
+end;
+procedure TMapFrame.MapFeatureAdded(Sender: TObject; Feature: TMapFeature);
+begin
+  UpdateControls;
+end;
+procedure TMapFrame.MapSelectionChanged(Sender: TObject);
+begin
+  UpdateControls;
+end;
+procedure TMapFrame.MapRegionSelected(Sender: TObject; RegionRect: TRect);
+begin
+  RunAnalysis(RegionRect);
+end;
 end.

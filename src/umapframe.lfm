@@ -1,4 +1,378 @@
 inherited MapFrame: TMapFrame
+  Height = 498
+  Width = 1000
+  ClientHeight = 498
+  ClientWidth = 1000
   DesignLeft = 300
   DesignTop = 200
+  object MapLeftPanel: TPanel
+    Left = 0
+    Height = 498
+    Top = 0
+    Width = 220
+    Align = alLeft
+    BevelOuter = bvNone
+    ClientHeight = 498
+    ClientWidth = 220
+    TabOrder = 0
+    OnResize = MapLeftPanelResize
+    object ZoomImage: TImage
+      Left = 0
+      Height = 220
+      Top = 278
+      Width = 220
+      Align = alBottom
+    end
+    object pcInput: TExtPageCtrl
+      Left = 0
+      Height = 278
+      Top = 0
+      Width = 220
+      Align = alClient
+      ParentShowHint = False
+      ShowHint = True
+      TabSize = 32
+      TabStyle = etsButton
+      TabOptions = [etoActivateNewTab]
+      ImagesWidth.TabsWidth = 24
+      PageIndex = 0
+      TabOrder = 0
+      OnTabChanged = pcInputTabChanged
+      object tsCalibration: TExtPage
+        Tab.Hint = 'Calibration|Map calibration'
+        Tab.Caption = 'Calibration'
+        Tab.ImageIndex = 69
+        Tab.ShowCloseButton = False
+        object sbCalibration: TScrollBox
+          Left = 0
+          Height = 250
+          Top = 0
+          Width = 218
+          HorzScrollBar.Page = 1
+          HorzScrollBar.Visible = False
+          VertScrollBar.Page = 1
+          VertScrollBar.Tracking = True
+          Align = alClient
+          BorderStyle = bsNone
+          ChildSizing.LeftRightSpacing = 6
+          ChildSizing.TopBottomSpacing = 4
+          ChildSizing.VerticalSpacing = 4
+          ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ControlsPerLine = 1
+          TabOrder = 0
+            object lblCalib: TLabel
+              Caption = 'Not calibrated (pixels)'
+              ParentColor = False
+              WordWrap = True
+            end
+            object chkYUp: TCheckBox
+              Caption = 'Y axis up (scale bar)'
+              OnClick = chkYUpClick
+            end
+            object btnClearCalib: TButton
+              Caption = 'Clear calibration'
+              OnClick = btnClearCalibClick
+            end
+        end
+      end
+      object tsFeatures: TExtPage
+        Tab.Hint = 'Features|Features and measurements'
+        Tab.Caption = 'Features'
+        Tab.ImageIndex = 73
+        Tab.ShowCloseButton = False
+        object sbFeatures: TScrollBox
+          Left = 0
+          Height = 250
+          Top = 0
+          Width = 218
+          HorzScrollBar.Page = 1
+          HorzScrollBar.Visible = False
+          VertScrollBar.Page = 1
+          VertScrollBar.Tracking = True
+          Align = alClient
+          BorderStyle = bsNone
+          ChildSizing.LeftRightSpacing = 6
+          ChildSizing.TopBottomSpacing = 4
+          ChildSizing.VerticalSpacing = 4
+          ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ControlsPerLine = 1
+          TabOrder = 0
+            object lvFeatures: TListView
+              Columns = <
+                item
+                  Caption = 'Name'
+                  Width = 80
+                end
+                item
+                  Caption = 'Value'
+                  Width = 200
+                end>
+              Constraints.MinHeight = 160
+              HideSelection = False
+              ReadOnly = True
+              RowSelect = True
+              ViewStyle = vsReport
+              OnSelectItem = lvFeaturesSelectItem
+            end
+            object btnFinish: TButton
+              Caption = 'Finish drawing'
+              OnClick = btnFinishClick
+            end
+            object btnDelete: TButton
+              Caption = 'Delete selected'
+              OnClick = btnDeleteClick
+            end
+            object btnExportVertices: TButton
+              Caption = 'Export vertices...'
+              OnClick = btnExportVerticesClick
+            end
+            object btnExportSummary: TButton
+              Caption = 'Export summary...'
+              OnClick = btnExportSummaryClick
+            end
+            object btnExportProfile: TButton
+              Caption = 'Export profile...'
+              OnClick = btnExportProfileClick
+            end
+        end
+      end
+      object tsColorBar: TExtPage
+        Tab.Hint = 'Colour bar|Colour bar values'
+        Tab.Caption = 'Colour bar'
+        Tab.ImageIndex = 77
+        Tab.ShowCloseButton = False
+        object sbColorBar: TScrollBox
+          Left = 0
+          Height = 250
+          Top = 0
+          Width = 218
+          HorzScrollBar.Page = 1
+          HorzScrollBar.Visible = False
+          VertScrollBar.Page = 1
+          VertScrollBar.Tracking = True
+          Align = alClient
+          BorderStyle = bsNone
+          ChildSizing.LeftRightSpacing = 6
+          ChildSizing.TopBottomSpacing = 4
+          ChildSizing.VerticalSpacing = 4
+          ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ControlsPerLine = 1
+          TabOrder = 0
+            object lblColorBar: TLabel
+              Caption = 'Not defined: pick both ends with the Colour bar tool'
+              ParentColor = False
+              WordWrap = True
+            end
+            object lblStep: TLabel
+              Caption = 'Grid step (px)'
+              ParentColor = False
+            end
+            object seStep: TSpinEdit
+              MaxValue = 1000
+              MinValue = 1
+              Value = 4
+            end
+            object btnExportGrid: TButton
+              Caption = 'Export z grid...'
+              OnClick = btnExportGridClick
+            end
+            object btnClearColorBar: TButton
+              Caption = 'Clear'
+              OnClick = btnClearColorBarClick
+            end
+        end
+      end
+      object tsParticles: TExtPage
+        Tab.Hint = 'Particles|Particle and grain analysis'
+        Tab.Caption = 'Particles'
+        Tab.ImageIndex = 78
+        Tab.ShowCloseButton = False
+        object sbParticles: TScrollBox
+          Left = 0
+          Height = 250
+          Top = 0
+          Width = 218
+          HorzScrollBar.Page = 1
+          HorzScrollBar.Visible = False
+          VertScrollBar.Page = 1
+          VertScrollBar.Tracking = True
+          Align = alClient
+          BorderStyle = bsNone
+          ChildSizing.LeftRightSpacing = 6
+          ChildSizing.TopBottomSpacing = 4
+          ChildSizing.VerticalSpacing = 4
+          ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ControlsPerLine = 1
+          TabOrder = 0
+            object chkAuto: TCheckBox
+              Caption = 'Automatic threshold (Otsu)'
+              Checked = True
+              State = cbChecked
+              OnClick = chkAutoClick
+            end
+            object lblThreshold: TLabel
+              Caption = 'Threshold'
+              ParentColor = False
+            end
+            object seThreshold: TFloatSpinEdit
+              DecimalPlaces = 2
+              MaxValue = 1000000000
+              MinValue = -1000000000
+              Value = 128
+            end
+            object chkDark: TCheckBox
+              Caption = 'Dark particles'
+              Checked = True
+              State = cbChecked
+            end
+            object lblOpen: TLabel
+              Caption = 'Opening radius (px)'
+              ParentColor = False
+            end
+            object seOpen: TSpinEdit
+              MaxValue = 20
+              MinValue = 0
+              Value = 0
+            end
+            object lblClose: TLabel
+              Caption = 'Closing radius (px)'
+              ParentColor = False
+            end
+            object seClose: TSpinEdit
+              MaxValue = 20
+              MinValue = 0
+              Value = 0
+            end
+            object lblMinArea: TLabel
+              Caption = 'Minimum area (px)'
+              ParentColor = False
+            end
+            object seMinArea: TSpinEdit
+              MaxValue = 1000000
+              MinValue = 1
+              Value = 10
+            end
+            object chkFill: TCheckBox
+              Caption = 'Fill holes'
+              Checked = True
+              State = cbChecked
+            end
+            object chkEdges: TCheckBox
+              Caption = 'Exclude edge particles'
+              Checked = True
+              State = cbChecked
+            end
+            object chkShow: TCheckBox
+              Caption = 'Show outlines'
+              Checked = True
+              State = cbChecked
+              OnClick = chkShowClick
+            end
+            object btnAnalyze: TButton
+              Caption = 'Analyse image'
+              OnClick = btnAnalyzeClick
+            end
+            object btnExportParticles: TButton
+              Caption = 'Export CSV...'
+              OnClick = btnExportParticlesClick
+            end
+            object lblResults: TLabel
+              Caption = ''
+              ParentColor = False
+              WordWrap = True
+            end
+            object chHist: TChart
+              Constraints.MinHeight = 140
+              Height = 140
+              object srHist: TBarSeries
+                BarWidthPercent = 90
+              end
+            end
+        end
+      end
+      object tsBox: TExtPage
+        Tab.Hint = 'Set box|Set the perspective box'
+        Tab.Caption = 'Box'
+        Tab.ImageIndex = 42
+        Tab.ShowCloseButton = False
+        inline fraBox: TBoxFrame
+          Height = 250
+          Width = 218
+          Align = alClient
+          ClientHeight = 250
+          ClientWidth = 218
+          TabOrder = 0
+        end
+      end
+      object tsGrid: TExtPage
+        Tab.Hint = 'Grid options|Options to remove the grid'
+        Tab.Caption = 'Grid'
+        Tab.ImageIndex = 38
+        Tab.ShowCloseButton = False
+        inline fraGrid: TGridFrame
+          Height = 250
+          Width = 218
+          Align = alClient
+          ClientHeight = 250
+          ClientWidth = 218
+          TabOrder = 0
+        end
+      end
+    end
+  end
+  object LeftSplitter: TSplitter
+    Left = 220
+    Height = 498
+    Top = 0
+    Width = 5
+  end
+  object PageControl: TPageControl
+    Left = 225
+    Height = 498
+    Top = 0
+    Width = 775
+    ActivePage = tsPicture
+    Align = alClient
+    TabIndex = 0
+    TabOrder = 1
+    object tsPicture: TTabSheet
+      Caption = 'Image'
+      object ScrollBox: TScrollBox
+        Left = 0
+        Height = 470
+        Top = 0
+        Width = 767
+        HorzScrollBar.Page = 1
+        VertScrollBar.Page = 1
+        Align = alClient
+        ParentBackground = False
+        TabOrder = 0
+      end
+    end
+    object tsLog: TTabSheet
+      Caption = 'Log'
+      object msgArea: TListBox
+        Left = 0
+        Height = 470
+        Top = 0
+        Width = 767
+        Align = alClient
+        ItemHeight = 0
+        Style = lbOwnerDrawFixed
+        TabOrder = 0
+        OnDrawItem = msgAreaDrawItem
+      end
+    end
+  end
+  object SaveDlg: TSaveDialog
+    DefaultExt = '.csv'
+    Filter = 'CSV files (*.csv)|*.csv|All files (*.*)|*.*'
+    Options = [ofOverwritePrompt, ofEnableSizing, ofViewDetail]
+    Left = 600
+    Top = 100
+  end
 end

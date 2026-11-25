@@ -17,7 +17,7 @@ uses
   ActnList, ValEdit, Spin, ExtDlgs, MaskEdit, BCTrackbarUpdown, FileUtil,
   BGRABitmapTypes, GraphType, Grids, ExtTabCtrl, Math, Types,
   uSciRestorer, uChartScale, uUtils, uCoordinates, uCurves, uMarker, uPlotImage,
-  uImageViewer, uMapImage, uMapPanel, ExtPageCtrl, uDocFrame, uPlotFrame,
+  uImageViewer, uMapImage, ExtPageCtrl, uDocFrame, uPlotFrame,
   uMapFrame, uExtSVGImageList, uBoxFrame, uGridFrame;
 
 type
