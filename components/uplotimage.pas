@@ -11,7 +11,6 @@ uses {$ifdef windows}Windows,{$endif} Forms, Classes, Controls, Graphics,
 
 type
   TPlotImageState = (piSetCurve, piSetScale, piSetPlotBox, piSetGrid);
-  TDragAction = (daNone, daVertex, daEdge, daAngle, daRotate);
   TEditionMode = (emNone, emDragPoints, emSteps, emSegments, emGroup, emDelete);
 
   TStateChangeEvent = procedure(Sender: TObject; NewState: TPlotImageState) of object;
@@ -25,14 +24,9 @@ type
   protected
 
     FState: TPlotImageState;
-    FDragAction: TDragAction;
-
-    FGridMask: TGridMask;
 
     FMarkerList: TCurve;
     FAxesMarkers: array [1..3] of TMarker;
-    FBoxMarkers: array [1..4] of TMarker;
-    FEdgeMarkers: array [1..4] of TMarker;
 
     FPlots: TPlotList;
     FPlotIndex: Integer;
@@ -62,9 +56,6 @@ type
     procedure DeferredFreeThread(Data: PtrInt);
 
     procedure SetCancelAction(Value: Boolean); override;
-    function GetSourcePixel(X, Y: Integer): TBGRAPixel; override;
-    procedure OverlayZoomImage; override;
-    procedure ImageSizeChanged; override;
     procedure ScaleContent(Factor: Double); override;
     procedure SyncMarkersToModel; override;
     procedure SyncMarkersFromModel; override;
@@ -76,21 +67,22 @@ type
     function HandleMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean; override;
     function HandleMouseMove(Shift: TShiftState; X, Y: Integer): Boolean; override;
     function HandleMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean; override;
-    procedure MarkerClicked(Marker: TMarker; Shift: TShiftState); override;
     procedure BeforeMarkerMove(Marker: TMarker); override;
     procedure AfterMarkerMove(Marker: TMarker; NewPos: TCurvePoint); override;
     procedure MarkerDropped(Marker: TMarker); override;
-    procedure MarkerDropDone; override;
     procedure MouseHover(X, Y: Integer); override;
     function CanStartRegion(Shift: TShiftState): Boolean; override;
     function CanSelectRegion: Boolean; override;
 
+    function GetBox: TPlotQuad; override;
+    function IsEditingBox: Boolean; override;
+    function GridBoxes: TBoxArray; override;
+    function GridIsPolar(out Center: TCurvePoint): Boolean; override;
+    procedure RebuildGridCurves(const Boxes: TBoxArray); override;
+    procedure ImageReplaced; override;
   private
     function GetAxesPoint(Index: Integer): TCurvePoint;
-    function GetBoxVertex(Index: Integer): TCurvePoint;
     function GetAxesMarkers(Index: Integer): TMarker;
-    function GetBoxMarkers(Index: Integer): TMarker;
-    function GetEdgeMarkers(Index: Integer): TMarker;
 
     function GetPlotCount: Integer;
     function GetPlot(Index: Integer): TPlot;
@@ -117,7 +109,6 @@ type
     function YAxisRect: TRect;
 
     procedure SetAxesPoint(Index: Integer; const Value: TCurvePoint);
-    procedure SetBoxVertex(Index: Integer; const Value: TCurvePoint);
 
     procedure SetState(Value: TPlotImageState);
 
@@ -166,10 +157,6 @@ type
     function ConvertCoords(P: TCurvePoint): TCurvePoint; overload;
     function ConvertCoords(X, Y: Double): TCurvePoint; overload;
 
-    procedure SwitchGrid;
-    procedure MergeGridMask;
-    procedure ResetPlotBox;
-
     procedure AddMarker(Position: TPoint; NewMarker: Boolean = True); overload;
     procedure ShiftActiveMarker(Delta: TPoint);
 
@@ -202,9 +189,6 @@ type
     procedure CorrectCurve(Po, Pf: TCurvePoint; IsStep: Boolean = True); overload;
     procedure CorrectCurve(Region: TRect; IsStep: Boolean = True); overload;
     procedure CorrectCurve(IsStep: Boolean = True); overload;
-    procedure RemoveGrid(LineColor1, LineColor2, BckgndColor: TColor;
-                         Tolerance: Integer = 10; Threshold: Double = 0.5;
-                         FixCurve: Boolean = False; MaskSize: Integer = 5);
     procedure GroupPoints(Region: TRect);
     procedure DeletePoints(Region: TRect);
     procedure MoveCurveUp;
@@ -212,18 +196,12 @@ type
     procedure MoveCurveLeft;
     procedure MoveCurveRight;
 
-    procedure UndistortImage;
-
     function SaveToXML(FileName: TFileName): Boolean;
     function LoadFromXML(FileName: TFileName; PictureDlg: TOpenPictureDialog = nil): Boolean;
 
     property State: TPlotImageState read FState write SetState;
-    property GridMask: TGridMask read FGridMask;
     property AxesPoint[Index: Integer]: TCurvePoint read GetAxesPoint write SetAxesPoint;
     property AxesMarkers[Index: Integer]: TMarker read GetAxesMarkers;
-    property BoxVertex[Index: Integer]: TCurvePoint read GetBoxVertex write SetBoxVertex;
-    property BoxMarkers[Index: Integer]: TMarker read GetBoxMarkers;
-    property EdgeMarkers[Index: Integer]: TMarker read GetEdgeMarkers;
     property LeftMarker: TMarker read GetLeftMarker;
     property RightMarker: TMarker read GetRightMarker;
     property TopMarker: TMarker read GetTopMarker;
@@ -275,9 +253,6 @@ constructor TPlotImage.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
 
-  FGridMask := TGridMask.Create(0, 0);
-  FGridMask.OnChange := @ChildChange;
-
   FMarkerList := TCurve.Create;
 
   FPlots := TPlotList.Create;
@@ -294,7 +269,6 @@ begin
     FDigitThread := nil;
   end;
 
-  FGridMask.Free;
   FMarkerList.Free;
   FPlots.Free;
 
@@ -310,7 +284,6 @@ begin
   inherited Reset;
 
   FState := piSetCurve;
-  FDragAction := daNone;
 
   FPlots.Clear;
   TmpPlot := TPlot.Create('Plot1');
@@ -321,14 +294,6 @@ begin
 
   for i := 1 to 3 do
     FAxesMarkers[i] := nil;
-  for i := 1 to 4 do
-  begin
-    FBoxMarkers[i] := nil;
-    FEdgeMarkers[i] := nil;
-  end;
-
-  FGridMask.IsValid := False;
-  FGridMask.IsActive := False;
 
   FEditionMode := emNone;
   FDragCurveActive := False;
@@ -718,34 +683,10 @@ begin
 end;
 
 
-function TPlotImage.GetBoxVertex(Index: Integer): TCurvePoint;
-begin
-  Result := Plot.Box[Index - 1];
-end;
-
-
 function TPlotImage.GetAxesMarkers(Index: Integer): TMarker;
 begin
   if (Index in [1..3]) and Assigned(FAxesMarkers[Index]) then
     Result := FAxesMarkers[Index]
-  else
-    Result := nil;
-end;
-
-
-function TPlotImage.GetBoxMarkers(Index: Integer): TMarker;
-begin
-  if (Index in [1..4]) and Assigned(FBoxMarkers[Index]) then
-    Result := FBoxMarkers[Index]
-  else
-    Result := nil;
-end;
-
-
-function TPlotImage.GetEdgeMarkers(Index: Integer): TMarker;
-begin
-  if (Index in [1..4]) and Assigned(FEdgeMarkers[Index]) then
-    Result := FEdgeMarkers[Index]
   else
     Result := nil;
 end;
@@ -801,29 +742,6 @@ begin
       FAxesMarkers[Index].Position := Value;
 
     Plot.Scale.ImagePoint[Index] := Value/FZoom;
-
-    IsChanged := True;
-  end;
-end;
-
-
-procedure TPlotImage.SetBoxVertex(Index: Integer; const Value: TCurvePoint);
-var
-  Idx: Integer;
-begin
-  if (Index in [1..4]) and (Plot.Box[Index - 1] <> Value/FZoom) then
-  begin
-    if Assigned(FBoxMarkers[Index]) then
-      FBoxMarkers[Index].Position := Value;
-
-    Plot.Box[Index - 1] := Value/FZoom;
-
-    if Assigned(FEdgeMarkers[Index]) then
-      FEdgeMarkers[Index].Position := FZoom*Plot.Box.Edge[Index - 1];
-
-    Idx := Plot.Box.PrevVertIdx(Index - 1) + 1;
-    if Assigned(FEdgeMarkers[Idx]) then
-      FEdgeMarkers[Idx].Position := FZoom*Plot.Box.Edge[Idx - 1];
 
     IsChanged := True;
   end;
@@ -925,63 +843,6 @@ begin
   end;
 
   Result := FMarkerList;
-end;
-
-
-procedure TPlotImage.SwitchGrid;
-begin
-  GridMask.IsActive := not GridMask.IsActive;
-
-  ResetZoomImage;
-
-  WhiteBoard.SetSize(Width, Height);
-  WhiteBoard.PutImage(0, 0, ZoomImg, dmSet);
-
-  IsChanged := True;
-end;
-
-
-procedure TPlotImage.MergeGridMask;
-var
-  Rect: TRect;
-begin
-  if GridMask.IsActive then
-  begin
-    // Copy the mask over the original image
-    Rect := TRect.Create(TPoint.Create(0, 0), PlotImg.Width, PlotImg.Height);
-    PlotImg.Canvas.CopyRect(Rect, GridMask.Mask.Canvas, Rect);
-
-    with GridMask do
-    begin
-      // Reset the mask
-      SetSize(PlotImg.Width, PlotImg.Height);
-      IsValid := False;
-      IsActive := False;
-    end;
-
-    ResetZoomImage;
-
-    WhiteBoard.SetSize(Width, Height);
-    WhiteBoard.PutImage(0, 0, ZoomImg, dmSet);
-  end;
-end;
-
-
-procedure TPlotImage.ResetPlotBox;
-const
-  span = 2;
-begin
-  Plot.Box[0] := TCurvePoint.Create(span, span);
-  Plot.Box[1] := TCurvePoint.Create(PlotImg.Width - span - 1, span);
-  Plot.Box[2] := TCurvePoint.Create(PlotImg.Width - span - 1,
-    PlotImg.Height - span - 1);
-  Plot.Box[3] := TCurvePoint.Create(span, PlotImg.Height - span - 1);
-
-  if (State = piSetPlotBox) then
-  begin
-    UpdateMarkersInImage;
-    Invalidate;
-  end;
 end;
 
 
@@ -1595,19 +1456,7 @@ begin
       AddMarker(FAxesMarkers[2], False);
       AddMarker(FAxesMarkers[3], False);
     end;
-    piSetPlotBox: begin
-      with Plot.Box do
-        for i := 1 to 4 do
-        begin
-          FBoxMarkers[i] := TMarker.Create(CreateMarker(TPoint.Create(13, 13),
-                                           '1', clBlack, 3), Zoom*Vertex[i - 1], True);
-          AddMarker(FBoxMarkers[i], False);
-
-          FEdgeMarkers[i] := TMarker.Create(CreateMarker(TPoint.Create(13, 13),
-                                            '0', clBlack, 3), Zoom*Edge[i - 1], True);
-          AddMarker(FEdgeMarkers[i], False);
-        end;
-    end;
+    piSetPlotBox: AddBoxMarkers;
     piSetCurve: begin
       for i := 0 to Plot.DigitCurve.MarkerCount - 1 do
       begin
@@ -2136,51 +1985,6 @@ begin
 end;
 
 
-procedure TPlotImage.RemoveGrid(LineColor1, LineColor2, BckgndColor: TColor;
-  Tolerance: Integer = 10;
-  Threshold: Double = 0.5;
-  FixCurve: Boolean = False;
-  MaskSize: Integer = 5);
-var
-  i: Integer;
-  Boxes: TBoxArray;
-begin
-  try
-    GridMask.MajorGridColor := LineColor1;
-    GridMask.MinorGridColor := LineColor2;
-    GridMask.BckgndColor := BckgndColor;
-    GridMask.Tolerance := Tolerance;
-    GridMask.Threshold := Threshold;
-    GridMask.FixCurve := FixCurve;
-    GridMask.MaskSize := MaskSize;
-
-    SetLength(Boxes, PlotCount);
-    for i := Low(Boxes) to High(Boxes) do
-    begin
-      Plots[i].Box.PolarCoordinates := (Plot.Scale.CoordSystem = csPolar);
-      Boxes[i] := Plots[i].Box;
-    end;
-
-    if Plot.Scale.CoordSystem = csCartesian then
-      GridMask.RemoveCartesianGrid(PlotImg, Boxes)
-    else
-      GridMask.RemovePolarGrid(PlotImg, Boxes, Plot.Scale.ImagePoint[2]);
-
-    if GridMask.FixCurve then
-    begin
-      for i := 0 to CurveCount - 1 do
-        GridMask.RebuildCurve(PlotImg, Boxes, Plot.Curves[i].Color);
-    end;
-
-    ResetZoomImage;
-  finally
-    SetLength(Boxes, 0);
-
-    IsChanged := True;
-  end;
-end;
-
-
 procedure TPlotImage.GroupPoints(Region: TRect);
 var
   TmpRect: TRect;
@@ -2262,80 +2066,6 @@ begin
     RepaintRegion(TmpRect);
 
   IsChanged := True;
-end;
-
-
-procedure TPlotImage.UndistortImage;
-var
-  w, h: Integer;
-  Stream: TMemoryStream;
-  NewImg: TBGRABitmap;
-  Q: ArrayOfTPointF;
-  sum, dx1, dx2: TPointF;
-  g, hh, denom: Double;
-  Weights: array[0..3] of Single;
-begin
-  NewImg := nil;
-  Stream := nil;
-  try
-    with Plot.Box do
-    begin
-      w := Round(Max(Vertex[0].DistanceTo(Vertex[1]), Vertex[2].DistanceTo(Vertex[3])));
-      h := Round(Max(Vertex[0].DistanceTo(Vertex[3]), Vertex[1].DistanceTo(Vertex[2])));
-
-      // Retrieve ordered corners: TL, TR, BR, BL
-      Q := OrderedPoints[1];
-
-      // Heckbert's projective decomposition of the quad
-      sum := Q[0] - Q[1] + Q[2] - Q[3];
-      dx1 := Q[1] - Q[2];
-      dx2 := Q[3] - Q[2];
-      denom := dx1.x*dx2.y - dx1.y*dx2.x;
-
-      if Abs(denom) < 1e-10 then
-      begin
-        // Parallelogram: affine distortion only, equal weights suffice
-        Weights[0] := 1;  Weights[1] := 1;  Weights[2] := 1;  Weights[3] := 1;
-      end
-      else
-      begin
-        g  := (sum.x*dx2.y - sum.y*dx2.x)/denom;
-        hh := (dx1.x*sum.y - dx1.y*sum.x)/denom;
-        Weights[0] := 1.0;
-        Weights[1] := Single(1.0/(g + 1));
-        Weights[2] := Single(1.0/(g + hh + 1));
-        Weights[3] := Single(1.0/(hh + 1));
-      end;
-
-      NewImg := TBGRABitmap.Create(w, h, BGRABlack);
-      //NewImg.FillPolyLinearMapping([PointF(0, 0), PointF(w - 1, 0),
-      //                             PointF(w - 1, h - 1), PointF(0, h - 1)],
-      //                             PlotImg, PolygonPoints[1], True);
-      NewImg.FillPolyPerspectiveMapping([PointF(0, 0), PointF(w - 1, 0),
-                                        PointF(w - 1, h - 1), PointF(0, h - 1)],
-                                        [Weights[0], Weights[1], Weights[2], Weights[3]],
-                                        PlotImg, Q, True);
-    end;
-
-    Stream := TMemoryStream.Create;
-    Stream.Clear;
-    Stream.Position := 0;
-
-    NewImg.SaveToStreamAsPng(Stream);
-
-    // Reset the plot
-    Reset;
-    // Load image
-    LoadImage(Stream);
-    // Reset markers
-    SetPlotPointMarkers(True);
-    State := piSetPlotBox;
-
-    IsChanged := True;
-  finally
-    NewImg.Free;
-    Stream.Free;
-  end;
 end;
 
 
@@ -2686,7 +2416,7 @@ begin
       ZoomFitBest;
 
       if not PlotBoxLoaded then
-        ResetPlotBox;
+        ResetBox;
 
       State := piSetCurve;
     end;
@@ -2715,40 +2445,6 @@ begin
 end;
 
 
-function TPlotImage.GetSourcePixel(X, Y: Integer): TBGRAPixel;
-begin
-  if GridMask.IsValid and GridMask.IsActive then
-  begin
-    Result := GridMask.Mask.GetPixel(X, Y);
-
-    if (Result = BGRAPixelTransparent) then
-      Result := PlotImg.GetPixel(X, Y);
-  end
-  else
-    Result := PlotImg.GetPixel(X, Y);
-end;
-
-
-procedure TPlotImage.OverlayZoomImage;
-var
-  Rect: TRect;
-begin
-  if GridMask.IsActive then
-  begin
-    Rect := TRect.Create(TPoint.Create(0, 0), PlotImg.Width, PlotImg.Height);
-    ZoomImg.Canvas.CopyRect(Rect, GridMask.Mask.Canvas, Rect);
-  end;
-end;
-
-
-procedure TPlotImage.ImageSizeChanged;
-begin
-  GridMask.SetSize(PlotImg.Width, PlotImg.Height);
-  GridMask.IsValid := False;
-  GridMask.IsActive := False;
-end;
-
-
 procedure TPlotImage.ScaleContent(Factor: Double);
 var
   i, j: Integer;
@@ -2769,7 +2465,8 @@ begin
   // Update all curve points across every plot
   ScaleAllCurvePoints(Factor);
 
-  GridMask.ResizeMask(Width, Height);
+  // Grid mask
+  inherited ScaleContent(Factor);
 end;
 
 
@@ -2787,7 +2484,6 @@ end;
 
 procedure TPlotImage.DrawContent(const PaintRect: TRect);
 var
-  PolyColor: TBGRAPixel;
   Pini, Pend: TCurvePoint;
 begin
   case State of
@@ -2824,27 +2520,7 @@ begin
         WhiteBoard.PenStyle := psSolid;
       end;
     end;
-    piSetPlotBox: begin
-      with Plot.Box do
-      begin
-        if not (Rect[Zoom]*PaintRect).IsEmpty then
-        begin
-          if IsConvex then
-          begin
-            if IsCW then
-              PolyColor := clBlue
-            else
-              PolyColor := clGreen;
-          end
-          else
-            PolyColor := clRed;
-
-          PolyColor.alpha := 80;
-          //PolarCoordinates := (Plot.CoordSystem = csPolar);
-          WhiteBoard.DrawPolygonAntialias(DrawPoints[Zoom], BGRABlack, 1, PolyColor);
-        end;
-      end;
-    end;
+    piSetPlotBox: DrawBox(PaintRect);
   end;
 end;
 
@@ -2869,13 +2545,8 @@ begin
     if (FAxesMarkers[i] = Marker) then
       FAxesMarkers[i] := nil;
 
-  for i := 1 to Plot.Box.NumVertices do
-  begin
-    if (FBoxMarkers[i] = Marker) then
-      FBoxMarkers[i] := nil;
-    if (FEdgeMarkers[i] = Marker) then
-      FEdgeMarkers[i] := nil;
-  end;
+  // Box markers
+  inherited MarkerRemoving(Marker, RealDelete);
 
   // If this is a curve marker, remove the corresponding DigitCurve entry
   // and rebuild the image markers so DigitMarkerIndex values stay valid
@@ -3031,40 +2702,6 @@ begin
 end;
 
 
-procedure TPlotImage.MarkerClicked(Marker: TMarker; Shift: TShiftState);
-
-  function IsInArray(M: TMarker; Arr: array of TMarker): Boolean;
-  var
-    j: Integer;
-  begin
-    for j := Low(Arr) to High(Arr) do
-      if (M = Arr[j]) then
-      begin
-        Result := True;
-        Exit;
-      end;
-    Result := False;
-  end;
-
-begin
-  // Define the action to perform when dragging
-  if (State = piSetPlotBox) then
-  begin
-    if IsInArray(Marker, FBoxMarkers) then
-    begin
-      if (ssAlt in Shift) or (ssCtrl in Shift) then
-        FDragAction := daRotate
-      else if (ssShift in Shift) or (not Plot.Box.IsConvex) then
-        FDragAction := daVertex
-      else
-        FDragAction := daAngle;
-    end
-    else if IsInArray(Marker, FEdgeMarkers) then
-      FDragAction := daEdge;
-  end;
-end;
-
-
 procedure TPlotImage.BeforeMarkerMove(Marker: TMarker);
 begin
   if (State = piSetScale) then
@@ -3076,10 +2713,6 @@ end;
 
 
 procedure TPlotImage.AfterMarkerMove(Marker: TMarker; NewPos: TCurvePoint);
-var
-  i, j: Integer;
-  TmpRect: TRect;
-  OldPos, P1, P2: TCurvePoint;
 begin
   if (State = piSetScale) then
   begin
@@ -3087,113 +2720,8 @@ begin
     RepaintRegion(YAxisRect);
   end;
 
-  if (State = piSetPlotBox) then
-    with Plot.Box do
-    begin
-      // Rectangle containing all the modified region
-      TmpRect := Rect[Zoom];
-      for i := 1 to NumVertices do
-        TmpRect.Union(BoxMarkers[i].Rect);
-      for i := 1 to NumEdges do
-        TmpRect.Union(EdgeMarkers[i].Rect);
-
-      for i := 1 to NumVertices do
-        if (FClickedMarker = BoxMarkers[i]) then
-          Break;
-
-      case FDragAction of
-        daVertex, daAngle: begin
-          // Move vertex
-          OldPos := Vertex[i - 1];
-          if (FDragAction = daAngle) and IsConvex then
-          begin
-            MoveVertex(i - 1, NewPos/Zoom);
-            P1 := Zoom*Vertex[NextVertIdx(i - 1)];
-            P2 := Zoom*Vertex[PrevVertIdx(i - 1)];
-
-            // Check that no marker moves out of the image
-            if ClientRect.Contains(P1) and ClientRect.Contains(P2) then
-            begin
-              BoxMarkers[NextVertIdx(i - 1) + 1].MoveSilent(P1);
-              BoxMarkers[PrevVertIdx(i - 1) + 1].MoveSilent(P2);
-            end
-            else
-            begin
-              MoveVertex(i - 1, OldPos);
-              NewPos := OldPos;
-            end;
-          end;
-
-          // Update vertex
-          Vertex[i - 1] := NewPos/Zoom;
-
-          // Move edges
-          for j := 1 to NumEdges do
-            EdgeMarkers[j].MoveSilent(Zoom*Edge[j - 1]);
-        end;
-        daRotate: begin
-          // Rotate
-          Rotate(i - 1, NewPos/Zoom);
-
-          // Check that no marker moves out of the image
-          if not ClientRect.Contains(Zoom*Vertex[0]) or
-             not ClientRect.Contains(Zoom*Vertex[1]) or
-             not ClientRect.Contains(Zoom*Vertex[2]) or
-             not ClientRect.Contains(Zoom*Vertex[3]) then
-          begin
-            CancelRotation;
-          end;
-
-          for j := 1 to NumVertices do
-            if (i <> j) then
-              BoxMarkers[j].MoveSilent(Zoom*Vertex[j - 1]);
-
-          for j := 1 to NumEdges do
-            EdgeMarkers[j].MoveSilent(Zoom*Edge[j - 1]);
-
-          NewPos := Zoom*Vertex[i - 1];
-          FClickedMarker.MoveSilent(NewPos);
-        end;
-        daEdge: begin
-          for i := 1 to NumEdges do
-            if (FClickedMarker = EdgeMarkers[i]) then
-              Break;
-
-          if IsConvex then
-          begin
-            OldPos := Edge[i - 1];
-            MoveEdge(i - 1, NewPos/Zoom);
-            P1 := Zoom*Vertex[NextVertIdx(i - 1)];
-            P2 := Zoom*Vertex[i - 1];
-
-            // Check that no marker moves out of the image
-            if ClientRect.Contains(P1) and ClientRect.Contains(P2) and
-              IsConvex then
-            begin
-              BoxMarkers[NextVertIdx(i - 1) + 1].MoveSilent(P1);
-              BoxMarkers[i].MoveSilent(P2);
-
-              EdgeMarkers[NextVertIdx(i - 1) + 1].MoveSilent(Zoom*Edge[NextVertIdx(i - 1)]);
-              EdgeMarkers[PrevVertIdx(i - 1) + 1].MoveSilent(Zoom*Edge[PrevVertIdx(i - 1)]);
-            end
-            else
-              MoveEdge(i - 1, OldPos);
-          end;
-
-          NewPos := Zoom*Edge[i - 1];
-          FClickedMarker.Move(NewPos);
-        end;
-      end;
-
-      // Include the new positions in the modified rectangle
-      TmpRect.Union(Rect[Zoom]);
-      for i := 1 to NumVertices do
-        TmpRect.Union(BoxMarkers[i].Rect);
-      for i := 1 to NumEdges do
-        TmpRect.Union(EdgeMarkers[i].Rect);
-
-      RepaintRegion(TmpRect);
-    end;
+  // Box markers
+  inherited AfterMarkerMove(Marker, NewPos);
 end;
 
 
@@ -3206,50 +2734,8 @@ begin
       if (FClickedMarker = AxesMarkers[i]) then
         Plot.Scale.ImagePoint[i] := FClickedMarker.Position/Zoom;
 
-  // Notify that neighboring markers have moved
-  if Assigned(OnMarkerDragged) and Assigned(FClickedMarker) then
-  begin
-    if (State = piSetPlotBox) then
-      with Plot.Box do
-      begin
-        for i := 1 to NumVertices do
-          if (FClickedMarker = BoxMarkers[i]) then
-            Break;
-
-        case FDragAction of
-          daAngle: begin
-            OnMarkerDragged(Self, BoxMarkers[NextVertIdx(i - 1) + 1], False);
-            OnMarkerDragged(Self, BoxMarkers[PrevVertIdx(i - 1) + 1], False);
-          end;
-          daRotate: begin
-            for i := 1 to NumVertices do
-            begin
-              BoxMarkers[i].MoveSilent(Zoom*Vertex[i - 1]);
-
-              if (BoxMarkers[i] <> FClickedMarker) then
-                OnMarkerDragged(Self, BoxMarkers[i], False);
-            end;
-          end;
-          daEdge: begin
-            for i := 1 to NumEdges do
-              if (FClickedMarker = EdgeMarkers[i]) then
-                Break;
-
-            OnMarkerDragged(Self, BoxMarkers[NextVertIdx(i - 1) + 1], False);
-            OnMarkerDragged(Self, BoxMarkers[i], False);
-          end;
-        end;
-      end;
-  end;
-end;
-
-
-procedure TPlotImage.MarkerDropDone;
-begin
-  if Plot.Box.Rotated then
-    Plot.Box.ApplyRotation;
-
-  FDragAction := daNone;
+  // Box markers
+  inherited MarkerDropped(Marker);
 end;
 
 
@@ -3276,5 +2762,59 @@ end;
 
 
 //=============================|TPlotImage|===================================//
+
+
+function TPlotImage.GetBox: TPlotQuad;
+begin
+  // Each plot has its own box
+  if (FPlots.Count > 0) then
+    Result := Plot.Box
+  else
+    Result := inherited GetBox;
+end;
+
+
+function TPlotImage.IsEditingBox: Boolean;
+begin
+  Result := (FState = piSetPlotBox);
+end;
+
+
+function TPlotImage.GridBoxes: TBoxArray;
+var
+  i: Integer;
+begin
+  Result := nil;
+  SetLength(Result, PlotCount);
+  for i := Low(Result) to High(Result) do
+  begin
+    Plots[i].Box.PolarCoordinates := (Plot.Scale.CoordSystem = csPolar);
+    Result[i] := Plots[i].Box;
+  end;
+end;
+
+
+function TPlotImage.GridIsPolar(out Center: TCurvePoint): Boolean;
+begin
+  Center := Plot.Scale.ImagePoint[2];
+  Result := (Plot.Scale.CoordSystem <> csCartesian);
+end;
+
+
+procedure TPlotImage.RebuildGridCurves(const Boxes: TBoxArray);
+var
+  i: Integer;
+begin
+  for i := 0 to CurveCount - 1 do
+    GridMask.RebuildCurve(PlotImg, Boxes, Plot.Curves[i].Color);
+end;
+
+
+procedure TPlotImage.ImageReplaced;
+begin
+  // Reset markers
+  SetPlotPointMarkers(True);
+  State := piSetPlotBox;
+end;
 
 end.

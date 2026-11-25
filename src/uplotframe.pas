@@ -929,7 +929,7 @@ begin
       AxesPoint[2] := Zoom*Plot.Scale.ImagePoint[2];
       AxesPoint[3] := Zoom*Plot.Scale.ImagePoint[3];
 
-      ResetPlotBox;
+      ResetBox;
     end;
 
   IsSaved := False;
@@ -2770,7 +2770,7 @@ end;
 
 procedure TPlotFrame.ToolResetBoxExecute(Sender: TObject);
 begin
-  PlotImage.ResetPlotBox;
+  PlotImage.ResetBox;
 
   with PlotImage.Plot.Box do
   begin

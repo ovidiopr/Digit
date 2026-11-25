@@ -73,6 +73,7 @@ type
     procedure SetShowParticles(Value: Boolean);
     function CanStartRegion(Shift: TShiftState): Boolean; override;
 
+    procedure SetEditingBox(Value: Boolean); override;
     procedure ImageSizeChanged; override;
     procedure ScaleContent(Factor: Double); override;
     procedure SyncMarkersFromModel; override;
@@ -341,6 +342,7 @@ end;
 
 procedure TMapImage.ImageSizeChanged;
 begin
+  inherited ImageSizeChanged;
   FMapScale.ImageHeight := PlotImg.Height;
 end;
 
@@ -359,11 +361,21 @@ begin
   FRedo.Clear;
   // Raw data no longer matches the resampled image
   FreeAndNil(FRaster);
+
+  // Box and grid mask
+  inherited ScaleContent(Factor);
 end;
 
 
 procedure TMapImage.SetTool(Value: TMapTool);
 begin
+  // Any drawing tool leaves the box editing
+  if (Value <> mtNone) and FEditingBox then
+  begin
+    FEditingBox := False;
+    SyncMarkersFromModel;
+  end;
+
   if (Value <> FTool) then
   begin
     FreeAndNil(FPending);
@@ -571,6 +583,22 @@ begin
 end;
 
 
+procedure TMapImage.SetEditingBox(Value: Boolean);
+begin
+  // The box is edited with no drawing tool
+  if Value then
+  begin
+    FreeAndNil(FPending);
+    FHasRubber := False;
+    FTool := mtNone;
+    Cursor := crDefault;
+    FSelected := -1;
+  end;
+
+  inherited SetEditingBox(Value);
+end;
+
+
 procedure TMapImage.SyncMarkersFromModel;
 var
   i: Integer;
@@ -578,6 +606,12 @@ var
   Marker: TMarker;
 begin
   ClearMarkers;
+  if IsEditingBox then
+  begin
+    AddBoxMarkers;
+    Exit;
+  end;
+
   F := GetSelectedFeature;
   if not Assigned(F) then Exit;
   // One draggable marker per vertex of the selected feature
@@ -598,8 +632,8 @@ var
   F: TMapFeature;
   Idx: Integer;
 begin
-  Result := False;
-  if not RealDelete then Exit;
+  Result := inherited MarkerRemoving(Marker, RealDelete);
+  if not RealDelete or IsEditingBox then Exit;
   F := GetSelectedFeature;
   Idx := Marker.DigitMarkerIndex;
   if Assigned(F) and (Idx >= 0) and (Idx < F.Count) then
@@ -622,6 +656,13 @@ var
   F: TMapFeature;
   Idx: Integer;
 begin
+  // Box vertices and edges
+  if IsEditingBox then
+  begin
+    inherited AfterMarkerMove(Marker, NewPos);
+    Exit;
+  end;
+
   F := GetSelectedFeature;
   Idx := Marker.DigitMarkerIndex;
   if Assigned(F) and (Idx >= 0) and (Idx < F.Count) then
@@ -639,6 +680,7 @@ end;
 
 procedure TMapImage.MarkerDropDone;
 begin
+  inherited MarkerDropDone;
   FDragUndoDone := False;
 end;
 
@@ -747,6 +789,9 @@ begin
       WhiteBoard.PenStyle := psSolid;
     end;
   end;
+
+  // Box
+  inherited DrawContent(PaintRect);
 end;
 
 
@@ -1016,6 +1061,9 @@ begin
     MapNode.AppendChild(FFeatures.ExportToXML(XMLDoc));
     MapNode.AppendChild(FColorBar.ExportToXML(XMLDoc));
     MapNode.AppendChild(FParticles.ExportToXML(XMLDoc));
+    MapNode.AppendChild(Box.ExportToXML(XMLDoc));
+    if GridMask.IsValid then
+      MapNode.AppendChild(GridMask.ExportToXML(XMLDoc));
     RootNode.AppendChild(MapNode);
 
     WriteXMLFile(XMLDoc, FileName);
@@ -1073,6 +1121,10 @@ begin
             FColorBar.ImportFromXML(MapChild);
           if (MapChild.CompareName('particles') = 0) then
             FParticles.ImportFromXML(MapChild);
+          if (MapChild.CompareName('box') = 0) then
+            Box.ImportFromXML(MapChild);
+          if (MapChild.CompareName('grid') = 0) then
+            GridMask.ImportFromXML(MapChild);
           MapChild := MapChild.NextSibling;
         end;
       end;
