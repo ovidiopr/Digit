@@ -60,8 +60,9 @@ type
     procedure TogglePick(APick: TGridPick);
     function PickColor(X, Y: Integer): Boolean;
 
-    property Viewer: TImageViewer read FViewer write FViewer;
     property Pick: TGridPick read FPick write SetPick;
+  published
+    property Viewer: TImageViewer read FViewer write FViewer;
     property OnGridRemoved: TNotifyEvent read FOnGridRemoved write FOnGridRemoved;
   end;
 

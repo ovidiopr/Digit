@@ -328,16 +328,68 @@ type
     procedure EditUndoExecute(Sender: TObject);
     procedure EditRedoExecute(Sender: TObject);
     procedure ToolSplinesExecute(Sender: TObject);
-  private
-    { Private declarations }
     Documents: TExtPageCtrl;
     NewDocMenu: TPopupMenu;
+    NewPlotPopupItem: TMenuItem;
+    NewMapPopupItem: TMenuItem;
     MapOpenDlg: TOpenDialog;
-    FAddingDocument: Boolean;
     Restorer: TSciRestorer;
-    MapToolActions: array [TMapTool] of TAction;
-    MapToolButtons: array [TMapTool] of TToolButton;
+    MapNewItem: TMenuItem;
+    MapMenu: TMenuItem;
+    MapToolItem: TMenuItem;
+    MapSelectItem: TMenuItem;
+    MapScaleBarItem: TMenuItem;
+    MapReferenceItem: TMenuItem;
+    MapPointItem: TMenuItem;
+    MapPolylineItem: TMenuItem;
+    MapPolygonItem: TMenuItem;
+    MapDistanceItem: TMenuItem;
+    MapAngleItem: TMenuItem;
+    MapProfileItem: TMenuItem;
+    MapColorBarItem: TMenuItem;
+    MapParticlesItem: TMenuItem;
+    MapSep1: TMenuItem;
+    MapFinishItem: TMenuItem;
+    MapCancelItem: TMenuItem;
+    MapDeleteItem: TMenuItem;
+    MapToolSelect: TAction;
+    MapToolScaleBar: TAction;
+    MapToolReference: TAction;
+    MapToolPoint: TAction;
+    MapToolPolyline: TAction;
+    MapToolPolygon: TAction;
+    MapToolDistance: TAction;
+    MapToolAngle: TAction;
+    MapToolProfile: TAction;
+    MapToolColorBar: TAction;
+    MapToolParticles: TAction;
     MapToolSep: TToolButton;
+    btnMapSelect: TToolButton;
+    btnMapScaleBar: TToolButton;
+    btnMapReference: TToolButton;
+    btnMapPoint: TToolButton;
+    btnMapPolyline: TToolButton;
+    btnMapPolygon: TToolButton;
+    btnMapDistance: TToolButton;
+    btnMapAngle: TToolButton;
+    btnMapProfile: TToolButton;
+    btnMapColorBar: TToolButton;
+    btnMapParticles: TToolButton;
+    procedure DocumentsTabChanging(Sender: TObject; OldIndex, NewIndex: Integer; var Allow: Boolean);
+    procedure DocumentsTabChanged(Sender: TObject; NewIndex: Integer);
+    procedure DocumentsTabDeleting(Sender: TObject; Index: Integer; var Allow: Boolean);
+    procedure DocumentsTabDeleted(Sender: TObject);
+    procedure DocumentsAddClick(Sender: TObject);
+    procedure NewPlotClick(Sender: TObject);
+    procedure MapNewClick(Sender: TObject);
+    procedure MapToolExecute(Sender: TObject);
+    procedure MapToolUpdate(Sender: TObject);
+    procedure MapFinishClick(Sender: TObject);
+    procedure MapCancelClick(Sender: TObject);
+    procedure MapDeleteClick(Sender: TObject);
+  private
+    { Private declarations }
+    FAddingDocument: Boolean;
     FToolOrder: array of TControl;
     FKindShown: Boolean;
     FShownKind: TDocumentKind;
@@ -359,24 +411,11 @@ type
     procedure DocumentLayout(Doc: TDocumentFrame; Save: Boolean);
     procedure ArrangeToolbar;
 
-    procedure DocumentsTabChanging(Sender: TObject; OldIndex, NewIndex: Integer; var Allow: Boolean);
-    procedure DocumentsTabChanged(Sender: TObject; NewIndex: Integer);
-    procedure DocumentsTabDeleting(Sender: TObject; Index: Integer; var Allow: Boolean);
-    procedure DocumentsTabDeleted(Sender: TObject);
-    procedure DocumentsAddClick(Sender: TObject);
-    procedure NewPlotClick(Sender: TObject);
-    procedure MapNewClick(Sender: TObject);
-    procedure MapToolExecute(Sender: TObject);
-    procedure MapToolUpdate(Sender: TObject);
-    procedure MapFinishClick(Sender: TObject);
-    procedure MapCancelClick(Sender: TObject);
-    procedure MapDeleteClick(Sender: TObject);
 
     function GetIniName: TFileName;
   public
     { Public declarations }
     PlotOptions: TPlotOptions;
-    MapMenu: TMenuItem;
 
     function ActiveDocument: TDocumentFrame;
     function ActivePlot: TPlotFrame;
@@ -415,15 +454,7 @@ uses uAbout;
 
 const
   // Keys used by the former window restorer, so saved layouts survive
-  RestorerSection = 'WindowsRestorer';
   RestorerKey = 'TDigitMainForm';
-
-  // Map tool icons follow the plot icons in the image lists
-  MapIconFirst = 68;
-
-  MapToolCaptions: array [TMapTool] of String = ('None', 'Select / edit',
-    'Scale bar', 'Reference points', 'Point', 'Polyline', 'Polygon (area)',
-    'Distance', 'Angle', 'Line profile', 'Colour bar', 'Particle region');
 
 //Beginning of document functions
 function TDigitMainForm.DocumentOf(APage: TExtPage): TDocumentFrame;
@@ -518,81 +549,9 @@ begin
 end;
 
 procedure TDigitMainForm.CreateDocumentUI;
-
-  function AddItem(AParent: TMenuItem; const ACaption: String;
-    AOnClick: TNotifyEvent; ATag: Integer = 0): TMenuItem;
-  begin
-    Result := TMenuItem.Create(Self);
-    Result.Caption := ACaption;
-    Result.OnClick := AOnClick;
-    Result.Tag := ATag;
-    AParent.Add(Result);
-  end;
-
 var
-  T: TMapTool;
-  Item, ToolsItem: TMenuItem;
-  A: TAction;
-  Btn: TToolButton;
-  i, j, n: Integer;
+  i, j: Integer;
 begin
-  // Document tabs fill the space between the toolbar and the status bar
-  Documents := TExtPageCtrl.Create(Self);
-  Documents.Parent := Self;
-  Documents.Align := alClient;
-  Documents.ShowHint := True;
-  Documents.TabOptions := Documents.TabOptions + [etoShowAddButton, etoShowCloseButton];
-  Documents.OnTabChanging := @DocumentsTabChanging;
-  Documents.OnTabChanged := @DocumentsTabChanged;
-  Documents.OnTabDeleting := @DocumentsTabDeleting;
-  Documents.OnTabDeleted := @DocumentsTabDeleted;
-  Documents.OnAddButtonClick := @DocumentsAddClick;
-
-  // Menu shown by the add button
-  NewDocMenu := TPopupMenu.Create(Self);
-  AddItem(NewDocMenu.Items, 'New plot', @NewPlotClick);
-  AddItem(NewDocMenu.Items, 'New map from image...', @MapNewClick);
-  Documents.AddMenu := NewDocMenu;
-
-  MapOpenDlg := TOpenDialog.Create(Self);
-  MapOpenDlg.Title := 'Open image as map';
-  MapOpenDlg.Filter := 'Images and DigitalMicrograph files|*.dm3;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif|' +
-    'DigitalMicrograph (*.dm3)|*.dm3|All files (*.*)|*.*';
-
-  // Several files can be opened at once, one tab each
-  OpenProjectDlg.Options := OpenProjectDlg.Options + [ofAllowMultiSelect];
-
-  // File menu entry, always available
-  Item := TMenuItem.Create(Self);
-  Item.Caption := 'New map from image...';
-  Item.OnClick := @MapNewClick;
-  FileMenu.Insert(FileMenu.IndexOf(FileNewItem) + 1, Item);
-
-  // Map menu, only for map documents
-  MapMenu := TMenuItem.Create(Self);
-  MapMenu.Caption := '&Map';
-  MainMenu.Items.Insert(MainMenu.Items.IndexOf(HelpMenu), MapMenu);
-  // Map tools are actions, shared by the menu and the toolbar
-  ToolsItem := AddItem(MapMenu, 'Tool', nil);
-  for T := Succ(mtNone) to High(TMapTool) do
-  begin
-    A := TAction.Create(Self);
-    A.ActionList := ActionList;
-    A.Category := 'Map';
-    A.Caption := MapToolCaptions[T];
-    A.Hint := MapToolCaptions[T];
-    A.Tag := Ord(T);
-    A.ImageIndex := MapIconFirst + Ord(T) - 1;
-    A.OnExecute := @MapToolExecute;
-    A.OnUpdate := @MapToolUpdate;
-    MapToolActions[T] := A;
-
-    Item := TMenuItem.Create(Self);
-    Item.Action := A;
-    Item.RadioItem := True;
-    ToolsItem.Add(Item);
-  end;
-
   // The toolbar sorts its buttons by Left, so keep the design order in a list
   SetLength(FToolOrder, tbMain.ControlCount);
   for i := 0 to tbMain.ControlCount - 1 do
@@ -605,42 +564,7 @@ begin
     end;
     FToolOrder[j] := tbMain.Controls[i];
   end;
-
-  // Toolbar buttons sit where the plot mode buttons are (only one set is visible)
-  MapToolSep := TToolButton.Create(Self);
-  MapToolSep.Style := tbsSeparator;
-  MapToolSep.Left := sep02.Left + 1;
-  MapToolSep.Parent := tbMain;
-  MapToolSep.Visible := False;
-  for T := Succ(mtNone) to High(TMapTool) do
-  begin
-    Btn := TToolButton.Create(Self);
-    Btn.Left := sep02.Left + 2 + Ord(T);
-    Btn.Parent := tbMain;
-    Btn.Style := tbsCheck;
-    Btn.Action := MapToolActions[T];
-    Btn.Visible := False;
-    MapToolButtons[T] := Btn;
-  end;
-
-  // Map tools go right after sep02 in the fixed order
-  j := 0;
-  while (j < Length(FToolOrder)) and (FToolOrder[j] <> sep02) do
-    Inc(j);
-  Inc(j);
-  n := Ord(High(TMapTool)) - Ord(mtNone) + 1;
-  SetLength(FToolOrder, Length(FToolOrder) + n);
-  for i := High(FToolOrder) downto j + n do
-    FToolOrder[i] := FToolOrder[i - n];
-  FToolOrder[j] := MapToolSep;
-  for T := Succ(mtNone) to High(TMapTool) do
-    FToolOrder[j + Ord(T)] := MapToolButtons[T];
   FKindShown := False;
-  AddItem(MapMenu, '-', nil);
-  AddItem(MapMenu, 'Finish drawing', @MapFinishClick).ShortCut := Menus.ShortCut(VK_RETURN, []);
-  AddItem(MapMenu, 'Cancel drawing', @MapCancelClick).ShortCut := Menus.ShortCut(VK_ESCAPE, []);
-  AddItem(MapMenu, 'Delete selected feature', @MapDeleteClick).ShortCut := Menus.ShortCut(VK_DELETE, [ssCtrl]);
-  MapMenu.Visible := False;
 end;
 
 function TDigitMainForm.AddDocument(AKind: TDocumentKind): TDocumentFrame;
@@ -910,7 +834,6 @@ procedure TDigitMainForm.SetDocKind(Value: TDocumentKind; HasDocument: Boolean);
 var
   IsMap: Boolean;
   i: Integer;
-  T: TMapTool;
 begin
   // Toggling many toolbar buttons is slow, do it only when the kind changes
   if FKindShown and (FShownKind = Value) and (FShownHasDocument = HasDocument) then Exit;
@@ -957,8 +880,10 @@ begin
 
     // Map tool buttons
     MapToolSep.Visible := IsMap;
-    for T := Succ(mtNone) to High(TMapTool) do
-      MapToolButtons[T].Visible := IsMap;
+    for i := 0 to tbMain.ButtonCount - 1 do
+      if (tbMain.Buttons[i].Action is TAction) and
+         (TAction(tbMain.Buttons[i].Action).Category = 'Map') then
+        tbMain.Buttons[i].Visible := IsMap;
 
     ArrangeToolbar;
   finally
@@ -1144,12 +1069,7 @@ var
   Opt: TPlotOptions;
 begin
   // Window geometry here, panel sizes per document
-  Restorer := TSciRestorer.Create(Self);
-  Restorer.AutoSaveRestoreOwner := False;
-  Restorer.IniLocation := ilCustomDir;
   Restorer.IniFileName := GetIniName;
-  Restorer.IniSection := RestorerSection;
-  Restorer.DefaultWhatSave := [svSize, svLocation, svState];
   Restorer.RestoreForm(Self, RestorerKey);
 
   FAddingDocument := False;

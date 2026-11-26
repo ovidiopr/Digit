@@ -65,6 +65,7 @@ type
     PageControl: TPageControl;
     tsPicture: TTabSheet;
     ScrollBox: TScrollBox;
+    MapImage: TMapImage;
     tsLog: TTabSheet;
     msgArea: TListBox;
     SaveDlg: TSaveDialog;
@@ -84,16 +85,6 @@ type
     procedure btnAnalyzeClick(Sender: TObject);
     procedure btnExportParticlesClick(Sender: TObject);
     procedure chkShowClick(Sender: TObject);
-  private
-    { Private declarations }
-    FUpdating: Boolean;
-
-    function AskFile(const ATitle, AName: String): Boolean;
-    procedure ParamsToMap;
-    procedure ShowResults;
-    procedure RunAnalysis(const Region: TRect);
-    procedure UpdatePanel;
-
     procedure MapImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -110,11 +101,19 @@ type
     procedure MapSelectionChanged(Sender: TObject);
     procedure MapRegionSelected(Sender: TObject; RegionRect: TRect);
     procedure GridRemoved(Sender: TObject);
+  private
+    { Private declarations }
+    FUpdating: Boolean;
+
+    function AskFile(const ATitle, AName: String): Boolean;
+    procedure ParamsToMap;
+    procedure ShowResults;
+    procedure RunAnalysis(const Region: TRect);
+    procedure UpdatePanel;
+
     procedure MapLoaded;
   public
     { Public declarations }
-    MapImage: TMapImage;
-
     constructor Create(AOwner: TComponent); override;
 
     function Kind: TDocumentKind; override;
@@ -238,40 +237,7 @@ constructor TMapFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
 
-  MapImage := TMapImage.Create(ScrollBox);
-  with MapImage do
-  begin
-    Parent := ScrollBox;
-    Visible := False;
-    Options := DigitMainForm.PlotOptions;
-    OnMouseDown := @MapImageMouseDown;
-    OnMouseMove := @MapImageMouseMove;
-    OnMouseUp := @MapImageMouseUp;
-    OnMouseLeave := @MapImageMouseLeave;
-    OnChange := @MapImageChange;
-    OnResize := @MapImageResize;
-    OnMarkerDragged := @MapImageMarkerDragged;
-    OnPrintMessage := @MapImagePrintMessage;
-    OnShowProgress := @ViewerShowProgress;
-    OnHideProgress := @ViewerHideProgress;
-    OnZoomChanged := @MapImageZoomChanged;
-    OnScaleBarPicked := @MapScaleBarPicked;
-    OnReferencePicked := @MapReferencePicked;
-    OnColorBarPicked := @MapColorBarPicked;
-    OnFeatureAdded := @MapFeatureAdded;
-    OnSelectionChanged := @MapSelectionChanged;
-    OnRegionSelected := @MapRegionSelected;
-  end;
-
-  fraBox.Viewer := MapImage;
-  fraGrid.Viewer := MapImage;
-  fraGrid.OnGridRemoved := @GridRemoved;
-  // Maps have no curves to rebuild
-  fraGrid.chbRebuildCurve.Visible := False;
-
-  chHist.BottomAxis.Title.Visible := True;
-
-  pcInput.PageIndex := 0;
+  MapImage.Options := DigitMainForm.PlotOptions;
   ParamsFromMap;
 end;
 

@@ -25,6 +25,7 @@ type
     msgArea: TListBox;
     PageControl: TPageControl;
     ScrollBox: TScrollBox;
+    PlotImage: TPlotImage;
     btnCancel: TToolButton;
     sep08: TToolButton;
     sep10: TToolButton;
@@ -233,6 +234,7 @@ type
     procedure ToolCurveDownExecute(Sender: TObject);
     procedure ToolClearExecute(Sender: TObject);
     procedure ToolSplinesExecute(Sender: TObject);
+    procedure GridRemoved(Sender: TObject);
   private
     { Private declarations }
     FMouseMode: TMouseMode;
@@ -286,13 +288,11 @@ type
     procedure ChangeMouseMode(AMode: TMouseMode; AnAction: TAction);
 
     procedure SetSavedState(Value, UpdateTable: Boolean);
-    procedure GridRemoved(Sender: TObject);
   protected
     procedure SetIsSaved(Value: Boolean); override;
     procedure ShowCancelButton(AVisible: Boolean); override;
   public
     { Public declarations }
-    PlotImage: TPlotImage;
 
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -353,39 +353,15 @@ begin
   UpdatingTable := False;
   UpdatingPlot := False;
 
-  PlotImage := TPlotImage.Create(ScrollBox);
+  // Grid mask events are not published
   with PlotImage do
   begin
-    Parent := ScrollBox;
-
-    OnMouseDown := @PlotImageMouseDown;
-    OnMouseMove := @PlotImageMouseMove;
-    OnMouseUp := @PlotImageMouseUp;
-    OnMouseLeave := @PlotImageMouseLeave;
-    OnResize := @PlotImageResize;
-    OnChange := @PlotImageChange;
-    OnPrintMessage := @PlotImagePrintMessage;
-    OnShowProgress := @ViewerShowProgress;
-    OnHideProgress := @ViewerHideProgress;
-    OnRegionSelected := @PlotImageRegionSelected;
-    OnStateChanged := @PlotImageStateChanged;
-    OnMarkerDragged := @PlotImageMarkerDragged;
-    OnZoomChanged := @PlotImageZoomChanged;
-    OnActivePlotChanging := @PlotImageActivePlotChanging;
-    OnActivePlotChanged := @PlotImageActivePlotChanged;
-    OnActiveCurveChanging := @PlotImageActiveCurveChanging;
-    OnActiveCurveChanged := @PlotImageActiveCurveChanged;
-
     GridMask.OnPrintMessage := @PlotImagePrintMessage;
     GridMask.OnShowProgress := @ViewerShowProgress;
     GridMask.OnHideProgress := @ViewerHideProgress;
 
     Options := DigitMainForm.PlotOptions;
   end;
-
-  fraBox.Viewer := PlotImage;
-  fraGrid.Viewer := PlotImage;
-  fraGrid.OnGridRemoved := @GridRemoved;
 end;
 
 destructor TPlotFrame.Destroy;

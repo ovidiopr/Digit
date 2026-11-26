@@ -15,6 +15,8 @@ type
   // Base of the documents shown in the main window tabs
   TDocumentFrame = class(TFrame)
     procedure msgAreaDrawItem(Control: TWinControl; Index: Integer; ARect: TRect; State: TOwnerDrawState);
+    procedure ViewerShowProgress(Sender: TObject; Progress: Cardinal; Msg: String);
+    procedure ViewerHideProgress(Sender: TObject);
   private
     { Private declarations }
     FDigitFileName: TFileName;
@@ -52,8 +54,6 @@ type
     procedure UpdateZoomImage(X, Y: Integer); overload;
     procedure UpdateZoomImage(P: TPoint); overload;
     procedure ClearZoomImage;
-    procedure ViewerShowProgress(Sender: TObject; Progress: Cardinal; Msg: String);
-    procedure ViewerHideProgress(Sender: TObject);
 
     property DigitFileName: TFileName read FDigitFileName write SetDigitFileName;
     property IsSaved: Boolean read FIsSaved write SetIsSaved;

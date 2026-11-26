@@ -47,7 +47,7 @@ type
     procedure InvalidateEditors;
     procedure ResetBox;
     procedure CorrectDistortion;
-
+  published
     property Viewer: TImageViewer read FViewer write FViewer;
   end;
 

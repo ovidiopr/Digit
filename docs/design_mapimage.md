@@ -191,7 +191,7 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
 ## 7. Main form
 
 * See section 9 for the tabbed documents.
-* New actions: New map, Open image as map. A Map menu and toolbar are created in code.
+* New actions: New map, Open image as map. The Map menu, map tool actions and toolbar buttons are in `umain.lfm`.
 * Plot actions are disabled (and plot-only toolbars hidden) in map mode.
 * Status bar: calibrated x, y (and z with a colour bar).
 * Small dialogs: calibration input, colour-bar values, particle settings, results
@@ -224,7 +224,7 @@ perimeter/Feret values on discs, an ellipse and a square.
 
 The main form is a shell; every plot or map lives in its own tab.
 
-* Tabs: `TExtPageCtrl` (ExtTabCtrls package), created in code, always visible. The add
+* Tabs: `TExtPageCtrl` (ExtTabCtrls package) in `umain.lfm`, always visible. The add
   button pops up New plot / New map from image...; each tab has a close button.
   The tab caption is the file name (`*` when modified), the hint is the full path.
 * Units:
@@ -234,7 +234,7 @@ The main form is a shell; every plot or map lives in its own tab.
   * `uplotframe.pas` – `TPlotFrame`: the former plot panels of the main form (input
     panel, chart, data table, log) and their code, unchanged except for the shell
     references.
-  * `umapframe.pas` – `TMapFrame`: `TMapImage` (created in code) and the option tabs
+  * `umapframe.pas` – `TMapFrame`: `TMapImage` and the option tabs
     Calibration, Features, Colour bar, Particles, Box and Grid, with its own zoom inset and
     log. `AskValues` (small value dialog) lives here.
   * `uboxframe.pas` – `TBoxFrame`: box vertices and perspective correction.
@@ -255,10 +255,13 @@ The main form is a shell; every plot or map lives in its own tab.
 * Plot options are kept by the shell (`PlotOptions`), copied to new documents and saved
   on exit.
 * Window size, position, state and panel widths are saved with LazScience `TSciRestorer`
-  (created in code, same ini file, section and keys as the former `uRestore`). The
+  (in `umain.lfm`, same ini file, section and keys as the former `uRestore`; only the ini path
+  is set in code). The
   restorer walks the whole form, so while one document is saved or restored the panels of
   the other tabs opt out with `Tag = -1`.
 * Icons: one `TExtSVGImageList` (`ImageList`, 16 px base, extra scales up to 400 %) serves
   menus and action lists; toolbars use it with `ImagesWidth = 32`, the option tabs with
   `ImagesWidth.TabsWidth = 24`. The
   SVG sources are in `icons/`, see `icons/README.md`; map tools use indexes 68 to 78.
+* Everything static is in the form files: the image viewers, the sub-frame `Viewer` links and
+  the shell bindings. Code only sets run-time values (options, ini path, macOS shortcuts).

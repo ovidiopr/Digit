@@ -1918,6 +1918,7 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
+          Viewer = PlotImage
           inherited sbPlotBox: TScrollBox
             ClientHeight = 333
             ClientWidth = 220
@@ -1952,6 +1953,8 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
+          Viewer = PlotImage
+          OnGridRemoved = GridRemoved
           inherited sbGrid: TScrollBox
             ClientHeight = 260
             ClientWidth = 212
@@ -2150,6 +2153,30 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ParentBackground = False
           TabOrder = 0
+          object PlotImage: TPlotImage
+            Left = 0
+            Height = 100
+            Top = 0
+            Width = 100
+            Visible = False
+            OnMouseDown = PlotImageMouseDown
+            OnMouseMove = PlotImageMouseMove
+            OnMouseUp = PlotImageMouseUp
+            OnMouseLeave = PlotImageMouseLeave
+            OnResize = PlotImageResize
+            OnChange = PlotImageChange
+            OnPrintMessage = PlotImagePrintMessage
+            OnShowProgress = ViewerShowProgress
+            OnHideProgress = ViewerHideProgress
+            OnRegionSelected = PlotImageRegionSelected
+            OnStateChanged = PlotImageStateChanged
+            OnMarkerDragged = PlotImageMarkerDragged
+            OnZoomChanged = PlotImageZoomChanged
+            OnActivePlotChanging = PlotImageActivePlotChanging
+            OnActivePlotChanged = PlotImageActivePlotChanged
+            OnActiveCurveChanging = PlotImageActiveCurveChanging
+            OnActiveCurveChanged = PlotImageActiveCurveChanged
+          end
         end
       end
       object tsPlot: TTabSheet

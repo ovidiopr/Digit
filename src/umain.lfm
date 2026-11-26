@@ -5937,6 +5937,113 @@ object DigitMainForm: TDigitMainForm
       Caption = 'sep02'
       Style = tbsSeparator
     end
+    object MapToolSep: TToolButton
+      Left = 266
+      Height = 36
+      Top = 2
+      Caption = 'MapToolSep'
+      Style = tbsSeparator
+      Visible = False
+    end
+    object btnMapSelect: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolSelect
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapScaleBar: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolScaleBar
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapReference: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolReference
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapPoint: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolPoint
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapPolyline: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolPolyline
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapPolygon: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolPolygon
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapDistance: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolDistance
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapAngle: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolAngle
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapProfile: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolProfile
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapColorBar: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolColorBar
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
+    object btnMapParticles: TToolButton
+      Left = 266
+      Top = 2
+      Action = MapToolParticles
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
     object sep03: TToolButton
       Left = 560
       Height = 36
@@ -6217,6 +6324,21 @@ object DigitMainForm: TDigitMainForm
     TabOrder = 2
     Visible = False
   end
+  object Documents: TExtPageCtrl
+    Left = 0
+    Height = 500
+    Top = 40
+    Width = 1191
+    Align = alClient
+    ShowHint = True
+    TabOptions = [etoActivateNewTab, etoShowCloseButton, etoShowAddButton, etoCloseOnMiddleClick, etoAllowDragReorder, etoGetFocus, etoShowFocusRect]
+    AddMenu = NewDocMenu
+    OnTabChanging = DocumentsTabChanging
+    OnTabChanged = DocumentsTabChanged
+    OnTabDeleting = DocumentsTabDeleting
+    OnTabDeleted = DocumentsTabDeleted
+    OnAddButtonClick = DocumentsAddClick
+  end
   object MainMenu: TMainMenu
     Images = ImageList
     Left = 240
@@ -6226,6 +6348,10 @@ object DigitMainForm: TDigitMainForm
       Hint = 'File commands'
       object FileNewItem: TMenuItem
         Action = FileNew
+      end
+      object MapNewItem: TMenuItem
+        Caption = 'New map from image...'
+        OnClick = MapNewClick
       end
       object FileOpenItem: TMenuItem
         Action = FileOpen
@@ -6456,6 +6582,75 @@ object DigitMainForm: TDigitMainForm
       end
       object MarkerDelItem: TMenuItem
         Action = MarkersDelete
+      end
+    end
+    object MapMenu: TMenuItem
+      Caption = '&Map'
+      Visible = False
+      object MapToolItem: TMenuItem
+        Caption = 'Tool'
+        object MapSelectItem: TMenuItem
+          Action = MapToolSelect
+          RadioItem = True
+        end
+        object MapScaleBarItem: TMenuItem
+          Action = MapToolScaleBar
+          RadioItem = True
+        end
+        object MapReferenceItem: TMenuItem
+          Action = MapToolReference
+          RadioItem = True
+        end
+        object MapPointItem: TMenuItem
+          Action = MapToolPoint
+          RadioItem = True
+        end
+        object MapPolylineItem: TMenuItem
+          Action = MapToolPolyline
+          RadioItem = True
+        end
+        object MapPolygonItem: TMenuItem
+          Action = MapToolPolygon
+          RadioItem = True
+        end
+        object MapDistanceItem: TMenuItem
+          Action = MapToolDistance
+          RadioItem = True
+        end
+        object MapAngleItem: TMenuItem
+          Action = MapToolAngle
+          RadioItem = True
+        end
+        object MapProfileItem: TMenuItem
+          Action = MapToolProfile
+          RadioItem = True
+        end
+        object MapColorBarItem: TMenuItem
+          Action = MapToolColorBar
+          RadioItem = True
+        end
+        object MapParticlesItem: TMenuItem
+          Action = MapToolParticles
+          RadioItem = True
+        end
+      end
+      object MapSep1: TMenuItem
+        Caption = '-'
+      end
+      object MapFinishItem: TMenuItem
+        Caption = 'Finish drawing'
+        ShortCut = 13
+        OnClick = MapFinishClick
+      end
+      object MapCancelItem: TMenuItem
+        Caption = 'Cancel drawing'
+        ShortCut = 27
+        OnClick = MapCancelClick
+      end
+      object MapDeleteItem: TMenuItem
+        Caption = 'Delete selected feature'
+        ShortCut = 16430
+        OnClick = MapDeleteClick
       end
     end
     object HelpMenu: TMenuItem
@@ -7043,6 +7238,105 @@ object DigitMainForm: TDigitMainForm
       ImageIndex = 21
       OnExecute = EditShowSymbolsExecute
       OnUpdate = EditShowSymbolsUpdate
+    end
+    object MapToolSelect: TAction
+      Category = 'Map'
+      Caption = 'Select / edit'
+      Hint = 'Select / edit'
+      ImageIndex = 68
+      Tag = 1
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolScaleBar: TAction
+      Category = 'Map'
+      Caption = 'Scale bar'
+      Hint = 'Scale bar'
+      ImageIndex = 69
+      Tag = 2
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolReference: TAction
+      Category = 'Map'
+      Caption = 'Reference points'
+      Hint = 'Reference points'
+      ImageIndex = 70
+      Tag = 3
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolPoint: TAction
+      Category = 'Map'
+      Caption = 'Point'
+      Hint = 'Point'
+      ImageIndex = 71
+      Tag = 4
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolPolyline: TAction
+      Category = 'Map'
+      Caption = 'Polyline'
+      Hint = 'Polyline'
+      ImageIndex = 72
+      Tag = 5
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolPolygon: TAction
+      Category = 'Map'
+      Caption = 'Polygon (area)'
+      Hint = 'Polygon (area)'
+      ImageIndex = 73
+      Tag = 6
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolDistance: TAction
+      Category = 'Map'
+      Caption = 'Distance'
+      Hint = 'Distance'
+      ImageIndex = 74
+      Tag = 7
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolAngle: TAction
+      Category = 'Map'
+      Caption = 'Angle'
+      Hint = 'Angle'
+      ImageIndex = 75
+      Tag = 8
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolProfile: TAction
+      Category = 'Map'
+      Caption = 'Line profile'
+      Hint = 'Line profile'
+      ImageIndex = 76
+      Tag = 9
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolColorBar: TAction
+      Category = 'Map'
+      Caption = 'Colour bar'
+      Hint = 'Colour bar'
+      ImageIndex = 77
+      Tag = 10
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
+    object MapToolParticles: TAction
+      Category = 'Map'
+      Caption = 'Particle region'
+      Hint = 'Particle region'
+      ImageIndex = 78
+      Tag = 11
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
     end
   end
   object ImageList: TExtSVGImageList
@@ -11991,7 +12285,7 @@ object DigitMainForm: TDigitMainForm
     Title = 'Open digitization project'
     DefaultExt = '.dig'
     Filter = 'Digitization project|*.dig|All files|*.*'
-    Options = [ofHideReadOnly, ofEnableSizing]
+    Options = [ofHideReadOnly, ofAllowMultiSelect, ofEnableSizing]
     Left = 435
     Top = 456
   end
@@ -12080,5 +12374,32 @@ object DigitMainForm: TDigitMainForm
     object SegmentItem: TMenuItem
       Action = ModeSegment
     end
+  end
+  object NewDocMenu: TPopupMenu
+    Left = 600
+    Top = 456
+    object NewPlotPopupItem: TMenuItem
+      Caption = 'New plot'
+      OnClick = NewPlotClick
+    end
+    object NewMapPopupItem: TMenuItem
+      Caption = 'New map from image...'
+      OnClick = MapNewClick
+    end
+  end
+  object MapOpenDlg: TOpenDialog
+    Title = 'Open image as map'
+    Filter = 'Images and DigitalMicrograph files|*.dm3;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif|DigitalMicrograph (*.dm3)|*.dm3|All files (*.*)|*.*'
+    Options = [ofHideReadOnly, ofEnableSizing]
+    Left = 680
+    Top = 456
+  end
+  object Restorer: TSciRestorer
+    IniLocation = ilCustomDir
+    IniSection = 'WindowsRestorer'
+    DefaultWhatSave = [svSize, svLocation, svState]
+    AutoSaveRestoreOwner = False
+    Left = 760
+    Top = 456
   end
 end
