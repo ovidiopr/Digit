@@ -5797,28 +5797,28 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object BtnNewMap: TToolButton
-      Left = 6
+      Left = 41
       Top = 2
       Action = FileNewMap
       ParentShowHint = False
       ShowHint = True
     end
     object BtnOpen: TToolButton
-      Left = 41
+      Left = 77
       Top = 2
       Action = FileOpen
       ParentShowHint = False
       ShowHint = True
     end
     object BtnSave: TToolButton
-      Left = 77
+      Left = 113
       Top = 2
       Action = FileSave
       ParentShowHint = False
       ShowHint = True
     end
     object sep01: TToolButton
-      Left = 113
+      Left = 149
       Height = 36
       Top = 2
       Caption = 'sep01'
@@ -5826,21 +5826,21 @@ object DigitMainForm: TDigitMainForm
       Style = tbsSeparator
     end
     object BtnImage: TToolButton
-      Left = 157
+      Left = 193
       Top = 2
       Action = FileImage
       ParentShowHint = False
       ShowHint = True
     end
     object BtnExport: TToolButton
-      Left = 229
+      Left = 265
       Top = 2
       Action = FileExport
       ParentShowHint = False
       ShowHint = True
     end
     object sep04: TToolButton
-      Left = 688
+      Left = 1128
       Height = 36
       Top = 2
       Caption = 'sep04'
@@ -5848,63 +5848,63 @@ object DigitMainForm: TDigitMainForm
       Style = tbsSeparator
     end
     object BtnUndo: TToolButton
-      Left = 959
-      Top = 2
+      Left = 268
+      Top = 38
       Action = EditUndo
       ParentShowHint = False
       ShowHint = True
     end
     object BtnRedo: TToolButton
-      Left = 995
-      Top = 2
+      Left = 304
+      Top = 38
       Action = EditRedo
       ParentShowHint = False
       ShowHint = True
     end
     object sep05: TToolButton
-      Left = 951
+      Left = 260
       Height = 36
-      Top = 2
+      Top = 38
       Caption = 'sep05'
       Style = tbsSeparator
     end
     object btnAbout: TToolButton
-      Left = 1119
-      Top = 2
+      Left = 428
+      Top = 38
       Action = HelpAbout
       ParentShowHint = False
       ShowHint = True
     end
     object btnScaleOptions: TToolButton
-      Left = 1075
-      Top = 2
+      Left = 384
+      Top = 38
       Action = ToolPlotOptions
       ParentShowHint = False
       ShowHint = True
     end
     object sep06: TToolButton
-      Left = 1067
+      Left = 376
       Height = 36
-      Top = 2
+      Top = 38
       Caption = 'sep06'
       Style = tbsSeparator
     end
     object btnCopy: TToolButton
-      Left = 1031
-      Top = 2
+      Left = 340
+      Top = 38
       Action = EditCopyCurve
       ParentShowHint = False
       ShowHint = True
     end
     object btnImport: TToolButton
-      Left = 121
+      Left = 157
       Top = 2
       Action = FileImportDigit
       ParentShowHint = False
       ShowHint = True
     end
     object btnCursorMode: TToolButton
-      Left = 273
+      Left = 713
       Top = 2
       Action = ModeCursor
       Grouped = True
@@ -5912,7 +5912,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnMarkersMode: TToolButton
-      Left = 309
+      Left = 749
       Top = 2
       Action = ModeMarkers
       Grouped = True
@@ -5920,7 +5920,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnColorMode: TToolButton
-      Left = 345
+      Left = 785
       Top = 2
       Action = ModeColor
       Grouped = True
@@ -5928,7 +5928,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnCorrectPoints: TToolButton
-      Left = 453
+      Left = 893
       Top = 2
       Action = ModeDragPoints
       DropdownMenu = DragMenu
@@ -5938,14 +5938,14 @@ object DigitMainForm: TDigitMainForm
       Style = tbsDropDown
     end
     object sep02: TToolButton
-      Left = 265
+      Left = 301
       Height = 36
       Top = 2
       Caption = 'sep02'
       Style = tbsSeparator
     end
     object MapToolSep: TToolButton
-      Left = 266
+      Left = 309
       Height = 36
       Top = 2
       Caption = 'MapToolSep'
@@ -5953,7 +5953,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapSelect: TToolButton
-      Left = 266
+      Left = 317
       Top = 2
       Action = MapToolSelect
       ParentShowHint = False
@@ -5962,7 +5962,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapScaleBar: TToolButton
-      Left = 266
+      Left = 353
       Top = 2
       Action = MapToolScaleBar
       ParentShowHint = False
@@ -5971,7 +5971,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapReference: TToolButton
-      Left = 266
+      Left = 389
       Top = 2
       Action = MapToolReference
       ParentShowHint = False
@@ -5980,7 +5980,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapPoint: TToolButton
-      Left = 266
+      Left = 425
       Top = 2
       Action = MapToolPoint
       ParentShowHint = False
@@ -5989,7 +5989,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapPolyline: TToolButton
-      Left = 266
+      Left = 461
       Top = 2
       Action = MapToolPolyline
       ParentShowHint = False
@@ -5998,7 +5998,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapPolygon: TToolButton
-      Left = 266
+      Left = 497
       Top = 2
       Action = MapToolPolygon
       ParentShowHint = False
@@ -6007,7 +6007,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapDistance: TToolButton
-      Left = 266
+      Left = 533
       Top = 2
       Action = MapToolDistance
       ParentShowHint = False
@@ -6016,7 +6016,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapAngle: TToolButton
-      Left = 266
+      Left = 569
       Top = 2
       Action = MapToolAngle
       ParentShowHint = False
@@ -6025,7 +6025,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapProfile: TToolButton
-      Left = 266
+      Left = 605
       Top = 2
       Action = MapToolProfile
       ParentShowHint = False
@@ -6034,7 +6034,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapColorBar: TToolButton
-      Left = 266
+      Left = 641
       Top = 2
       Action = MapToolColorBar
       ParentShowHint = False
@@ -6043,7 +6043,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapParticles: TToolButton
-      Left = 266
+      Left = 677
       Top = 2
       Action = MapToolParticles
       ParentShowHint = False
@@ -6052,14 +6052,14 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object sep03: TToolButton
-      Left = 560
+      Left = 1000
       Height = 36
       Top = 2
       Caption = 'sep03'
       Style = tbsSeparator
     end
     object btnResample: TToolButton
-      Left = 568
+      Left = 1008
       Top = 2
       Action = ToolBSplines
       DropdownMenu = ResampleMenu
@@ -6068,21 +6068,21 @@ object DigitMainForm: TDigitMainForm
       Style = tbsDropDown
     end
     object btnSmooth: TToolButton
-      Left = 616
+      Left = 1056
       Top = 2
       Action = ToolSmooth
       ParentShowHint = False
       ShowHint = True
     end
     object btnSymbols: TToolButton
-      Left = 652
+      Left = 1092
       Top = 2
       Action = ToolConvertToSymbols
       ParentShowHint = False
       ShowHint = True
     end
     object btnGroupPointsmode: TToolButton
-      Left = 381
+      Left = 821
       Top = 2
       Action = ModeGroupPoints
       Grouped = True
@@ -6090,7 +6090,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnDeletePointsMode: TToolButton
-      Left = 417
+      Left = 857
       Top = 2
       Action = ModeDeletePoints
       Grouped = True
@@ -6098,41 +6098,41 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object BtnPasteImage: TToolButton
-      Left = 193
+      Left = 229
       Top = 2
       Action = EditPasteImage
     end
     object sep09: TToolButton
-      Left = 1111
+      Left = 420
       Height = 36
-      Top = 2
+      Top = 38
       Caption = 'sep09'
       Style = tbsSeparator
     end
     object btnZoomOriginal: TToolButton
-      Left = 771
-      Top = 2
+      Left = 80
+      Top = 38
       Action = EditZoomOriginal
     end
     object btnZoomIn: TToolButton
-      Left = 807
-      Top = 2
+      Left = 116
+      Top = 38
       Action = EditZoomIn
     end
     object btnZoomOut: TToolButton
-      Left = 843
-      Top = 2
+      Left = 152
+      Top = 38
       Action = EditZoomOut
     end
     object btnZoomFit: TToolButton
-      Left = 879
-      Top = 2
+      Left = 188
+      Top = 38
       Action = EditZoomFit
     end
     object tbZoom: TBCTrackbarUpdown
-      Left = 696
+      Left = 5
       Height = 36
-      Top = 2
+      Top = 38
       Width = 75
       AllowNegativeValues = False
       BarExponent = 1
@@ -6206,12 +6206,12 @@ object DigitMainForm: TDigitMainForm
       UseDockManager = False
     end
     object btnResize: TToolButton
-      Left = 915
-      Top = 2
+      Left = 224
+      Top = 38
       Action = EditZoomResize
     end
     object tbWidth: TBCTrackbarUpdown
-      Left = 501
+      Left = 941
       Height = 36
       Hint = 'Width for drag mode| Width for drag curve points mode'
       Top = 2
@@ -6290,8 +6290,8 @@ object DigitMainForm: TDigitMainForm
   end
   object StatusBar: TStatusBar
     Left = 0
-    Height = 18
-    Top = 543
+    Height = 23
+    Top = 538
     Width = 1191
     AutoHint = True
     Panels = <    
@@ -6320,8 +6320,8 @@ object DigitMainForm: TDigitMainForm
     AnchorSideBottom.Control = StatusBar
     AnchorSideBottom.Side = asrBottom
     Left = 572
-    Height = 16
-    Top = 544
+    Height = 21
+    Top = 539
     Width = 164
     Anchors = [akTop, akLeft, akBottom]
     BorderSpacing.Top = 1
@@ -6333,17 +6333,18 @@ object DigitMainForm: TDigitMainForm
   end
   object Documents: TExtPageCtrl
     Left = 0
-    Height = 500
+    Height = 498
     Top = 40
     Width = 1191
     Align = alClient
-    ShowHint = True
-    TabOptions = [etoActivateNewTab, etoShowCloseButton, etoShowAddButton, etoCloseOnMiddleClick, etoAllowDragReorder, etoGetFocus, etoShowFocusRect]
+    DoubleBuffered = True
+    TabSize = 28
+    ParentColor = False
     AddMenu = NewDocMenu
-    OnTabChanging = DocumentsTabChanging
-    OnTabChanged = DocumentsTabChanged
     OnTabDeleting = DocumentsTabDeleting
     OnTabDeleted = DocumentsTabDeleted
+    OnTabChanging = DocumentsTabChanging
+    OnTabChanged = DocumentsTabChanged
     OnAddButtonClick = DocumentsAddClick
   end
   object MainMenu: TMainMenu
@@ -7254,101 +7255,101 @@ object DigitMainForm: TDigitMainForm
       OnUpdate = EditShowSymbolsUpdate
     end
     object MapToolSelect: TAction
+      Tag = 1
       Category = 'Map'
       Caption = 'Select / edit'
       Hint = 'Select / edit'
       ImageIndex = 68
-      Tag = 1
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolScaleBar: TAction
+      Tag = 2
       Category = 'Map'
       Caption = 'Scale bar'
       Hint = 'Scale bar'
       ImageIndex = 69
-      Tag = 2
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolReference: TAction
+      Tag = 3
       Category = 'Map'
       Caption = 'Reference points'
       Hint = 'Reference points'
       ImageIndex = 70
-      Tag = 3
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolPoint: TAction
+      Tag = 4
       Category = 'Map'
       Caption = 'Point'
       Hint = 'Point'
       ImageIndex = 71
-      Tag = 4
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolPolyline: TAction
+      Tag = 5
       Category = 'Map'
       Caption = 'Polyline'
       Hint = 'Polyline'
       ImageIndex = 72
-      Tag = 5
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolPolygon: TAction
+      Tag = 6
       Category = 'Map'
       Caption = 'Polygon (area)'
       Hint = 'Polygon (area)'
       ImageIndex = 73
-      Tag = 6
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolDistance: TAction
+      Tag = 7
       Category = 'Map'
       Caption = 'Distance'
       Hint = 'Distance'
       ImageIndex = 74
-      Tag = 7
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolAngle: TAction
+      Tag = 8
       Category = 'Map'
       Caption = 'Angle'
       Hint = 'Angle'
       ImageIndex = 75
-      Tag = 8
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolProfile: TAction
+      Tag = 9
       Category = 'Map'
       Caption = 'Line profile'
       Hint = 'Line profile'
       ImageIndex = 76
-      Tag = 9
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolColorBar: TAction
+      Tag = 10
       Category = 'Map'
       Caption = 'Colour bar'
       Hint = 'Colour bar'
       ImageIndex = 77
-      Tag = 10
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
     object MapToolParticles: TAction
+      Tag = 11
       Category = 'Map'
       Caption = 'Particle region'
       Hint = 'Particle region'
       ImageIndex = 78
-      Tag = 11
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
