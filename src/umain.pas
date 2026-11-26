@@ -399,6 +399,8 @@ type
     FLastDocument: TDocumentFrame;
 
     procedure CreateDocumentUI;
+    function IsMapButton(Ctrl: TControl): Boolean;
+    function MapButtonRank(Ctrl: TControl): Integer;
     function DocumentOf(APage: TExtPage): TDocumentFrame;
     function PageOf(Doc: TDocumentFrame): TExtPage;
     function FindDocument(const FileName: TFileName): TDocumentFrame;
@@ -551,21 +553,74 @@ end;
 
 procedure TDigitMainForm.CreateDocumentUI;
 var
-  i, j: Integer;
+  Ctrl: TControl;
+  Plain, Map: array of TControl;
+  i, j, k: Integer;
 begin
-  // The toolbar sorts its buttons by Left, so keep the design order in a list
-  SetLength(FToolOrder, tbMain.ControlCount);
+  // Hidden map buttons keep stale positions, so they are placed by rule
+  SetLength(Plain, 0);
+  SetLength(Map, 0);
   for i := 0 to tbMain.ControlCount - 1 do
   begin
-    j := i;
-    while (j > 0) and (FToolOrder[j - 1].Left > tbMain.Controls[i].Left) do
+    Ctrl := tbMain.Controls[i];
+    if IsMapButton(Ctrl) then
     begin
-      FToolOrder[j] := FToolOrder[j - 1];
-      Dec(j);
+      // Map tools in tool order, separator first
+      SetLength(Map, Length(Map) + 1);
+      j := High(Map);
+      while (j > 0) and (MapButtonRank(Map[j - 1]) > MapButtonRank(Ctrl)) do
+      begin
+        Map[j] := Map[j - 1];
+        Dec(j);
+      end;
+      Map[j] := Ctrl;
+    end
+    else
+    begin
+      // Other buttons in their visual order, row by row
+      SetLength(Plain, Length(Plain) + 1);
+      j := High(Plain);
+      while (j > 0) and ((Plain[j - 1].Top > Ctrl.Top) or
+        ((Plain[j - 1].Top = Ctrl.Top) and (Plain[j - 1].Left > Ctrl.Left))) do
+      begin
+        Plain[j] := Plain[j - 1];
+        Dec(j);
+      end;
+      Plain[j] := Ctrl;
     end;
-    FToolOrder[j] := tbMain.Controls[i];
+  end;
+
+  // Map tools go right after sep02
+  SetLength(FToolOrder, Length(Plain) + Length(Map));
+  k := 0;
+  for i := 0 to High(Plain) do
+  begin
+    FToolOrder[k] := Plain[i];
+    Inc(k);
+    if (Plain[i] = sep02) then
+      for j := 0 to High(Map) do
+      begin
+        FToolOrder[k] := Map[j];
+        Inc(k);
+      end;
   end;
   FKindShown := False;
+end;
+
+function TDigitMainForm.IsMapButton(Ctrl: TControl): Boolean;
+begin
+  Result := (Ctrl = MapToolSep) or ((Ctrl is TToolButton) and
+    (TToolButton(Ctrl).Action is TAction) and
+    (TAction(TToolButton(Ctrl).Action).Category = 'Map'));
+end;
+
+function TDigitMainForm.MapButtonRank(Ctrl: TControl): Integer;
+begin
+  // The separator first, then the tools by their action tag
+  if (Ctrl = MapToolSep) then
+    Result := 0
+  else
+    Result := TToolButton(Ctrl).Action.Tag;
 end;
 
 function TDigitMainForm.AddDocument(AKind: TDocumentKind): TDocumentFrame;
@@ -877,8 +932,7 @@ begin
     // Map tool buttons
     MapToolSep.Visible := IsMap;
     for i := 0 to tbMain.ButtonCount - 1 do
-      if (tbMain.Buttons[i].Action is TAction) and
-         (TAction(tbMain.Buttons[i].Action).Category = 'Map') then
+      if IsMapButton(tbMain.Buttons[i]) then
         tbMain.Buttons[i].Visible := IsMap;
 
     ArrangeToolbar;
