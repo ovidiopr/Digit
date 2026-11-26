@@ -334,7 +334,9 @@ type
     NewMapPopupItem: TMenuItem;
     MapOpenDlg: TOpenDialog;
     Restorer: TSciRestorer;
-    MapNewItem: TMenuItem;
+    FileNewMapItem: TMenuItem;
+    FileNewMap: TAction;
+    BtnNewMap: TToolButton;
     MapMenu: TMenuItem;
     MapToolItem: TMenuItem;
     MapSelectItem: TMenuItem;
@@ -380,8 +382,7 @@ type
     procedure DocumentsTabDeleting(Sender: TObject; Index: Integer; var Allow: Boolean);
     procedure DocumentsTabDeleted(Sender: TObject);
     procedure DocumentsAddClick(Sender: TObject);
-    procedure NewPlotClick(Sender: TObject);
-    procedure MapNewClick(Sender: TObject);
+    procedure FileNewMapExecute(Sender: TObject);
     procedure MapToolExecute(Sender: TObject);
     procedure MapToolUpdate(Sender: TObject);
     procedure MapFinishClick(Sender: TObject);
@@ -425,7 +426,7 @@ type
     function Viewer: TImageViewer;
 
     function NewPlot: TPlotFrame;
-    procedure NewMap(const FileName: TFileName);
+    function NewMap: TMapFrame;
     procedure OpenFile(const FileName: TFileName);
     function SaveDocument(Doc: TDocumentFrame; AsNew: Boolean): Boolean;
     procedure DocumentChanged(Doc: TDocumentFrame);
@@ -617,16 +618,11 @@ begin
   ActivateDocument(Result);
 end;
 
-procedure TDigitMainForm.NewMap(const FileName: TFileName);
-var
-  Blank: TDocumentFrame;
-  Doc: TMapFrame;
+function TDigitMainForm.NewMap: TMapFrame;
 begin
-  Blank := ActiveDocument;
-  Doc := TMapFrame(AddDocument(dkMap));
-  ActivateDocument(Doc);
-  Doc.LoadImageFile(FileName);
-  ReplaceBlank(Blank, Doc);
+  // Empty map, the image is loaded later
+  Result := TMapFrame(AddDocument(dkMap));
+  ActivateDocument(Result);
 end;
 
 procedure TDigitMainForm.OpenFile(const FileName: TFileName);
@@ -669,7 +665,7 @@ begin
   begin
     Doc := AddDocument(dkMap);
     ActivateDocument(Doc);
-    TMapFrame(Doc).LoadImageFile(FileName);
+    TMapFrame(Doc).InsertImage(FileName);
   end
   else
   begin
@@ -982,10 +978,6 @@ begin
   NewDocMenu.PopUp(P.X, P.Y);
 end;
 
-procedure TDigitMainForm.NewPlotClick(Sender: TObject);
-begin
-  NewPlot;
-end;
 //End of document functions
 
 //Beginning of form functions
@@ -1081,6 +1073,7 @@ begin
   {$IFDEF DARWIN}
   // File shortcuts
   FileNew.ShortCut := scMeta + VK_N; // Command + N
+  FileNewMap.ShortCut := scMeta + scShift + VK_N; // Command + Shift + N
   FileOpen.ShortCut := scMeta + VK_O; // Command + O
   FileSave.ShortCut := scMeta + VK_S; // Command + S
   FileImage.ShortCut := scMeta + VK_I; // Command + I
@@ -1115,6 +1108,12 @@ begin
   NewPlot;
 end;
 
+procedure TDigitMainForm.FileNewMapExecute(Sender: TObject);
+begin
+  //Create a new map in its own tab
+  NewMap;
+end;
+
 procedure TDigitMainForm.FileOpenExecute(Sender: TObject);
 var
   i: Integer;
@@ -1141,12 +1140,12 @@ procedure TDigitMainForm.FileImageExecute(Sender: TObject);
 var
   Doc: TPlotFrame;
 begin
-  // Map documents start again from the new image
+  // Maps take images or DM3 files
   if Assigned(ActiveMap) then
   begin
     MapOpenDlg.FileName := ActiveMap.MapImage.ImageName;
-    if ActiveMap.CanClose and MapOpenDlg.Execute then
-      ActiveMap.LoadImageFile(MapOpenDlg.FileName);
+    if MapOpenDlg.Execute then
+      ActiveMap.InsertImage(MapOpenDlg.FileName);
     Exit;
   end;
 
@@ -1319,12 +1318,6 @@ end;
 //End of the action functions
 
 //Beginning of map functions
-procedure TDigitMainForm.MapNewClick(Sender: TObject);
-begin
-  if MapOpenDlg.Execute then
-    NewMap(MapOpenDlg.FileName);
-end;
-
 procedure TDigitMainForm.MapToolExecute(Sender: TObject);
 var
   T: TMapTool;

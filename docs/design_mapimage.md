@@ -191,7 +191,7 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
 ## 7. Main form
 
 * See section 9 for the tabbed documents.
-* New actions: New map, Open image as map. The Map menu, map tool actions and toolbar buttons are in `umain.lfm`.
+* New actions: New plot (`FileNew`) and New map (`FileNewMap`), both create an empty tab. The Map menu, map tool actions and toolbar buttons are in `umain.lfm`.
 * Plot actions are disabled (and plot-only toolbars hidden) in map mode.
 * Status bar: calibrated x, y (and z with a colour bar).
 * Small dialogs: calibration input, colour-bar values, particle settings, results
@@ -199,7 +199,8 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
 
 ## 8. Using the map mode
 
-* File > New map from image... (or drop a .dm3 file) opens an image or DM3 file as a map.
+* File > New map creates an empty map; File > Load image then loads an image or DM3 file
+  (replacing an image asks first). Opening or dropping a .dm3 file opens it as a map.
   DM3 files are calibrated from the file and keep their raw values.
 * Pick a tool on the toolbar or in Map > Tool (they are actions, category `Map`), then click
   on the image. Clicking the active tool again releases it. The side panel tabs show the
@@ -225,7 +226,7 @@ perimeter/Feret values on discs, an ellipse and a square.
 The main form is a shell; every plot or map lives in its own tab.
 
 * Tabs: `TExtPageCtrl` (ExtTabCtrls package) in `umain.lfm`, always visible. The add
-  button pops up New plot / New map from image...; each tab has a close button.
+  button pops up New plot / New map; each tab has a close button.
   The tab caption is the file name (`*` when modified), the hint is the full path.
 * Units:
   * `udocframe.pas` – `TDocumentFrame` (TFrame): file name and saved state, `CanClose`

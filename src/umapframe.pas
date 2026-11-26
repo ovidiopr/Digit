@@ -112,6 +112,7 @@ type
     procedure UpdatePanel;
 
     procedure MapLoaded;
+    function ConfirmReplace: Boolean;
   public
     { Public declarations }
     constructor Create(AOwner: TComponent); override;
@@ -123,7 +124,7 @@ type
     function BoxFrame: TBoxFrame; override;
     function GridFrame: TGridFrame; override;
 
-    function LoadImageFile(const FileName: TFileName): Boolean;
+    procedure InsertImage(const FileName: TFileName);
     function OpenProject(FileName: TFileName): Boolean;
     procedure SaveProject(FileName: TFileName); override;
     procedure UpdateControls; override;
@@ -280,13 +281,23 @@ begin
   UpdateControls;
 end;
 
-function TMapFrame.LoadImageFile(const FileName: TFileName): Boolean;
+function TMapFrame.ConfirmReplace: Boolean;
 begin
+  // A new image drops the map contents
+  Result := (not MapImage.ImageIsLoaded) or (MessageDlg(
+    'You are about to replace the current image.' +
+    ' This action cannot be undone. Continue?', mtWarning, [mbYes, mbNo], 0) = mrYes);
+end;
+
+procedure TMapFrame.InsertImage(const FileName: TFileName);
+begin
+  if not ConfirmReplace then Exit;
+
   MapImage.Options := DigitMainForm.PlotOptions;
-  Result := MapImage.LoadImageFile(FileName);
-  if Result then
+  if MapImage.LoadImageFile(FileName) then
   begin
-    DigitFileName := ChangeFileExt(FileName, '.dig');
+    if not FileExists(DigitFileName) then
+      DigitFileName := ChangeFileExt(FileName, '.dig');
     IsSaved := False;
   end;
   MapLoaded;
@@ -462,10 +473,7 @@ end;
 procedure TMapFrame.PasteImage(Stream: TStream);
 begin
   // Maps just replace the image
-  if MapImage.ImageIsLoaded and (MessageDlg(
-    'You are about to replace the current image.' +
-    ' This action cannot be undone. Continue?', mtWarning, [mbYes, mbNo], 0) = mrNo)
-  then Exit;
+  if not ConfirmReplace then Exit;
 
   MapImage.Reset;
   MapImage.PasteImage(Stream);

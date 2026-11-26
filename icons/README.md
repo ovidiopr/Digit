@@ -13,7 +13,7 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 
 | Index | File | Used by | Source |
 |---|---|---|---|
-| 0 | `00_new.svg` | FileNew | new |
+| 0 | `00_new_plot.svg` | FileNew (New plot) | new |
 | 1 | `01_open.svg` | FileOpen, tsPlot | new |
 | 2 | `02_save.svg` | FileSave, LogSave, sep01, tsLog | new |
 | 3 | `03_save_as.svg` | FileSaveAs | new |
@@ -92,3 +92,4 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 76 | `76_map_profile.svg` | Map tool: Line profile | new |
 | 77 | `77_map_color_bar.svg` | Map tool: Colour bar | new |
 | 78 | `78_map_particles.svg` | Map tool: Particle region | new |
+| 79 | `79_new_map.svg` | FileNewMap (New map) | new |
