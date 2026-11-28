@@ -45,17 +45,26 @@ type
     lblThreshold: TLabel;
     seThreshold: TFloatSpinEdit;
     chkDark: TCheckBox;
+    lblSmooth: TLabel;
+    seSmooth: TFloatSpinEdit;
     lblOpen: TLabel;
     seOpen: TSpinEdit;
     lblClose: TLabel;
     seClose: TSpinEdit;
     lblMinArea: TLabel;
-    seMinArea: TSpinEdit;
+    seMinArea: TFloatSpinEdit;
     chkFill: TCheckBox;
+    chkSplit: TCheckBox;
+    lblSplitDepth: TLabel;
+    seSplitDepth: TFloatSpinEdit;
     chkEdges: TCheckBox;
     chkShow: TCheckBox;
     btnAnalyze: TButton;
     btnExportParticles: TButton;
+    lblEdit: TLabel;
+    btnDeleteParticles: TButton;
+    btnSplitParticle: TButton;
+    btnMergeParticles: TButton;
     lblResults: TLabel;
     chHist: TChart;
     srHist: TBarSeries;
@@ -87,6 +96,10 @@ type
     procedure btnAnalyzeClick(Sender: TObject);
     procedure btnExportParticlesClick(Sender: TObject);
     procedure chkShowClick(Sender: TObject);
+    procedure chkSplitClick(Sender: TObject);
+    procedure btnDeleteParticlesClick(Sender: TObject);
+    procedure btnSplitParticleClick(Sender: TObject);
+    procedure btnMergeParticlesClick(Sender: TObject);
     procedure MapImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -106,6 +119,7 @@ type
   private
     { Private declarations }
     FUpdating: Boolean;
+    FShownVersion: Integer;
 
     function AskFile(const ATitle, AName: String): Boolean;
     procedure ParamsToMap;
@@ -284,6 +298,9 @@ procedure TMapFrame.MapLoaded;
 begin
   MapImage.Visible := MapImage.ImageIsLoaded;
   ParamsFromMap;
+  // Saved particles show their statistics again
+  ShowResults;
+  FShownVersion := MapImage.Particles.Version;
   fraBox.UpdateLimits;
   fraBox.UpdateEditors;
   fraGrid.UpdateEditors;
@@ -471,6 +488,17 @@ begin
 
     btnAnalyze.Enabled := MapImage.ImageIsLoaded;
     btnExportParticles.Enabled := MapImage.Particles.Count > 0;
+    lblMinArea.Caption := Format('Minimum area (%s)', [MapImage.MapScale.AreaUnits]);
+    seSplitDepth.Enabled := chkSplit.Checked;
+    btnDeleteParticles.Enabled := Length(MapImage.SelectedParticles) > 0;
+    btnSplitParticle.Enabled := Length(MapImage.SelectedParticles) = 1;
+    btnMergeParticles.Enabled := Length(MapImage.SelectedParticles) > 1;
+    // Statistics follow every analysis or edit
+    if (MapImage.Particles.Version <> FShownVersion) then
+    begin
+      FShownVersion := MapImage.Particles.Version;
+      ShowResults;
+    end;
     seThreshold.Enabled := not chkAuto.Checked;
 
     ShowProfile;
@@ -570,6 +598,9 @@ end;
 procedure TMapFrame.MapImageMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
+  // Particle edits use the current settings
+  if (MapImage.Tool = mtParticle) then
+    ParamsToMap;
   // Grid colours are picked by the grid tab
   if (Button = mbLeft) and fraGrid.PickColor(X, Y) then
     UpdateControls;
@@ -722,6 +753,31 @@ begin
   if FUpdating or (not Assigned(MapImage)) then Exit;
   MapImage.ShowParticles := chkShow.Checked;
 end;
+
+procedure TMapFrame.chkSplitClick(Sender: TObject);
+begin
+  seSplitDepth.Enabled := chkSplit.Checked;
+end;
+
+procedure TMapFrame.btnDeleteParticlesClick(Sender: TObject);
+begin
+  MapImage.DeleteSelectedParticles;
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnSplitParticleClick(Sender: TObject);
+begin
+  // Uses the current settings
+  ParamsToMap;
+  MapImage.SplitSelectedParticle;
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnMergeParticlesClick(Sender: TObject);
+begin
+  MapImage.MergeSelectedParticles;
+  UpdateControls;
+end;
 function TMapFrame.AskFile(const ATitle, AName: String): Boolean;
 begin
   SaveDlg.Title := ATitle;
@@ -736,9 +792,12 @@ begin
   P.AutoThreshold := chkAuto.Checked;
   P.Threshold := seThreshold.Value;
   P.DarkObjects := chkDark.Checked;
+  P.Smoothing := seSmooth.Value;
   P.OpenRadius := seOpen.Value;
   P.CloseRadius := seClose.Value;
   P.FillHoles := chkFill.Checked;
+  P.SplitTouching := chkSplit.Checked;
+  P.SplitDepth := seSplitDepth.Value;
   P.MinArea := seMinArea.Value;
   P.ExcludeEdges := chkEdges.Checked;
   MapImage.Particles.Params := P;
@@ -751,9 +810,13 @@ begin
   chkAuto.Checked := P.AutoThreshold;
   seThreshold.Value := P.Threshold;
   chkDark.Checked := P.DarkObjects;
+  seSmooth.Value := P.Smoothing;
   seOpen.Value := P.OpenRadius;
   seClose.Value := P.CloseRadius;
   chkFill.Checked := P.FillHoles;
+  chkSplit.Checked := P.SplitTouching;
+  seSplitDepth.Value := P.SplitDepth;
+  seSplitDepth.Enabled := P.SplitTouching;
   seMinArea.Value := P.MinArea;
   chkEdges.Checked := P.ExcludeEdges;
   chkShow.Checked := MapImage.ShowParticles;

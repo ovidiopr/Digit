@@ -176,17 +176,38 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
 
 ### 6.5 Particles and grains (`uparticles.pas`)
 
-1. Region (whole image or selection) -> luminance.
-2. Threshold: manual or Otsu; dark or bright objects.
+1. The whole image (raw DM3 values or luminance) is copied once; a label image keeps the
+   particle id of every pixel.
+2. Optional Gaussian smoothing (sigma in px), then threshold: manual or Otsu of the
+   analysed area; dark or bright objects.
 3. Optional opening/closing (radius in px) and hole filling.
-4. 8-connected labelling; minimum area; optional exclusion of edge particles.
-5. Per particle: centroid, area, equivalent diameter, perimeter (Moore tracing of the
+4. Touching particles are split by a watershed on the exact distance transform
+   (Felzenszwalb-Huttenlocher). Pixels are flooded in decreasing distance with union-find;
+   two basins stay apart only if both rise more than the split sensitivity h (px) above the
+   level where they meet (h-maxima criterion), so rods are not cut. Without splitting this
+   is plain 8-connected labelling.
+5. Minimum area in calibrated units (and 4 px); optional exclusion of particles touching
+   the analysed area's border.
+6. Analyse image replaces all particles. A region replaces the particles inside it and
+   adds new ones that do not overlap the rest, so several regions can be combined.
+7. Edit particles tool: click selects (Shift/Ctrl adds), click on the background grows a
+   particle from that point (the component under the click, split if it is a cluster),
+   dragging across a particle cuts it along the line. Delete, Split (automatic, more
+   sensitive h) and Merge (touching particles only) work on the selection. Edits are
+   undoable together with the features.
+8. Per particle: centroid, area, equivalent diameter, perimeter (Moore tracing of the
    outer contour, Vossepoel-Smeulders estimator 0.980 ne + 1.406 no - 0.091 nc),
    max/min Feret (convex hull of the pixel corners, in map coordinates), aspect ratio,
    circularity 4 pi A / P^2. Perimeter in map units uses sqrt(pixel area), exact for
-   isotropic calibrations.
-6. Summary (count, mean, sd, median), size histogram, outlines on the whiteboard,
-   per-particle CSV. Runs in the main thread with the existing progress/cancel events.
+   isotropic calibrations. Measurements follow calibration changes.
+9. Summary (count, mean, sd, median), size histogram, outlines on the whiteboard,
+   per-particle CSV. Projects save each outline as a start pixel and a chain code; the
+   pixels and measurements are rebuilt when the project is opened.
+
+Checked in Python mirrors of the Pascal code on ex03/ex04: the distance transform is exact
+(SciPy), and outline tracing, chain code and scanline filling give back every pixel of 205
+particles. ex04 gives 9 whole particles (sigma 3, h 6) instead of 58 objects; a 512 px region
+of ex03 gives 196 (sigma 1, h 1.5) instead of 59.
 
 ## 7. Main form
 
@@ -210,9 +231,12 @@ arc length (map units), x, y, luminance, R, G, B, and z when a colour bar is set
   Distance and angle finish by themselves; polylines, polygons and profiles finish with a
   double click, Enter or Map > Finish drawing; Esc cancels.
 * Scale bar, reference points and colour bar ask for their values after the last click.
-* Select / edit: click a feature to select it, drag its square markers to move vertices,
-  Ctrl+Del deletes it. Undo/Redo in the Edit menu apply to features.
-* Particle region: drag a rectangle to analyse it, or press Analyse image.
+* Select / edit: click a feature to select it, drag its square markers to move vertices
+  (Shift+arrows move the clicked vertex by one pixel), Ctrl+Del deletes it. Undo/Redo in
+  the Edit menu apply to features and particles.
+* Selecting a line profile plots it under the feature list.
+* Particle region: drag a rectangle to analyse it, or press Analyse image. Edit particles:
+  see 6.5; Ctrl+Del deletes the selected particles.
 * Status bar: pixel position, map coordinates, intensity (raw for DM3) and z.
 * Projects are saved as .dig with `<document Type="map">`.
 

@@ -343,8 +343,8 @@ inherited MapFrame: TMapFrame
             Width = 0
             MaxValue = 1000000000
             MinValue = -1000000000
-            TabOrder = 1
             Value = 128
+            TabOrder = 1
           end
           object chkDark: TCheckBox
             Left = 0
@@ -355,6 +355,25 @@ inherited MapFrame: TMapFrame
             Checked = True
             State = cbChecked
             TabOrder = 2
+          end
+          object lblSmooth: TLabel
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Smoothing (px)'
+            ParentColor = False
+          end
+          object seSmooth: TFloatSpinEdit
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            DecimalPlaces = 1
+            Increment = 0.5
+            MaxValue = 20
+            Value = 1
+            TabOrder = 3
           end
           object lblOpen: TLabel
             Left = 0
@@ -370,7 +389,7 @@ inherited MapFrame: TMapFrame
             Top = 0
             Width = 0
             MaxValue = 20
-            TabOrder = 3
+            TabOrder = 4
           end
           object lblClose: TLabel
             Left = 0
@@ -386,25 +405,7 @@ inherited MapFrame: TMapFrame
             Top = 0
             Width = 0
             MaxValue = 20
-            TabOrder = 4
-          end
-          object lblMinArea: TLabel
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
-            Caption = 'Minimum area (px)'
-            ParentColor = False
-          end
-          object seMinArea: TSpinEdit
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
-            MaxValue = 1000000
-            MinValue = 1
             TabOrder = 5
-            Value = 10
           end
           object chkFill: TCheckBox
             Left = 0
@@ -416,6 +417,55 @@ inherited MapFrame: TMapFrame
             State = cbChecked
             TabOrder = 6
           end
+          object chkSplit: TCheckBox
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Split touching particles'
+            Checked = True
+            State = cbChecked
+            TabOrder = 7
+            OnClick = chkSplitClick
+          end
+          object lblSplitDepth: TLabel
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Split sensitivity (px)'
+            ParentColor = False
+          end
+          object seSplitDepth: TFloatSpinEdit
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            DecimalPlaces = 1
+            Increment = 0.5
+            MinValue = 0.1
+            MaxValue = 100
+            Value = 2
+            TabOrder = 8
+          end
+          object lblMinArea: TLabel
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Minimum area (px)'
+            ParentColor = False
+          end
+          object seMinArea: TFloatSpinEdit
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            DecimalPlaces = 4
+            MaxValue = 1000000000
+            Value = 0
+            TabOrder = 9
+          end
           object chkEdges: TCheckBox
             Left = 0
             Height = 0
@@ -424,7 +474,7 @@ inherited MapFrame: TMapFrame
             Caption = 'Exclude edge particles'
             Checked = True
             State = cbChecked
-            TabOrder = 7
+            TabOrder = 10
           end
           object chkShow: TCheckBox
             Left = 0
@@ -434,7 +484,7 @@ inherited MapFrame: TMapFrame
             Caption = 'Show outlines'
             Checked = True
             State = cbChecked
-            TabOrder = 8
+            TabOrder = 11
             OnClick = chkShowClick
           end
           object btnAnalyze: TButton
@@ -443,7 +493,7 @@ inherited MapFrame: TMapFrame
             Top = 0
             Width = 0
             Caption = 'Analyse image'
-            TabOrder = 9
+            TabOrder = 12
             OnClick = btnAnalyzeClick
           end
           object btnExportParticles: TButton
@@ -452,8 +502,44 @@ inherited MapFrame: TMapFrame
             Top = 0
             Width = 0
             Caption = 'Export CSV...'
-            TabOrder = 10
+            TabOrder = 13
             OnClick = btnExportParticlesClick
+          end
+          object lblEdit: TLabel
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Edit particles tool: click selects (Shift adds), click on the background adds a particle, drag across a particle cuts it.'
+            ParentColor = False
+            WordWrap = True
+          end
+          object btnDeleteParticles: TButton
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Delete selected'
+            TabOrder = 14
+            OnClick = btnDeleteParticlesClick
+          end
+          object btnSplitParticle: TButton
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Split selected'
+            TabOrder = 15
+            OnClick = btnSplitParticleClick
+          end
+          object btnMergeParticles: TButton
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Merge selected'
+            TabOrder = 16
+            OnClick = btnMergeParticlesClick
           end
           object lblResults: TLabel
             Left = 0
@@ -486,6 +572,7 @@ inherited MapFrame: TMapFrame
               'TAChart'
             )
             Constraints.MinHeight = 140
+            TabOrder = 17
             object srHist: TBarSeries
               BarBrush.Color = clRed
               BarWidthPercent = 90

@@ -93,3 +93,4 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 77 | `77_map_color_bar.svg` | Map tool: Colour bar | new |
 | 78 | `78_map_particles.svg` | Map tool: Particle region | new |
 | 79 | `79_new_map.svg` | FileNewMap (New map) | new |
+| 80 | `80_map_edit_particles.svg` | Map tool: Edit particles | new |

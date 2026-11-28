@@ -260,6 +260,7 @@ type
     MapProfileItem: TMenuItem;
     MapColorBarItem: TMenuItem;
     MapParticlesItem: TMenuItem;
+    MapEditParticlesItem: TMenuItem;
     MapSep1: TMenuItem;
     MapFinishItem: TMenuItem;
     MapCancelItem: TMenuItem;
@@ -275,6 +276,7 @@ type
     MapToolProfile: TAction;
     MapToolColorBar: TAction;
     MapToolParticles: TAction;
+    MapToolEditParticles: TAction;
     MapToolSep: TToolButton;
     btnMapSelect: TToolButton;
     btnMapScaleBar: TToolButton;
@@ -287,6 +289,7 @@ type
     btnMapProfile: TToolButton;
     btnMapColorBar: TToolButton;
     btnMapParticles: TToolButton;
+    btnMapEditParticles: TToolButton;
     procedure DigitizeFromHereItemClick(Sender: TObject);
     procedure EditCopyCurveExecute(Sender: TObject);
     procedure EditPasteImageExecute(Sender: TObject);
@@ -1414,7 +1417,11 @@ end;
 procedure TDigitMainForm.MapDeleteClick(Sender: TObject);
 begin
   if not Assigned(ActiveMap) then Exit;
-  ActiveMap.MapImage.DeleteSelectedFeature;
+  // The particle tool deletes the selected particles
+  if (ActiveMap.MapImage.Tool = mtParticle) then
+    ActiveMap.MapImage.DeleteSelectedParticles
+  else
+    ActiveMap.MapImage.DeleteSelectedFeature;
   ActiveMap.UpdateControls;
 end;
 //End of map functions
