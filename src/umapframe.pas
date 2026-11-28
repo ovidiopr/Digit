@@ -244,6 +244,10 @@ begin
   inherited Create(AOwner);
 
   MapImage.Options := DigitMainForm.PlotOptions;
+  // Frame properties are not known to the designer, so they are set here
+  fraBox.Viewer := MapImage;
+  fraGrid.Viewer := MapImage;
+  fraGrid.OnGridRemoved := @GridRemoved;
   ParamsFromMap;
 end;
 

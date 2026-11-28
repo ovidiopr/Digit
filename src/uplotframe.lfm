@@ -1918,7 +1918,6 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
-          Viewer = PlotImage
           inherited sbPlotBox: TScrollBox
             ClientHeight = 333
             ClientWidth = 220
@@ -1953,8 +1952,6 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
-          Viewer = PlotImage
-          OnGridRemoved = GridRemoved
           inherited sbGrid: TScrollBox
             ClientHeight = 260
             ClientWidth = 212

@@ -61,7 +61,6 @@ type
     function PickColor(X, Y: Integer): Boolean;
 
     property Pick: TGridPick read FPick write SetPick;
-  published
     property Viewer: TImageViewer read FViewer write FViewer;
     property OnGridRemoved: TNotifyEvent read FOnGridRemoved write FOnGridRemoved;
   end;

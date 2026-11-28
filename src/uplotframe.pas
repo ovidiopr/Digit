@@ -362,6 +362,11 @@ begin
 
     Options := DigitMainForm.PlotOptions;
   end;
+
+  // Frame properties are not known to the designer, so they are set here
+  fraBox.Viewer := PlotImage;
+  fraGrid.Viewer := PlotImage;
+  fraGrid.OnGridRemoved := @GridRemoved;
 end;
 
 destructor TPlotFrame.Destroy;

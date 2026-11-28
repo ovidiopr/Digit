@@ -503,7 +503,6 @@ inherited MapFrame: TMapFrame
           ClientHeight = 250
           ClientWidth = 218
           ParentBackground = False
-          Viewer = MapImage
           inherited sbPlotBox: TScrollBox
             ClientHeight = 333
             ClientWidth = 220
@@ -538,8 +537,6 @@ inherited MapFrame: TMapFrame
           ClientHeight = 250
           ClientWidth = 218
           ParentBackground = False
-          Viewer = MapImage
-          OnGridRemoved = GridRemoved
           inherited sbGrid: TScrollBox
             ClientHeight = 260
             ClientWidth = 212
