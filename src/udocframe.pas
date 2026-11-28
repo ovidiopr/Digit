@@ -258,6 +258,8 @@ begin
     end;
 
     ZoomView.Picture.Assign(TempBmp);
+    // Paint the small inset now, even while the image is repainting
+    ZoomView.Update;
   finally
     TempBmp.Free;
   end;

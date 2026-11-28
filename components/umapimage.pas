@@ -102,6 +102,7 @@ type
     function HandleMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean; override;
     function HandleMouseMove(Shift: TShiftState; X, Y: Integer): Boolean; override;
     function HandleMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean; override;
+    function RubberRect: TRect;
     procedure AfterMarkerMove(Marker: TMarker; NewPos: TCurvePoint); override;
     procedure MarkerDropDone; override;
     procedure DblClick; override;
@@ -806,22 +807,43 @@ begin
 end;
 
 
+function TMapImage.RubberRect: TRect;
+var
+  A, B: TCurvePoint;
+begin
+  // Screen area of the rubber band or cut line
+  if FCutting then
+    A := Zoom*FCutStart
+  else if Assigned(FPending) and (FPending.Count > 0) then
+    A := Zoom*FPending[FPending.Count - 1]
+  else
+    A := Zoom*FRubber;
+  B := Zoom*FRubber;
+  Result := TRect.Create(Floor(Min(A.X, B.X)) - 4, Floor(Min(A.Y, B.Y)) - 4,
+                         Ceil(Max(A.X, B.X)) + 5, Ceil(Max(A.Y, B.Y)) + 5);
+end;
+
+
 function TMapImage.HandleMouseMove(Shift: TShiftState; X, Y: Integer): Boolean;
+var
+  R: TRect;
 begin
   Result := False;
-  if FCutting then
+  if FCutting or Assigned(FPending) then
   begin
-    // Cut line while dragging over particles
+    // Only the area of the old and new line is repainted
+    if FCutting or FHasRubber then
+      R := RubberRect
+    else
+      R := TRect.Create(0, 0, 0, 0);
     FRubber := ImagePoint(X, Y);
-    RepaintAll;
-    Result := True;
-  end
-  else if Assigned(FPending) then
-  begin
-    // Rubber band from the last vertex
-    FRubber := ImagePoint(X, Y);
-    FHasRubber := True;
-    RepaintAll;
+    if not FCutting then
+      FHasRubber := True;
+    if R.IsEmpty then
+      R := RubberRect
+    else
+      R.Union(RubberRect);
+    RepaintRegion(R);
     Result := True;
   end;
 end;
