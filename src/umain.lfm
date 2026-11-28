@@ -5840,57 +5840,57 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object sep04: TToolButton
-      Left = 1164
+      Left = 41
       Height = 36
-      Top = 2
+      Top = 38
       Caption = 'sep04'
       ImageIndex = 19
       Style = tbsSeparator
     end
     object BtnUndo: TToolButton
-      Left = 268
+      Left = 312
       Top = 38
       Action = EditUndo
       ParentShowHint = False
       ShowHint = True
     end
     object BtnRedo: TToolButton
-      Left = 304
+      Left = 348
       Top = 38
       Action = EditRedo
       ParentShowHint = False
       ShowHint = True
     end
     object sep05: TToolButton
-      Left = 260
+      Left = 304
       Height = 36
       Top = 38
       Caption = 'sep05'
       Style = tbsSeparator
     end
     object btnAbout: TToolButton
-      Left = 428
+      Left = 472
       Top = 38
       Action = HelpAbout
       ParentShowHint = False
       ShowHint = True
     end
     object btnScaleOptions: TToolButton
-      Left = 384
+      Left = 428
       Top = 38
       Action = ToolPlotOptions
       ParentShowHint = False
       ShowHint = True
     end
     object sep06: TToolButton
-      Left = 376
+      Left = 420
       Height = 36
       Top = 38
       Caption = 'sep06'
       Style = tbsSeparator
     end
     object btnCopy: TToolButton
-      Left = 340
+      Left = 384
       Top = 38
       Action = EditCopyCurve
       ParentShowHint = False
@@ -5904,7 +5904,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnCursorMode: TToolButton
-      Left = 749
+      Left = 785
       Top = 2
       Action = ModeCursor
       Grouped = True
@@ -5912,7 +5912,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnMarkersMode: TToolButton
-      Left = 785
+      Left = 821
       Top = 2
       Action = ModeMarkers
       Grouped = True
@@ -5920,7 +5920,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnColorMode: TToolButton
-      Left = 821
+      Left = 857
       Top = 2
       Action = ModeColor
       Grouped = True
@@ -5928,7 +5928,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnCorrectPoints: TToolButton
-      Left = 929
+      Left = 965
       Top = 2
       Action = ModeDragPoints
       DropdownMenu = DragMenu
@@ -6060,15 +6060,24 @@ object DigitMainForm: TDigitMainForm
       Style = tbsCheck
       Visible = False
     end
+    object btnMapAreas: TToolButton
+      Left = 749
+      Top = 2
+      Action = MapToolAreas
+      ParentShowHint = False
+      ShowHint = True
+      Style = tbsCheck
+      Visible = False
+    end
     object sep03: TToolButton
-      Left = 1036
+      Left = 1072
       Height = 36
       Top = 2
       Caption = 'sep03'
       Style = tbsSeparator
     end
     object btnResample: TToolButton
-      Left = 1044
+      Left = 1080
       Top = 2
       Action = ToolBSplines
       DropdownMenu = ResampleMenu
@@ -6077,21 +6086,21 @@ object DigitMainForm: TDigitMainForm
       Style = tbsDropDown
     end
     object btnSmooth: TToolButton
-      Left = 1092
+      Left = 1128
       Top = 2
       Action = ToolSmooth
       ParentShowHint = False
       ShowHint = True
     end
     object btnSymbols: TToolButton
-      Left = 1128
-      Top = 2
+      Left = 5
+      Top = 38
       Action = ToolConvertToSymbols
       ParentShowHint = False
       ShowHint = True
     end
     object btnGroupPointsmode: TToolButton
-      Left = 857
+      Left = 893
       Top = 2
       Action = ModeGroupPoints
       Grouped = True
@@ -6099,7 +6108,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnDeletePointsMode: TToolButton
-      Left = 893
+      Left = 929
       Top = 2
       Action = ModeDeletePoints
       Grouped = True
@@ -6112,34 +6121,34 @@ object DigitMainForm: TDigitMainForm
       Action = EditPasteImage
     end
     object sep09: TToolButton
-      Left = 420
+      Left = 464
       Height = 36
       Top = 38
       Caption = 'sep09'
       Style = tbsSeparator
     end
     object btnZoomOriginal: TToolButton
-      Left = 80
+      Left = 124
       Top = 38
       Action = EditZoomOriginal
     end
     object btnZoomIn: TToolButton
-      Left = 116
+      Left = 160
       Top = 38
       Action = EditZoomIn
     end
     object btnZoomOut: TToolButton
-      Left = 152
+      Left = 196
       Top = 38
       Action = EditZoomOut
     end
     object btnZoomFit: TToolButton
-      Left = 188
+      Left = 232
       Top = 38
       Action = EditZoomFit
     end
     object tbZoom: TBCTrackbarUpdown
-      Left = 5
+      Left = 49
       Height = 36
       Top = 38
       Width = 75
@@ -6215,12 +6224,12 @@ object DigitMainForm: TDigitMainForm
       UseDockManager = False
     end
     object btnResize: TToolButton
-      Left = 224
+      Left = 268
       Top = 38
       Action = EditZoomResize
     end
     object tbWidth: TBCTrackbarUpdown
-      Left = 977
+      Left = 1013
       Height = 36
       Hint = 'Width for drag mode| Width for drag curve points mode'
       Top = 2
@@ -6652,6 +6661,10 @@ object DigitMainForm: TDigitMainForm
         end
         object MapEditParticlesItem: TMenuItem
           Action = MapToolEditParticles
+          RadioItem = True
+        end
+        object MapAreasItem: TMenuItem
+          Action = MapToolAreas
           RadioItem = True
         end
       end
@@ -7376,6 +7389,15 @@ object DigitMainForm: TDigitMainForm
       OnExecute = MapToolExecute
       OnUpdate = MapToolUpdate
     end
+    object MapToolAreas: TAction
+      Tag = 13
+      Category = 'Map'
+      Caption = 'Areas'
+      Hint = 'Areas|Measure areas of one colour: click inside a region, drag across an area to cut it'
+      ImageIndex = 81
+      OnExecute = MapToolExecute
+      OnUpdate = MapToolUpdate
+    end
   end
   object ImageList: TExtSVGImageList
     Scaled = True
@@ -7402,7 +7424,7 @@ object DigitMainForm: TDigitMainForm
     Top = 456
     Items = {
       3C3F786D6C2076657273696F6E3D22312E302220656E636F64696E673D227574
-      662D38223F3E0A3C434F4E46494720436F756E743D223831223E0A20203C4974
+      662D38223F3E0A3C434F4E46494720436F756E743D223832223E0A20203C4974
       656D30205356473D22266C743B73766720786D6C6E733D2671756F743B687474
       703A2F2F7777772E77332E6F72672F323030302F7376672671756F743B207769
       6474683D2671756F743B33322671756F743B206865696768743D2671756F743B
@@ -12238,7 +12260,31 @@ object DigitMainForm: TDigitMainForm
       7374726F6B653D2671756F743B233146323933372671756F743B207374726F6B
       652D77696474683D2671756F743B322671756F743B207374726F6B652D646173
       6861727261793D2671756F743B3320322671756F743B2F2667743B266C743B2F
-      7376672667743B262378413B222F3E0A3C2F434F4E4649473E0A
+      7376672667743B262378413B222F3E0A20203C4974656D3831205356473D2226
+      6C743B73766720786D6C6E733D2671756F743B687474703A2F2F7777772E7733
+      2E6F72672F323030302F7376672671756F743B2077696474683D2671756F743B
+      33322671756F743B206865696768743D2671756F743B33322671756F743B2076
+      696577426F783D2671756F743B3020302033322033322671756F743B2667743B
+      266C743B7061746820643D2671756F743B4D3420394C313120344C313920374C
+      323720354C32392031344C32352032314C32382032384C31362032374C392032
+      394C332032314C362031355A2671756F743B2066696C6C3D2671756F743B2339
+      42443339412671756F743B207374726F6B653D2671756F743B23314632393337
+      2671756F743B207374726F6B652D77696474683D2671756F743B312E35267175
+      6F743B207374726F6B652D6C696E656A6F696E3D2671756F743B726F756E6426
+      71756F743B2F2667743B266C743B7061746820643D2671756F743B4D31312034
+      4C31332031334C362031354D31332031334C32322031354C32352032314D3232
+      2031354C313920372671756F743B2066696C6C3D2671756F743B6E6F6E652671
+      756F743B207374726F6B653D2671756F743B233146323933372671756F743B20
+      7374726F6B652D77696474683D2671756F743B312671756F743B207374726F6B
+      652D6C696E656A6F696E3D2671756F743B726F756E642671756F743B206F7061
+      636974793D2671756F743B302E35352671756F743B2F2667743B266C743B7061
+      746820643D2671756F743B4D31332031334C32322031354C32352032314C3136
+      2032374C392032394C332032314C362031355A2671756F743B2066696C6C3D26
+      71756F743B234538393032412671756F743B207374726F6B653D2671756F743B
+      234138354631302671756F743B207374726F6B652D77696474683D2671756F74
+      3B312E352671756F743B207374726F6B652D6C696E656A6F696E3D2671756F74
+      3B726F756E642671756F743B2F2667743B266C743B2F7376672667743B262378
+      413B222F3E0A3C2F434F4E4649473E0A
     }
   end
   object SaveDataDlg: TSaveDialog

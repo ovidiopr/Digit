@@ -13,7 +13,10 @@ uses
 type
   TMapTool = (mtNone, mtSelect, mtScaleBar, mtReference, mtPoint, mtPolyline,
               mtPolygon, mtDistance, mtAngle, mtProfile, mtColorBar, mtRegion,
-              mtParticle);
+              mtParticle, mtArea);
+
+  // Pixel regions handled alike: particles, and areas grown by colour
+  TParticleSet = (psParticles, psAreas);
 
   TScaleBarPickedEvent = procedure(Sender: TObject; const P1, P2: TCurvePoint) of object;
   TReferencePickedEvent = procedure(Sender: TObject; const ImgPts: TScalePoints) of object;
@@ -32,6 +35,7 @@ type
   public
     Features: TMapFeatureList;
     Particles: TParticleArray;
+    Areas: TParticleArray;
     constructor Create;
     destructor Destroy; override;
   end;
@@ -48,6 +52,8 @@ type
     FColorBar: TColorBar;
     FParticles: TParticleAnalysis;
     FShowParticles: Boolean;
+    FAreas: TParticleAnalysis;
+    FShowAreas: Boolean;
     FSourceFile: TFileName;
 
     FTool: TMapTool;
@@ -57,10 +63,11 @@ type
     FSelected: Integer;
     FDragUndoDone: Boolean;
     FKeyMarker: TMarker;
-    FSelParticles: TIntegerDynArray;
+    FSel: array [TParticleSet] of TIntegerDynArray;
     FCutting: Boolean;
     FCutStart: TCurvePoint;
     FHoverParticle: Integer;
+    FHoverSet: TParticleSet;
     FFeatureColor: TColor;
 
     FOnScaleBarPicked: TScaleBarPickedEvent;
@@ -85,16 +92,23 @@ type
     function TakeSnapshot: TMapSnapshot;
     procedure ApplySnapshot(Snap: TMapSnapshot);
     procedure PrepareParticles;
-    function IsParticleSelected(Id: Integer): Boolean;
-    procedure SelectParticle(Id: Integer; Add: Boolean);
+    procedure PrepareSet(S: TParticleSet);
+    function SetOf(S: TParticleSet): TParticleAnalysis;
+    function ToolSet: TParticleSet;
+    function SetVisible(S: TParticleSet): Boolean;
+    function ItemName(S: TParticleSet): String;
+    function GetSel(Index: Integer): TIntegerDynArray;
+    function IsParticleSelected(Id: Integer; S: TParticleSet = psParticles): Boolean;
+    procedure SelectParticle(Id: Integer; Add: Boolean; S: TParticleSet = psParticles);
     procedure ParticleMessage(const Msg: String);
     function ReadDM3(const FileName: TFileName; LoadDisplay: Boolean): Boolean;
     function ParticleCancel: Boolean;
     procedure ParticleProgress(Percent: Integer);
     procedure SetShowParticles(Value: Boolean);
-    function ParticleHint(Id: Integer): String;
-    procedure RepaintParticle(Id: Integer);
-    procedure SetHoverParticle(Id: Integer);
+    procedure SetShowAreas(Value: Boolean);
+    function ParticleHint(Id: Integer; S: TParticleSet): String;
+    procedure RepaintParticle(Id: Integer; S: TParticleSet);
+    procedure SetHoverParticle(Id: Integer; S: TParticleSet);
     procedure MouseLeave; override;
     procedure DoOnShowHint(HintInfo: PHintInfo); override;
     function CanStartRegion(Shift: TShiftState): Boolean; override;
@@ -143,14 +157,15 @@ type
     function SaveZGridCSV(Region: TRect; Step: Integer; const FileName: String): Boolean;
 
     function AnalyzeParticles(Region: TRect): Boolean;
-    procedure DeleteSelectedParticles;
-    function SplitSelectedParticle: Boolean;
-    function MergeSelectedParticles: Boolean;
-    procedure ClearParticleSelection;
-    procedure DeleteAllParticles;
-    function SmoothParticles: Boolean;
-    function ParticleUnder(X, Y: Integer): Integer;
-    function ParticleInfo(Id: Integer): String;
+    procedure DeleteSelectedParticles(S: TParticleSet = psParticles);
+    function SplitSelectedParticle(S: TParticleSet = psParticles): Boolean;
+    function MergeSelectedParticles(S: TParticleSet = psParticles): Boolean;
+    procedure ClearParticleSelection(S: TParticleSet = psParticles);
+    procedure DeleteAllParticles(S: TParticleSet = psParticles);
+    function SmoothParticles(S: TParticleSet = psParticles): Boolean;
+    function ItemUnder(X, Y: Integer; out S: TParticleSet): Integer;
+    function ParticleInfo(Id: Integer; S: TParticleSet = psParticles): String;
+    function InfoAt(X, Y: Integer): String;
 
     function SaveToXML(FileName: TFileName): Boolean;
     function LoadFromXML(FileName: TFileName; PictureDlg: TOpenPictureDialog = nil): Boolean;
@@ -160,8 +175,11 @@ type
     property Raster: TMapRaster read FRaster;
     property ColorBar: TColorBar read FColorBar;
     property Particles: TParticleAnalysis read FParticles;
-    property SelectedParticles: TIntegerDynArray read FSelParticles;
+    property SelectedParticles: TIntegerDynArray index 0 read GetSel;
     property ShowParticles: Boolean read FShowParticles write SetShowParticles;
+    property Areas: TParticleAnalysis read FAreas;
+    property SelectedAreas: TIntegerDynArray index 1 read GetSel;
+    property ShowAreas: Boolean read FShowAreas write SetShowAreas;
     property HasRaster: Boolean read GetHasRaster;
     property SourceFile: TFileName read FSourceFile;
     property Tool: TMapTool read FTool write SetTool;
@@ -200,6 +218,7 @@ begin
   inherited Create;
   Features := TMapFeatureList.Create;
   SetLength(Particles, 0);
+  SetLength(Areas, 0);
 end;
 
 
@@ -223,6 +242,10 @@ begin
   FParticles.OnCancel := @ParticleCancel;
   FParticles.OnProgress := @ParticleProgress;
   FShowParticles := True;
+  FAreas := TParticleAnalysis.Create;
+  FAreas.OnCancel := @ParticleCancel;
+  FAreas.OnProgress := @ParticleProgress;
+  FShowAreas := True;
   FFeatureColor := clRed;
   FSelected := -1;
 end;
@@ -231,6 +254,7 @@ end;
 destructor TMapImage.Destroy;
 begin
   FPending.Free;
+  FAreas.Free;
   FParticles.Free;
   FColorBar.Free;
   FRaster.Free;
@@ -257,7 +281,10 @@ begin
   FColorBar.Clear;
   FParticles.Clear;
   FParticles.ReleaseImage;
-  SetLength(FSelParticles, 0);
+  FAreas.Clear;
+  FAreas.ReleaseImage;
+  SetLength(FSel[psParticles], 0);
+  SetLength(FSel[psAreas], 0);
   FCutting := False;
   FHoverParticle := 0;
   FSourceFile := '';
@@ -273,6 +300,8 @@ begin
   // Particle sizes follow the calibration
   if FParticles.Ready then
     FParticles.Remeasure;
+  if FAreas.Ready then
+    FAreas.Remeasure;
   IsChanged := True;
   RepaintAll;
 end;
@@ -417,7 +446,10 @@ begin
   FColorBar.ScaleImage(Factor);
   FParticles.Clear;
   FParticles.ReleaseImage;
-  SetLength(FSelParticles, 0);
+  FAreas.Clear;
+  FAreas.ReleaseImage;
+  SetLength(FSel[psParticles], 0);
+  SetLength(FSel[psAreas], 0);
   FHoverParticle := 0;
   FreeAndNil(FPending);
   FUndo.Clear;
@@ -445,7 +477,9 @@ begin
     FHasRubber := False;
     FCutting := False;
     if (FTool = mtParticle) then
-      SetLength(FSelParticles, 0);
+      SetLength(FSel[psParticles], 0);
+    if (FTool = mtArea) then
+      SetLength(FSel[psAreas], 0);
     FTool := Value;
     if (FTool in [mtNone, mtSelect]) then
       Cursor := crDefault
@@ -517,6 +551,7 @@ begin
   Result := TMapSnapshot.Create;
   Result.Features.Assign(FFeatures);
   Result.Particles := FParticles.Snapshot;
+  Result.Areas := FAreas.Snapshot;
 end;
 
 
@@ -524,7 +559,9 @@ procedure TMapImage.ApplySnapshot(Snap: TMapSnapshot);
 begin
   FFeatures.Assign(Snap.Features);
   FParticles.Restore(Snap.Particles);
-  SetLength(FSelParticles, 0);
+  FAreas.Restore(Snap.Areas);
+  SetLength(FSel[psParticles], 0);
+  SetLength(FSel[psAreas], 0);
 end;
 
 
@@ -785,7 +822,7 @@ begin
   case FTool of
     // The base class selects the region
     mtNone, mtRegion: Exit;
-    mtParticle: begin
+    mtParticle, mtArea: begin
       // Click or drag, decided when the button is released
       FCutting := True;
       FCutStart := P;
@@ -840,16 +877,18 @@ function TMapImage.HandleMouseMove(Shift: TShiftState; X, Y: Integer): Boolean;
 var
   R: TRect;
   Id: Integer;
+  S: TParticleSet;
 begin
   Result := False;
-  // Particle under the cursor, for the highlight and the hint
+  // Region under the cursor, for the highlight and the hint
+  S := FHoverSet;
   if Dragging or (Shift*[ssLeft, ssRight, ssMiddle] <> []) then
     Id := 0
   else
-    Id := ParticleUnder(X, Y);
-  if (Id <> FHoverParticle) then
+    Id := ItemUnder(X, Y, S);
+  if (Id <> FHoverParticle) or (S <> FHoverSet) then
   begin
-    SetHoverParticle(Id);
+    SetHoverParticle(Id, S);
     // The hint restarts with the data of the new particle
     Application.ActivateHint(Mouse.CursorPos);
   end;
@@ -878,54 +917,64 @@ function TMapImage.HandleMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y:
 var
   A, B: TPoint;
   Id: Integer;
+  S: TParticleSet;
+  PA: TParticleAnalysis;
 begin
   Result := False;
   if not FCutting or (Button <> mbLeft) then Exit;
   FCutting := False;
   Result := True;
-  PrepareParticles;
+  S := ToolSet;
+  PA := SetOf(S);
+  PrepareSet(S);
   A := Point(Round(FCutStart.X), Round(FCutStart.Y));
   B := Point(Round(ImagePoint(X, Y).X), Round(ImagePoint(X, Y).Y));
 
   if (Sqr(B.X - A.X) + Sqr(B.Y - A.Y) > 9) then
   begin
-    // Drag: cut the particle crossed by the line
-    Id := FParticles.ParticleOnLine(A, B);
+    // Drag: cut the region crossed by the line
+    Id := PA.ParticleOnLine(A, B);
     if (Id > 0) then
     begin
       PushUndo;
-      if FParticles.Cut(Id, A, B) then
+      if PA.Cut(Id, A, B) then
       begin
-        SetLength(FSelParticles, 0);
+        SetLength(FSel[S], 0);
         IsChanged := True;
       end
       else
       begin
         DropUndo;
-        ParticleMessage('The line does not cut the particle in two.');
+        ParticleMessage(Format('The line does not cut the %s in two.', [ItemName(S)]));
       end;
     end;
   end
   else
   begin
-    // Click: select a particle, or grow a new one from the background
-    Id := FParticles.ParticleAt(A.X, A.Y);
+    // Click: select a region, or grow a new one from the background
+    Id := PA.ParticleAt(A.X, A.Y);
     if (Id > 0) then
-      SelectParticle(Id, (ssShift in Shift) or (ssCtrl in Shift))
+      SelectParticle(Id, (ssShift in Shift) or (ssCtrl in Shift), S)
     else
     begin
       PushUndo;
-      Id := FParticles.AddAt(A.X, A.Y);
+      if (S = psAreas) then
+        Id := PA.AddByColour(A.X, A.Y)
+      else
+        Id := PA.AddAt(A.X, A.Y);
       if (Id > 0) then
       begin
-        SetLength(FSelParticles, 1);
-        FSelParticles[0] := Id;
+        SetLength(FSel[S], 1);
+        FSel[S][0] := Id;
         IsChanged := True;
       end
       else
       begin
         DropUndo;
-        ParticleMessage('No particle found at this point.');
+        if (S = psAreas) then
+          ParticleMessage('No area of that colour at this point; try a higher colour tolerance.')
+        else
+          ParticleMessage('No particle found at this point.');
       end;
     end;
   end;
@@ -943,25 +992,19 @@ end;
 
 procedure TMapImage.DrawContent(const PaintRect: TRect);
 var
-  i, k: Integer;
-  Pts: array of TPointF;
+  i: Integer;
   Last: TCurvePoint;
-  c, Fill: TBGRAPixel;
-begin
-  // Colour bar sampling line
-  if FColorBar.Defined or FColorBar.NeedsRebuild then
-  begin
-    c := BGRA(255, 0, 255);
-    WhiteBoard.PenStyle := psDash;
-    WhiteBoard.DrawLineAntialias(Zoom*FColorBar.StartPoint.X, Zoom*FColorBar.StartPoint.Y,
-      Zoom*FColorBar.EndPoint.X, Zoom*FColorBar.EndPoint.Y, c, 1);
-    WhiteBoard.PenStyle := psSolid;
-  end;
+  c: TBGRAPixel;
 
-  // Particle outlines, always shown while editing them
-  if FShowParticles or (FTool = mtParticle) then
-    for i := 0 to FParticles.Count - 1 do
-      with FParticles.Particles[i] do
+  procedure DrawSet(S: TParticleSet; AColor: TBGRAPixel);
+  var
+    j, k: Integer;
+    Pts: array of TPointF;
+    Fill: TBGRAPixel;
+  begin
+    if not SetVisible(S) then Exit;
+    for j := 0 to SetOf(S).Count - 1 do
+      with SetOf(S).Particles[j] do
         if (Length(Contour) > 1) then
         begin
           // The smoothed outline when there is one
@@ -977,16 +1020,34 @@ begin
             for k := 0 to High(Contour) do
               Pts[k] := PointF(Zoom*Contour[k].X, Zoom*Contour[k].Y);
           end;
-          // Slight colouring of the particle under the cursor
-          if (Id = FHoverParticle) then
-            Fill := BGRA(0, 255, 255, 64)
-          else
-            Fill := BGRAPixelTransparent;
-          if IsParticleSelected(Id) then
+          // Slight colouring of the region under the cursor
+          Fill := BGRAPixelTransparent;
+          if (Id = FHoverParticle) and (S = FHoverSet) then
+          begin
+            Fill := AColor;
+            Fill.alpha := 64;
+          end;
+          if IsParticleSelected(Id, S) then
             WhiteBoard.DrawPolygonAntialias(Pts, BGRA(255, 220, 0), 2, Fill)
           else
-            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(0, 255, 255), 1, Fill);
+            WhiteBoard.DrawPolygonAntialias(Pts, AColor, 1, Fill);
         end;
+  end;
+
+begin
+  // Colour bar sampling line
+  if FColorBar.Defined or FColorBar.NeedsRebuild then
+  begin
+    c := BGRA(255, 0, 255);
+    WhiteBoard.PenStyle := psDash;
+    WhiteBoard.DrawLineAntialias(Zoom*FColorBar.StartPoint.X, Zoom*FColorBar.StartPoint.Y,
+      Zoom*FColorBar.EndPoint.X, Zoom*FColorBar.EndPoint.Y, c, 1);
+    WhiteBoard.PenStyle := psSolid;
+  end;
+
+  // Particle and area outlines
+  DrawSet(psParticles, BGRA(0, 255, 255));
+  DrawSet(psAreas, BGRA(255, 0, 255));
 
   // Cut line
   if FCutting then
@@ -1220,76 +1281,107 @@ begin
   end;
 end;
 
-
-function TMapImage.ParticleUnder(X, Y: Integer): Integer;
-var
-  P: TCurvePoint;
+procedure TMapImage.SetShowAreas(Value: Boolean);
 begin
-  // Only while the outlines are shown and nothing is being drawn
-  Result := 0;
-  if not (FShowParticles or (FTool = mtParticle)) or FCutting or Assigned(FPending) or
-    not ImageIsLoaded then Exit;
-  P := ImagePoint(X, Y);
-  Result := FParticles.ParticleAt(Round(P.X), Round(P.Y));
+  if (Value <> FShowAreas) then
+  begin
+    FShowAreas := Value;
+    RepaintAll;
+  end;
 end;
 
 
-function TMapImage.ParticleInfo(Id: Integer): String;
+function TMapImage.ItemUnder(X, Y: Integer; out S: TParticleSet): Integer;
+var
+  P: TCurvePoint;
+  First: TParticleSet;
+begin
+  // Only visible outlines, and nothing is being drawn; the edited set comes first
+  Result := 0;
+  S := ToolSet;
+  if FCutting or Assigned(FPending) or not ImageIsLoaded then Exit;
+  P := ImagePoint(X, Y);
+  First := ToolSet;
+  S := First;
+  if SetVisible(S) then
+    Result := SetOf(S).ParticleAt(Round(P.X), Round(P.Y));
+  if (Result > 0) then Exit;
+  if (First = psAreas) then
+    S := psParticles
+  else
+    S := psAreas;
+  if SetVisible(S) then
+    Result := SetOf(S).ParticleAt(Round(P.X), Round(P.Y));
+end;
+
+function TMapImage.InfoAt(X, Y: Integer): String;
+var
+  S: TParticleSet;
+begin
+  Result := ParticleInfo(ItemUnder(X, Y, S), S);
+end;
+
+
+function TMapImage.ParticleInfo(Id: Integer; S: TParticleSet = psParticles): String;
 var
   i: Integer;
 begin
   // One line for the status bar
   Result := '';
-  i := FParticles.IndexOf(Id);
+  i := SetOf(S).IndexOf(Id);
   if (i < 0) then Exit;
-  with FParticles.Particles[i] do
-  begin
-    Result := Format('Particle %d: A = %.4g %s, r = %.4g %s', [Id, Area, FMapScale.AreaUnits,
-      EqDiameter/2, FMapScale.Units]);
-    if (FeretMin > 0) then
-      Result := Result + Format(', AR = %.3g', [Aspect]);
-  end;
+  with SetOf(S).Particles[i] do
+    if (S = psAreas) then
+      Result := Format('Area %d: A = %.4g %s, P = %.4g %s', [Id, Area, FMapScale.AreaUnits,
+        Perimeter, FMapScale.Units])
+    else
+    begin
+      Result := Format('Particle %d: A = %.4g %s, r = %.4g %s', [Id, Area, FMapScale.AreaUnits,
+        EqDiameter/2, FMapScale.Units]);
+      if (FeretMin > 0) then
+        Result := Result + Format(', AR = %.3g', [Aspect]);
+    end;
 end;
 
 
-procedure TMapImage.DeleteAllParticles;
+procedure TMapImage.DeleteAllParticles(S: TParticleSet = psParticles);
 var
   Ids: TIntegerDynArray;
   i: Integer;
 begin
-  if (FParticles.Count = 0) then Exit;
-  PrepareParticles;
-  SetLength(Ids, FParticles.Count);
+  if (SetOf(S).Count = 0) then Exit;
+  PrepareSet(S);
+  SetLength(Ids, SetOf(S).Count);
   for i := 0 to High(Ids) do
-    Ids[i] := FParticles.Particles[i].Id;
+    Ids[i] := SetOf(S).Particles[i].Id;
   PushUndo;
-  FParticles.Delete(Ids);
-  SetLength(FSelParticles, 0);
+  SetOf(S).Delete(Ids);
+  SetLength(FSel[S], 0);
   FHoverParticle := 0;
   IsChanged := True;
   RepaintAll;
 end;
 
 
-function TMapImage.SmoothParticles: Boolean;
+function TMapImage.SmoothParticles(S: TParticleSet = psParticles): Boolean;
 var
   Ids: TIntegerDynArray;
   i: Integer;
 begin
   Result := False;
-  if (FParticles.Count = 0) then Exit;
-  PrepareParticles;
-  // The selection, or every particle when nothing is selected
-  if (Length(FSelParticles) > 0) then
-    Ids := Copy(FSelParticles)
+  if (SetOf(S).Count = 0) then Exit;
+  PrepareSet(S);
+  // The selection, or every region when nothing is selected
+  if (Length(FSel[S]) > 0) then
+    Ids := Copy(FSel[S])
   else
   begin
-    SetLength(Ids, FParticles.Count);
+    SetLength(Ids, SetOf(S).Count);
     for i := 0 to High(Ids) do
-      Ids[i] := FParticles.Particles[i].Id;
+      Ids[i] := SetOf(S).Particles[i].Id;
   end;
   PushUndo;
-  Result := FParticles.SmoothOutlines(Ids, FParticles.Params.OutlineSmoothing) > 0;
+  Result := SetOf(S).SmoothOutlines(Ids, SetOf(S).Params.OutlineSmoothing) > 0;
   if Result then
   begin
     IsChanged := True;
@@ -1303,52 +1395,58 @@ begin
 end;
 
 
-function TMapImage.ParticleHint(Id: Integer): String;
+function TMapImage.ParticleHint(Id: Integer; S: TParticleSet): String;
 var
   i: Integer;
 begin
   Result := '';
-  i := FParticles.IndexOf(Id);
+  i := SetOf(S).IndexOf(Id);
   if (i < 0) then Exit;
-  with FParticles.Particles[i] do
-  begin
-    Result := Format('Particle %d', [Id]) + LineEnding +
-      Format('Area: %.4g %s', [Area, FMapScale.AreaUnits]) + LineEnding +
-      Format('Equivalent radius: %.4g %s', [EqDiameter/2, FMapScale.Units]) + LineEnding;
-    if (FeretMin > 0) then
-      Result := Result + Format('Aspect ratio: %.3g', [Aspect])
+  with SetOf(S).Particles[i] do
+    if (S = psAreas) then
+      Result := Format('Area %d', [Id]) + LineEnding +
+        Format('Area: %.4g %s', [Area, FMapScale.AreaUnits]) + LineEnding +
+        Format('Perimeter: %.4g %s', [Perimeter, FMapScale.Units])
     else
-      Result := Result + 'Aspect ratio: -';
-  end;
+    begin
+      Result := Format('Particle %d', [Id]) + LineEnding +
+        Format('Area: %.4g %s', [Area, FMapScale.AreaUnits]) + LineEnding +
+        Format('Equivalent radius: %.4g %s', [EqDiameter/2, FMapScale.Units]) + LineEnding;
+      if (FeretMin > 0) then
+        Result := Result + Format('Aspect ratio: %.3g', [Aspect])
+      else
+        Result := Result + 'Aspect ratio: -';
+    end;
 end;
 
 
-procedure TMapImage.RepaintParticle(Id: Integer);
+procedure TMapImage.RepaintParticle(Id: Integer; S: TParticleSet);
 var
   i, m: Integer;
   R: TRect;
 begin
-  i := FParticles.IndexOf(Id);
+  i := SetOf(S).IndexOf(Id);
   if (i < 0) then Exit;
-  R := FParticles.Particles[i].Bounds;
+  R := SetOf(S).Particles[i].Bounds;
   m := Ceil(Zoom) + 2;
   RepaintRegion(TRect.Create(Floor(Zoom*R.Left) - m, Floor(Zoom*R.Top) - m,
     Ceil(Zoom*R.Right) + m, Ceil(Zoom*R.Bottom) + m));
 end;
 
 
-procedure TMapImage.SetHoverParticle(Id: Integer);
+procedure TMapImage.SetHoverParticle(Id: Integer; S: TParticleSet);
 begin
-  if (Id = FHoverParticle) then Exit;
-  RepaintParticle(FHoverParticle);
+  if (Id = FHoverParticle) and (S = FHoverSet) then Exit;
+  RepaintParticle(FHoverParticle, FHoverSet);
   FHoverParticle := Id;
-  RepaintParticle(FHoverParticle);
+  FHoverSet := S;
+  RepaintParticle(FHoverParticle, FHoverSet);
 end;
 
 
 procedure TMapImage.MouseLeave;
 begin
-  SetHoverParticle(0);
+  SetHoverParticle(0, FHoverSet);
   inherited MouseLeave;
 end;
 
@@ -1356,21 +1454,29 @@ end;
 procedure TMapImage.DoOnShowHint(HintInfo: PHintInfo);
 var
   Id: Integer;
+  S: TParticleSet;
 begin
   inherited DoOnShowHint(HintInfo);
-  Id := ParticleUnder(HintInfo^.CursorPos.X, HintInfo^.CursorPos.Y);
+  Id := ItemUnder(HintInfo^.CursorPos.X, HintInfo^.CursorPos.Y, S);
   if (Id > 0) then
-    HintInfo^.HintStr := ParticleHint(Id);
+    HintInfo^.HintStr := ParticleHint(Id, S);
 end;
 
 
 procedure TMapImage.PrepareParticles;
+begin
+  PrepareSet(psParticles);
+end;
+
+procedure TMapImage.PrepareSet(S: TParticleSet);
 var
   x, y, W, H: Integer;
   Grey: array of Single;
+  RGB: array of LongWord;
+  c: TBGRAPixel;
   Raw: Boolean;
 begin
-  if FParticles.Ready or not ImageIsLoaded then Exit;
+  if SetOf(S).Ready or not ImageIsLoaded then Exit;
   // Raw DM3 values when available, luminance otherwise
   Raw := HasRaster;
   W := PlotImg.Width;
@@ -1382,7 +1488,57 @@ begin
         Grey[y*W + x] := FRaster[x, y]
       else
         Grey[y*W + x] := Luminance(PlotImg.GetPixel(x, y));
-  FParticles.SetImage(Grey, W, H, FMapScale);
+  SetOf(S).SetImage(Grey, W, H, FMapScale);
+  if (S = psParticles) then Exit;
+
+  // Areas are grown on the displayed colours
+  SetLength(RGB, W*H);
+  for y := 0 to H - 1 do
+    for x := 0 to W - 1 do
+    begin
+      c := PlotImg.GetPixel(x, y);
+      RGB[y*W + x] := c.red + (LongWord(c.green) shl 8) + (LongWord(c.blue) shl 16);
+    end;
+  FAreas.SetColours(RGB);
+end;
+
+function TMapImage.SetOf(S: TParticleSet): TParticleAnalysis;
+begin
+  if (S = psAreas) then
+    Result := FAreas
+  else
+    Result := FParticles;
+end;
+
+function TMapImage.ToolSet: TParticleSet;
+begin
+  // The set edited by the current tool
+  if (FTool = mtArea) then
+    Result := psAreas
+  else
+    Result := psParticles;
+end;
+
+function TMapImage.SetVisible(S: TParticleSet): Boolean;
+begin
+  // Outlines are always shown while editing them
+  if (S = psAreas) then
+    Result := FShowAreas or (FTool = mtArea)
+  else
+    Result := FShowParticles or (FTool = mtParticle);
+end;
+
+function TMapImage.ItemName(S: TParticleSet): String;
+begin
+  if (S = psAreas) then
+    Result := 'area'
+  else
+    Result := 'particle';
+end;
+
+function TMapImage.GetSel(Index: Integer): TIntegerDynArray;
+begin
+  Result := FSel[TParticleSet(Index)];
 end;
 
 
@@ -1412,48 +1568,48 @@ begin
     if Assigned(OnHideProgress) then
       OnHideProgress(Self);
   end;
-  SetLength(FSelParticles, 0);
+  SetLength(FSel[psParticles], 0);
   IsChanged := True;
   RepaintAll;
 end;
 
 
-function TMapImage.IsParticleSelected(Id: Integer): Boolean;
+function TMapImage.IsParticleSelected(Id: Integer; S: TParticleSet = psParticles): Boolean;
 var
   i: Integer;
 begin
   Result := False;
-  for i := 0 to High(FSelParticles) do
-    if (FSelParticles[i] = Id) then
+  for i := 0 to High(FSel[S]) do
+    if (FSel[S][i] = Id) then
       Exit(True);
 end;
 
 
-procedure TMapImage.SelectParticle(Id: Integer; Add: Boolean);
+procedure TMapImage.SelectParticle(Id: Integer; Add: Boolean; S: TParticleSet = psParticles);
 var
   i, j: Integer;
 begin
   if not Add then
   begin
-    SetLength(FSelParticles, 1);
-    FSelParticles[0] := Id;
+    SetLength(FSel[S], 1);
+    FSel[S][0] := Id;
   end
-  else if IsParticleSelected(Id) then
+  else if IsParticleSelected(Id, S) then
   begin
     // Shift-click toggles
     j := 0;
-    for i := 0 to High(FSelParticles) do
-      if (FSelParticles[i] <> Id) then
+    for i := 0 to High(FSel[S]) do
+      if (FSel[S][i] <> Id) then
       begin
-        FSelParticles[j] := FSelParticles[i];
+        FSel[S][j] := FSel[S][i];
         Inc(j);
       end;
-    SetLength(FSelParticles, j);
+    SetLength(FSel[S], j);
   end
   else
   begin
-    SetLength(FSelParticles, Length(FSelParticles) + 1);
-    FSelParticles[High(FSelParticles)] := Id;
+    SetLength(FSel[S], Length(FSel[S]) + 1);
+    FSel[S][High(FSel[S])] := Id;
   end;
   if Assigned(FOnSelectionChanged) then
     FOnSelectionChanged(Self);
@@ -1461,9 +1617,9 @@ begin
 end;
 
 
-procedure TMapImage.ClearParticleSelection;
+procedure TMapImage.ClearParticleSelection(S: TParticleSet = psParticles);
 begin
-  SetLength(FSelParticles, 0);
+  SetLength(FSel[S], 0);
   RepaintAll;
 end;
 
@@ -1475,60 +1631,60 @@ begin
 end;
 
 
-procedure TMapImage.DeleteSelectedParticles;
+procedure TMapImage.DeleteSelectedParticles(S: TParticleSet = psParticles);
 begin
-  if (Length(FSelParticles) = 0) then Exit;
-  PrepareParticles;
+  if (Length(FSel[S]) = 0) then Exit;
+  PrepareSet(S);
   PushUndo;
-  FParticles.Delete(FSelParticles);
-  SetLength(FSelParticles, 0);
+  SetOf(S).Delete(FSel[S]);
+  SetLength(FSel[S], 0);
   IsChanged := True;
   RepaintAll;
 end;
 
 
-function TMapImage.SplitSelectedParticle: Boolean;
+function TMapImage.SplitSelectedParticle(S: TParticleSet = psParticles): Boolean;
 begin
   Result := False;
-  if (Length(FSelParticles) <> 1) then Exit;
-  PrepareParticles;
+  if (Length(FSel[S]) <> 1) then Exit;
+  PrepareSet(S);
   PushUndo;
-  Result := FParticles.Split(FSelParticles[0]);
+  Result := SetOf(S).Split(FSel[S][0]);
   if Result then
   begin
-    SetLength(FSelParticles, 0);
+    SetLength(FSel[S], 0);
     IsChanged := True;
     RepaintAll;
   end
   else
   begin
     DropUndo;
-    ParticleMessage('The particle cannot be split automatically; drag a line across it to cut it.');
+    ParticleMessage(Format('The %s cannot be split automatically; drag a line across it to cut it.', [ItemName(S)]));
   end;
 end;
 
 
-function TMapImage.MergeSelectedParticles: Boolean;
+function TMapImage.MergeSelectedParticles(S: TParticleSet = psParticles): Boolean;
 var
   Id: Integer;
 begin
   Result := False;
-  if (Length(FSelParticles) < 2) then Exit;
-  PrepareParticles;
+  if (Length(FSel[S]) < 2) then Exit;
+  PrepareSet(S);
   PushUndo;
-  Id := FParticles.Merge(FSelParticles);
+  Id := SetOf(S).Merge(FSel[S]);
   Result := (Id > 0);
   if Result then
   begin
-    SetLength(FSelParticles, 1);
-    FSelParticles[0] := Id;
+    SetLength(FSel[S], 1);
+    FSel[S][0] := Id;
     IsChanged := True;
     RepaintAll;
   end
   else
   begin
     DropUndo;
-    ParticleMessage('Only touching particles can be merged.');
+    ParticleMessage(Format('Only touching %ss can be merged.', [ItemName(S)]));
   end;
 end;
 
@@ -1558,6 +1714,7 @@ begin
     MapNode.AppendChild(FFeatures.ExportToXML(XMLDoc));
     MapNode.AppendChild(FColorBar.ExportToXML(XMLDoc));
     MapNode.AppendChild(FParticles.ExportToXML(XMLDoc));
+    MapNode.AppendChild(FAreas.ExportToXML(XMLDoc, 'areas'));
     MapNode.AppendChild(Box.ExportToXML(XMLDoc));
     if GridMask.IsValid then
       MapNode.AppendChild(GridMask.ExportToXML(XMLDoc));
@@ -1618,6 +1775,8 @@ begin
             FColorBar.ImportFromXML(MapChild);
           if (MapChild.CompareName('particles') = 0) then
             FParticles.ImportFromXML(MapChild);
+          if (MapChild.CompareName('areas') = 0) then
+            FAreas.ImportFromXML(MapChild);
           if (MapChild.CompareName('box') = 0) then
             Box.ImportFromXML(MapChild);
           if (MapChild.CompareName('grid') = 0) then
@@ -1656,6 +1815,8 @@ begin
     // Saved outlines become pixels again, with fresh measurements
     if (FParticles.Count > 0) then
       PrepareParticles;
+    if (FAreas.Count > 0) then
+      PrepareSet(psAreas);
     SyncMarkersFromModel;
     RepaintAll;
     Result := True;

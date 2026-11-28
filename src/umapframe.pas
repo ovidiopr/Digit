@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Types, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, ComCtrls, ActnList, Spin, TAGraph, TASeries, ExtTabCtrl, ExtPageCtrl, uDocFrame,
+  ExtCtrls, ComCtrls, ActnList, Spin, BCTrackbarUpdown, TAGraph, TASeries, ExtTabCtrl, ExtPageCtrl, uDocFrame,
   uImageViewer, uCoordinates, uMapScale, uMapFeatures, uParticles, uMapImage,
   uMarker, uBoxFrame, uGridFrame;
 
@@ -75,6 +75,23 @@ type
     lblResults: TLabel;
     chHist: TChart;
     srHist: TBarSeries;
+    tsAreas: TExtPage;
+    sbAreas: TScrollBox;
+    lblAreaTolerance: TLabel;
+    edtAreaTolerance: TBCTrackbarUpdown;
+    chkAreaFill: TCheckBox;
+    lblAreaBorder: TLabel;
+    seAreaBorder: TSpinEdit;
+    chkShowAreas: TCheckBox;
+    lblAreaEdit: TLabel;
+    btnDeleteAreas: TButton;
+    btnDeleteAllAreas: TButton;
+    btnMergeAreas: TButton;
+    lblAreaSmooth: TLabel;
+    seAreaSmooth: TFloatSpinEdit;
+    btnSmoothAreas: TButton;
+    btnExportAreas: TButton;
+    lblAreaResults: TLabel;
     tsBox: TExtPage;
     fraBox: TBoxFrame;
     tsGrid: TExtPage;
@@ -109,6 +126,12 @@ type
     procedure btnMergeParticlesClick(Sender: TObject);
     procedure btnDeleteAllParticlesClick(Sender: TObject);
     procedure btnSmoothParticlesClick(Sender: TObject);
+    procedure chkShowAreasClick(Sender: TObject);
+    procedure btnDeleteAreasClick(Sender: TObject);
+    procedure btnDeleteAllAreasClick(Sender: TObject);
+    procedure btnMergeAreasClick(Sender: TObject);
+    procedure btnSmoothAreasClick(Sender: TObject);
+    procedure btnExportAreasClick(Sender: TObject);
     procedure MapImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -129,6 +152,7 @@ type
     { Private declarations }
     FUpdating: Boolean;
     FShownVersion: Integer;
+    FShownAreaVersion: Integer;
 
     function AskFile(const ATitle, AName: String): Boolean;
     procedure ParamsToMap;
@@ -158,6 +182,7 @@ type
     procedure Redo; override;
     procedure PasteImage(Stream: TStream); override;
     procedure ParamsFromMap;
+    procedure ShowAreaResults;
     procedure MarkersMoveExecute(Sender: TObject);
     procedure MarkersDeleteExecute(Sender: TObject);
   end;
@@ -310,6 +335,8 @@ begin
   // Saved particles show their statistics again
   ShowResults;
   FShownVersion := MapImage.Particles.Version;
+  ShowAreaResults;
+  FShownAreaVersion := MapImage.Areas.Version;
   fraBox.UpdateLimits;
   fraBox.UpdateEditors;
   fraGrid.UpdateEditors;
@@ -516,6 +543,22 @@ begin
     end;
     seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
 
+    // Areas
+    btnDeleteAreas.Enabled := Length(MapImage.SelectedAreas) > 0;
+    btnMergeAreas.Enabled := Length(MapImage.SelectedAreas) > 1;
+    btnDeleteAllAreas.Enabled := MapImage.Areas.Count > 0;
+    btnSmoothAreas.Enabled := MapImage.Areas.Count > 0;
+    btnExportAreas.Enabled := MapImage.Areas.Count > 0;
+    if (Length(MapImage.SelectedAreas) > 0) then
+      btnSmoothAreas.Caption := 'Smooth selected outlines'
+    else
+      btnSmoothAreas.Caption := 'Smooth all outlines';
+    if (MapImage.Areas.Version <> FShownAreaVersion) then
+    begin
+      FShownAreaVersion := MapImage.Areas.Version;
+      ShowAreaResults;
+    end;
+
     ShowProfile;
   finally
     FUpdating := False;
@@ -613,8 +656,8 @@ end;
 procedure TMapFrame.MapImageMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
-  // Particle edits use the current settings
-  if (MapImage.Tool = mtParticle) then
+  // Particle and area edits use the current settings
+  if (MapImage.Tool in [mtParticle, mtArea]) then
     ParamsToMap;
   // Grid colours are picked by the grid tab
   if (Button = mbLeft) and fraGrid.PickColor(X, Y) then
@@ -647,7 +690,7 @@ begin
 
   // Particle under the cursor; panel 4 also shows the progress of long actions
   if not MapImage.RunningAction then
-    DigitMainForm.StatusBar.Panels[4].Text := MapImage.ParticleInfo(MapImage.ParticleUnder(X, Y));
+    DigitMainForm.StatusBar.Panels[4].Text := MapImage.InfoAt(X, Y);
 end;
 
 procedure TMapFrame.MapImageMouseUp(Sender: TObject; Button: TMouseButton;
@@ -814,6 +857,66 @@ begin
   MapImage.SmoothParticles;
   UpdateControls;
 end;
+
+procedure TMapFrame.chkShowAreasClick(Sender: TObject);
+begin
+  if FUpdating or (not Assigned(MapImage)) then Exit;
+  MapImage.ShowAreas := chkShowAreas.Checked;
+end;
+
+procedure TMapFrame.btnDeleteAreasClick(Sender: TObject);
+begin
+  MapImage.DeleteSelectedParticles(psAreas);
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnDeleteAllAreasClick(Sender: TObject);
+begin
+  MapImage.DeleteAllParticles(psAreas);
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnMergeAreasClick(Sender: TObject);
+begin
+  MapImage.MergeSelectedParticles(psAreas);
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnSmoothAreasClick(Sender: TObject);
+begin
+  // Uses the current settings
+  ParamsToMap;
+  MapImage.SmoothParticles(psAreas);
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnExportAreasClick(Sender: TObject);
+begin
+  if Assigned(MapImage) and AskFile('Export areas', 'areas.csv') then
+    MapImage.Areas.SaveCSV(SaveDlg.FileName, MapImage.MapScale);
+end;
+
+procedure TMapFrame.ShowAreaResults;
+var
+  i: Integer;
+  A, P: Double;
+begin
+  if (MapImage.Areas.Count = 0) then
+  begin
+    lblAreaResults.Caption := 'No areas';
+    Exit;
+  end;
+  A := 0;
+  P := 0;
+  for i := 0 to MapImage.Areas.Count - 1 do
+  begin
+    A := A + MapImage.Areas.Particles[i].Area;
+    P := P + MapImage.Areas.Particles[i].Perimeter;
+  end;
+  lblAreaResults.Caption := Format('N = %d' + LineEnding + 'Total area = %.4g %s' + LineEnding +
+    'Total perimeter = %.4g %s', [MapImage.Areas.Count, A, MapImage.MapScale.AreaUnits,
+    P, MapImage.MapScale.Units]);
+end;
 function TMapFrame.AskFile(const ATitle, AName: String): Boolean;
 begin
   SaveDlg.Title := ATitle;
@@ -838,6 +941,13 @@ begin
   P.ExcludeEdges := chkEdges.Checked;
   P.OutlineSmoothing := seOutlineSmooth.Value;
   MapImage.Particles.Params := P;
+
+  P := MapImage.Areas.Params;
+  P.ColourTolerance := edtAreaTolerance.Value;
+  P.FillHoles := chkAreaFill.Checked;
+  P.BorderGrowth := seAreaBorder.Value;
+  P.OutlineSmoothing := seAreaSmooth.Value;
+  MapImage.Areas.Params := P;
 end;
 procedure TMapFrame.ParamsFromMap;
 var
@@ -862,6 +972,13 @@ begin
   seOutlineSmooth.Value := P.OutlineSmoothing;
   chkShow.Checked := MapImage.ShowParticles;
   seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
+
+  P := MapImage.Areas.Params;
+  edtAreaTolerance.Value := P.ColourTolerance;
+  chkAreaFill.Checked := P.FillHoles;
+  seAreaBorder.Value := P.BorderGrowth;
+  seAreaSmooth.Value := P.OutlineSmoothing;
+  chkShowAreas.Checked := MapImage.ShowAreas;
 end;
 procedure TMapFrame.RunAnalysis(const Region: TRect);
 begin

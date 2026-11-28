@@ -23,6 +23,9 @@ type
     MinArea: Double;
     ExcludeEdges: Boolean;
     OutlineSmoothing: Double;
+    // Areas grown by colour
+    ColourTolerance: Integer;
+    BorderGrowth: Integer;
   end;
 
   TContour = array of TPoint;
@@ -69,6 +72,7 @@ type
     FHeight: Integer;
     FGrey: array of Single;
     FSmooth: array of Single;
+    FRGB: array of LongWord;
     FSmoothSigma: Double;
     FLabels: TIntegerDynArray;
     FScale: TMapScale;
@@ -98,11 +102,13 @@ type
 
     procedure Clear;
     procedure SetImage(const Grey: array of Single; AWidth, AHeight: Integer; Scale: TMapScale);
+    procedure SetColours(const RGB: array of LongWord);
     procedure ReleaseImage;
     procedure Remeasure;
 
     function Run(ARegion: TRect; Replace: Boolean): Boolean;
     function AddAt(X, Y: Integer): Integer;
+    function AddByColour(X, Y: Integer): Integer;
     function ParticleAt(X, Y: Integer): Integer;
     function ParticleOnLine(const P1, P2: TPoint): Integer;
     function IndexOf(Id: Integer): Integer;
@@ -118,7 +124,7 @@ type
     procedure DiameterHistogram(Bins: Integer; out Edges, Counts: TDoubleDynArray);
     procedure SaveCSV(const FileName: String; Scale: TMapScale);
 
-    function ExportToXML(Doc: TXMLDocument): TDOMNode;
+    function ExportToXML(Doc: TXMLDocument; const AName: String = 'particles'): TDOMNode;
     procedure ImportFromXML(Node: TDOMNode);
 
     property Params: TParticleParams read FParams write FParams;
@@ -954,6 +960,8 @@ begin
     MinArea := 0;
     ExcludeEdges := True;
     OutlineSmoothing := 2;
+    ColourTolerance := 32;
+    BorderGrowth := 1;
   end;
   FRegion := TRect.Create(0, 0, 0, 0);
   FWidth := 0;
@@ -1019,11 +1027,22 @@ begin
   Remeasure;
 end;
 
+procedure TParticleAnalysis.SetColours(const RGB: array of LongWord);
+var
+  i: Integer;
+begin
+  // Packed as R + G shl 8 + B shl 16, same size as the image
+  SetLength(FRGB, Length(RGB));
+  for i := 0 to High(RGB) do
+    FRGB[i] := RGB[i];
+end;
+
 procedure TParticleAnalysis.ReleaseImage;
 begin
   FWidth := 0;
   FHeight := 0;
   SetLength(FGrey, 0);
+  SetLength(FRGB, 0);
   SetLength(FSmooth, 0);
   SetLength(FLabels, 0);
   FSmoothSigma := -1;
@@ -1062,6 +1081,142 @@ begin
   for i := 0 to High(FParticles) do
     if (FParticles[i].Id = Id) then
       Exit(i);
+end;
+
+function TParticleAnalysis.AddByColour(X, Y: Integer): Integer;
+var
+  i, k, n, p, q, nx, ny, Cnt, Top, Tol3, Dark, SR, SG, SB, W, H, Grow: Integer;
+  c: LongWord;
+  R: TRect;
+  Mask, Add: TBoolGrid;
+  Stack, Comp: TIntegerDynArray;
+
+  function Similar(Index: Integer): Boolean;
+  var
+    v: LongWord;
+  begin
+    v := FRGB[Index];
+    Result := (FLabels[Index] = 0) and
+      (Abs(Integer(v and $FF) - SR) + Abs(Integer((v shr 8) and $FF) - SG) +
+       Abs(Integer((v shr 16) and $FF) - SB) <= Tol3);
+  end;
+
+  function IsDark(Index: Integer): Boolean;
+  var
+    v: LongWord;
+  begin
+    v := FRGB[Index];
+    Result := (FLabels[Index] = 0) and
+      (Integer(v and $FF) + Integer((v shr 8) and $FF) + Integer((v shr 16) and $FF) < Dark);
+  end;
+
+begin
+  Result := 0;
+  if not Ready or (Length(FRGB) <> FWidth*FHeight) then Exit;
+  if (X < 0) or (Y < 0) or (X >= FWidth) or (Y >= FHeight) then Exit;
+  if (FLabels[Y*FWidth + X] <> 0) then Exit;
+
+  // Reference colour: mean of the free pixels around the click
+  SR := 0;
+  SG := 0;
+  SB := 0;
+  n := 0;
+  for ny := Max(0, Y - 1) to Min(FHeight - 1, Y + 1) do
+    for nx := Max(0, X - 1) to Min(FWidth - 1, X + 1) do
+      if (FLabels[ny*FWidth + nx] = 0) then
+      begin
+        c := FRGB[ny*FWidth + nx];
+        Inc(SR, Integer(c and $FF));
+        Inc(SG, Integer((c shr 8) and $FF));
+        Inc(SB, Integer((c shr 16) and $FF));
+        Inc(n);
+      end;
+  SR := SR div n;
+  SG := SG div n;
+  SB := SB div n;
+  // Same rule as the plot colour tools: mean channel difference within the tolerance
+  Tol3 := 3*FParams.ColourTolerance;
+  Dark := SR + SG + SB - Tol3;
+  if not Similar(Y*FWidth + X) then Exit;
+
+  // 4-connected flood fill, so thin diagonal borders stop it
+  SetLength(Mask, FWidth*FHeight);
+  SetLength(Stack, FWidth*FHeight);
+  Mask[Y*FWidth + X] := True;
+  Stack[0] := Y*FWidth + X;
+  Top := 0;
+  R := TRect.Create(X, Y, X + 1, Y + 1);
+  while (Top >= 0) do
+  begin
+    p := Stack[Top];
+    Dec(Top);
+    for k := 0 to 3 do
+    begin
+      nx := p mod FWidth + DX[2*k];
+      ny := p div FWidth + DY[2*k];
+      if (nx < 0) or (ny < 0) or (nx >= FWidth) or (ny >= FHeight) then Continue;
+      q := ny*FWidth + nx;
+      if Mask[q] or not Similar(q) then Continue;
+      Mask[q] := True;
+      Inc(Top);
+      Stack[Top] := q;
+      R.Left := Min(R.Left, nx);
+      R.Top := Min(R.Top, ny);
+      R.Right := Max(R.Right, nx + 1);
+      R.Bottom := Max(R.Bottom, ny + 1);
+    end;
+  end;
+
+  // Dark border lines around the region, a few pixels at most
+  for Grow := 1 to FParams.BorderGrowth do
+  begin
+    R := TRect.Create(Max(0, R.Left - 1), Max(0, R.Top - 1), Min(FWidth, R.Right + 1), Min(FHeight, R.Bottom + 1));
+    SetLength(Add, 0);
+    SetLength(Add, R.Width*R.Height);
+    for ny := R.Top to R.Bottom - 1 do
+      for nx := R.Left to R.Right - 1 do
+      begin
+        p := ny*FWidth + nx;
+        if Mask[p] or not IsDark(p) then Continue;
+        for k := 0 to 3 do
+        begin
+          q := nx + DX[2*k];
+          i := ny + DY[2*k];
+          if (q >= 0) and (i >= 0) and (q < FWidth) and (i < FHeight) and Mask[i*FWidth + q] then
+          begin
+            Add[(ny - R.Top)*R.Width + nx - R.Left] := True;
+            Break;
+          end;
+        end;
+      end;
+    for i := 0 to High(Add) do
+      if Add[i] then
+        Mask[(R.Top + i div R.Width)*FWidth + R.Left + i mod R.Width] := True;
+  end;
+
+  // Labels and symbols inside, never other areas
+  W := R.Width;
+  H := R.Height;
+  SetLength(Add, 0);
+  SetLength(Add, W*H);
+  for i := 0 to W*H - 1 do
+    Add[i] := Mask[(R.Top + i div W)*FWidth + R.Left + i mod W];
+  if FParams.FillHoles then
+    FillHoles(Add, W, H);
+  SetLength(Comp, W*H);
+  Cnt := 0;
+  for i := 0 to W*H - 1 do
+  begin
+    p := (R.Top + i div W)*FWidth + R.Left + i mod W;
+    if Add[i] and (FLabels[p] = 0) then
+    begin
+      Comp[Cnt] := p;
+      Inc(Cnt);
+    end;
+  end;
+  if (Cnt < MinPixels) then Exit;
+  Result := AddParticle(Comp, 0, Cnt);
+  Changed;
 end;
 
 function TParticleAnalysis.ParticleAt(X, Y: Integer): Integer;
@@ -2152,14 +2307,14 @@ begin
       Exit(d);
 end;
 
-function TParticleAnalysis.ExportToXML(Doc: TXMLDocument): TDOMNode;
+function TParticleAnalysis.ExportToXML(Doc: TXMLDocument; const AName: String = 'particles'): TDOMNode;
 var
   i, k: Integer;
   Item: TDOMElement;
   Chain: String;
   P: TParticle;
 begin
-  Result := Doc.CreateElement('particles');
+  Result := Doc.CreateElement(UTF8Decode(AName));
   with TDOMElement(Result) do
   begin
     // AutoThreshold is kept for older versions
@@ -2176,6 +2331,8 @@ begin
     SetAttribute('MinAreaMap', UTF8Decode(XMLFloat(FParams.MinArea)));
     SetAttribute('ExcludeEdges', UTF8Decode(BoolToStr(FParams.ExcludeEdges, True)));
     SetAttribute('OutlineSmoothing', UTF8Decode(XMLFloat(FParams.OutlineSmoothing)));
+    SetAttribute('ColourTolerance', UTF8Decode(IntToStr(FParams.ColourTolerance)));
+    SetAttribute('BorderGrowth', UTF8Decode(IntToStr(FParams.BorderGrowth)));
     SetAttribute('Left', UTF8Decode(IntToStr(FRegion.Left)));
     SetAttribute('Top', UTF8Decode(IntToStr(FRegion.Top)));
     SetAttribute('Right', UTF8Decode(IntToStr(FRegion.Right)));
@@ -2238,6 +2395,8 @@ begin
   FParams.MinArea := GetXMLFloat(Node, 'MinAreaMap', 0);
   FParams.ExcludeEdges := ReadBool('ExcludeEdges', True);
   FParams.OutlineSmoothing := GetXMLFloat(Node, 'OutlineSmoothing', 2);
+  FParams.ColourTolerance := StrToIntDef(GetXMLAttr(Node, 'ColourTolerance'), 32);
+  FParams.BorderGrowth := StrToIntDef(GetXMLAttr(Node, 'BorderGrowth'), 1);
   FRegion := TRect.Create(StrToIntDef(GetXMLAttr(Node, 'Left'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Top'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Right'), 0),
