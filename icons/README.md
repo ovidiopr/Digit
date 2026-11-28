@@ -52,7 +52,7 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 36 | `36_group_points.svg` | ModeGroupPoints | new |
 | 37 | `37_gimp-tool-eraser.svg` | ModeDeletePoints | IconImages/GIMP/gimp-tool-eraser.svg |
 | 38 | `38_grid.svg` | GridRemoval, tsGrid | new |
-| 39 | `39_gtk-ok.svg` | GridShowHide, GridShowHide (set in code) | IconImages/GIMP/gtk-ok.svg |
+| 39 | `39_ok.svg` | GridShowHide, GridShowHide (set in code) | new |
 | 40 | `40_process-stop.svg` | ToolCancelAction, GridShowHide (set in code) | IconImages/GIMP/process-stop.svg |
 | 41 | `41_scale_points.svg` | ToolCorrectDistortion, tsScale | new |
 | 42 | `42_gimp-tool-rect-select.svg` | ToolResetBox, tsBox | IconImages/GIMP/gimp-tool-rect-select.svg |
@@ -71,7 +71,7 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 55 | `55_zoom-in.svg` | EditZoomIn | IconImages/GIMP/zoom-in.svg |
 | 56 | `56_zoom-out.svg` | EditZoomOut | IconImages/GIMP/zoom-out.svg |
 | 57 | `57_zoom-fit-best.svg` | EditZoomFit | IconImages/GIMP/zoom-fit-best.svg |
-| 58 | `58_gimp-resize.svg` | EditZoomResize | IconImages/gimp-resize.svg |
+| 58 | `58_resize.svg` | EditZoomResize | new |
 | 59 | `59_merge-mask.svg` | GridMergeMask | IconImages/merge-mask.svg |
 | 60 | `60_edit-clear.svg` | LogClear | IconImages/GIMP/edit-clear.svg |
 | 61 | `61_line_tracing.svg` | ToolDigitLineTracing | new |
