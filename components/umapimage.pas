@@ -1404,7 +1404,9 @@ begin
     PushUndo;
     Result := FParticles.Run(Region, Whole);
     if not Result then
-      DropUndo;
+      DropUndo
+    else if (FParticles.Warning <> '') then
+      ParticleMessage(FParticles.Warning);
   finally
     RunningAction := False;
     if Assigned(OnHideProgress) then

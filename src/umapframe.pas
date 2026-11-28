@@ -14,6 +14,7 @@ type
   { TMapFrame }
   // Map document: image, option tabs and analyses
   TMapFrame = class(TDocumentFrame)
+    ExtPage1: TExtPage;
     MapLeftPanel: TPanel;
     ZoomImage: TImage;
     pcInput: TExtPageCtrl;
@@ -41,10 +42,12 @@ type
     btnClearColorBar: TButton;
     tsParticles: TExtPage;
     sbParticles: TScrollBox;
-    chkAuto: TCheckBox;
+    lblThresholdMethod: TLabel;
+    cbThreshold: TComboBox;
     lblThreshold: TLabel;
     seThreshold: TFloatSpinEdit;
-    chkDark: TCheckBox;
+    lblPolarity: TLabel;
+    cbPolarity: TComboBox;
     lblSmooth: TLabel;
     seSmooth: TFloatSpinEdit;
     lblOpen: TLabel;
@@ -96,7 +99,7 @@ type
     procedure btnExportProfileClick(Sender: TObject);
     procedure btnExportGridClick(Sender: TObject);
     procedure btnClearColorBarClick(Sender: TObject);
-    procedure chkAutoClick(Sender: TObject);
+    procedure cbThresholdChange(Sender: TObject);
     procedure btnAnalyzeClick(Sender: TObject);
     procedure btnExportParticlesClick(Sender: TObject);
     procedure chkShowClick(Sender: TObject);
@@ -511,7 +514,7 @@ begin
       FShownVersion := MapImage.Particles.Version;
       ShowResults;
     end;
-    seThreshold.Enabled := not chkAuto.Checked;
+    seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
 
     ShowProfile;
   finally
@@ -754,9 +757,9 @@ begin
     MapImage.ClearColorBar;
   UpdateControls;
 end;
-procedure TMapFrame.chkAutoClick(Sender: TObject);
+procedure TMapFrame.cbThresholdChange(Sender: TObject);
 begin
-  seThreshold.Enabled := not chkAuto.Checked;
+  seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
 end;
 procedure TMapFrame.btnAnalyzeClick(Sender: TObject);
 begin
@@ -822,9 +825,9 @@ var
   P: TParticleParams;
 begin
   P := MapImage.Particles.Params;
-  P.AutoThreshold := chkAuto.Checked;
+  P.ThresholdMethod := TThresholdMethod(EnsureRange(cbThreshold.ItemIndex, 0, Ord(High(TThresholdMethod))));
   P.Threshold := seThreshold.Value;
-  P.DarkObjects := chkDark.Checked;
+  P.DarkObjects := cbPolarity.ItemIndex <> 1;
   P.Smoothing := seSmooth.Value;
   P.OpenRadius := seOpen.Value;
   P.CloseRadius := seClose.Value;
@@ -841,9 +844,12 @@ var
   P: TParticleParams;
 begin
   P := MapImage.Particles.Params;
-  chkAuto.Checked := P.AutoThreshold;
+  cbThreshold.ItemIndex := Ord(P.ThresholdMethod);
   seThreshold.Value := P.Threshold;
-  chkDark.Checked := P.DarkObjects;
+  if P.DarkObjects then
+    cbPolarity.ItemIndex := 0
+  else
+    cbPolarity.ItemIndex := 1;
   seSmooth.Value := P.Smoothing;
   seOpen.Value := P.OpenRadius;
   seClose.Value := P.CloseRadius;
@@ -855,7 +861,7 @@ begin
   chkEdges.Checked := P.ExcludeEdges;
   seOutlineSmooth.Value := P.OutlineSmoothing;
   chkShow.Checked := MapImage.ShowParticles;
-  seThreshold.Enabled := not chkAuto.Checked;
+  seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
 end;
 procedure TMapFrame.RunAnalysis(const Region: TRect);
 begin

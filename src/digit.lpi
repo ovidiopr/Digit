@@ -108,35 +108,38 @@
     <RunParams>
       <FormatVersion Value="2"/>
     </RunParams>
-    <RequiredPackages Count="9">
+    <RequiredPackages Count="10">
       <Item1>
-        <PackageName Value="DigitImage"/>
-        <DefaultFilename Value="..\components\digitimage.lpk" Prefer="True"/>
+        <PackageName Value="ExtTabCtrlsDsgn"/>
       </Item1>
       <Item2>
-        <PackageName Value="ExtTabCtrls"/>
+        <PackageName Value="DigitImage"/>
+        <DefaultFilename Value="..\components\digitimage.lpk" Prefer="True"/>
       </Item2>
       <Item3>
-        <PackageName Value="LazControlDsgn"/>
+        <PackageName Value="ExtTabCtrls"/>
       </Item3>
       <Item4>
-        <PackageName Value="LazControls"/>
+        <PackageName Value="LazControlDsgn"/>
       </Item4>
       <Item5>
-        <PackageName Value="bgracontrols"/>
+        <PackageName Value="LazControls"/>
       </Item5>
       <Item6>
-        <PackageName Value="TAChartLazarusPkg"/>
+        <PackageName Value="bgracontrols"/>
       </Item6>
       <Item7>
-        <PackageName Value="LCL"/>
+        <PackageName Value="TAChartLazarusPkg"/>
       </Item7>
       <Item8>
-        <PackageName Value="LazScience"/>
+        <PackageName Value="LCL"/>
       </Item8>
       <Item9>
-        <PackageName Value="ExtSVGImageList"/>
+        <PackageName Value="LazScience"/>
       </Item9>
+      <Item10>
+        <PackageName Value="ExtSVGImageList"/>
+      </Item10>
     </RequiredPackages>
     <Units Count="10">
       <Unit0>

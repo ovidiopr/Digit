@@ -8,8 +8,10 @@ uses
   Classes, SysUtils, Math, Types, DOM, uCoordinates, uMapScale;
 
 type
+  TThresholdMethod = (tmOtsu, tmTriangle, tmManual);
+
   TParticleParams = record
-    AutoThreshold: Boolean;
+    ThresholdMethod: TThresholdMethod;
     Threshold: Double;
     DarkObjects: Boolean;
     Smoothing: Double;
@@ -61,6 +63,7 @@ type
     FParticles: TParticleArray;
     FUsedThreshold: Double;
     FHasThreshold: Boolean;
+    FWarning: String;
     FRegion: TRect;
     FWidth: Integer;
     FHeight: Integer;
@@ -80,6 +83,7 @@ type
     procedure Changed;
     procedure UpdateSmooth;
     function IsForeground(Value: Single): Boolean;
+    function ComputeThreshold(const Vals: array of Double): Double;
     function AddParticle(const Pixels: TIntegerDynArray; First, Count: Integer): Integer;
     procedure Measure(var Part: TParticle);
     procedure ClearLabels(const Part: TParticle);
@@ -121,6 +125,7 @@ type
     property Particles: TParticleArray read FParticles;
     property Count: Integer read GetCount;
     property UsedThreshold: Double read FUsedThreshold;
+    property Warning: String read FWarning;
     property Region: TRect read FRegion write FRegion;
     property Ready: Boolean read GetReady;
     property Version: Integer read FVersion;
@@ -129,6 +134,7 @@ type
   end;
 
 function OtsuThreshold(const Values: array of Double; Bins: Integer = 256): Double;
+function TriangleThreshold(const Values: array of Double; Dark: Boolean; Bins: Integer = 256): Double;
 
 implementation
 
@@ -138,6 +144,8 @@ const
   DY: array [0..7] of Integer = (0, 1, 1, 1, 0, -1, -1, -1);
   // Smallest particle kept by an analysis (pixels)
   MinPixels = 4;
+  // Threshold methods in project files
+  MethodNames: array [TThresholdMethod] of String = ('Otsu', 'Triangle', 'Manual');
 
 type
   TBoolGrid = TBooleanDynArray;
@@ -192,6 +200,68 @@ begin
   end;
   Result := Lo + (Best + 1)*(Hi - Lo)/Bins;
 end;
+
+function TriangleThreshold(const Values: array of Double; Dark: Boolean; Bins: Integer = 256): Double;
+var
+  i, k, p, e, Best: Integer;
+  Lo, Hi, d, dBest, Nrm: Double;
+  Hist: array of Double;
+begin
+  Result := 0;
+  if (Length(Values) = 0) then Exit;
+  Lo := Values[0];
+  Hi := Values[0];
+  for i := 1 to High(Values) do
+  begin
+    if (Values[i] < Lo) then Lo := Values[i];
+    if (Values[i] > Hi) then Hi := Values[i];
+  end;
+  if (Hi <= Lo) then Exit(Lo);
+
+  SetLength(Hist, Bins);
+  for i := 0 to High(Values) do
+  begin
+    k := Min(Bins - 1, Trunc(Bins*(Values[i] - Lo)/(Hi - Lo)));
+    Hist[k] := Hist[k] + 1;
+  end;
+
+  // Background peak and the end of the tail on the particle side
+  p := 0;
+  for k := 1 to Bins - 1 do
+    if (Hist[k] > Hist[p]) then
+      p := k;
+  if Dark then
+  begin
+    e := 0;
+    while (e < Bins - 1) and (Hist[e] = 0) do
+      Inc(e);
+  end
+  else
+  begin
+    e := Bins - 1;
+    while (e > 0) and (Hist[e] = 0) do
+      Dec(e);
+  end;
+
+  // Histogram point farthest from the line between both
+  Best := p;
+  if (e <> p) then
+  begin
+    Nrm := Hypot(Hist[e] - Hist[p], e - p);
+    dBest := -1;
+    for k := Min(p, e) to Max(p, e) do
+    begin
+      d := Abs((Hist[e] - Hist[p])*k - (e - p)*Hist[k] + e*Hist[p] - Hist[e]*p)/Nrm;
+      if (d > dBest) then
+      begin
+        dBest := d;
+        Best := k;
+      end;
+    end;
+  end;
+  Result := Lo + (Best + 0.5)*(Hi - Lo)/Bins;
+end;
+
 
 procedure Morph(var M: TBoolGrid; W, H, R: Integer; Dilate: Boolean);
 var
@@ -872,7 +942,7 @@ begin
   inherited Create;
   with FParams do
   begin
-    AutoThreshold := True;
+    ThresholdMethod := tmOtsu;
     Threshold := 128;
     DarkObjects := True;
     Smoothing := 1;
@@ -973,6 +1043,15 @@ begin
     Result := Value <= FUsedThreshold
   else
     Result := Value > FUsedThreshold;
+end;
+
+function TParticleAnalysis.ComputeThreshold(const Vals: array of Double): Double;
+begin
+  case FParams.ThresholdMethod of
+    tmTriangle: Result := TriangleThreshold(Vals, FParams.DarkObjects);
+    tmManual: Result := FParams.Threshold;
+    else Result := OtsuThreshold(Vals);
+  end;
 end;
 
 function TParticleAnalysis.IndexOf(Id: Integer): Integer;
@@ -1342,13 +1421,14 @@ end;
 
 function TParticleAnalysis.Run(ARegion: TRect; Replace: Boolean): Boolean;
 var
-  W, H, x, y, i, k, n, L, p: Integer;
+  W, H, x, y, i, k, n, L, p, Fg, Kept: Integer;
   Vals: array of Double;
   Mask: TBoolGrid;
   Lbl, Cnt, Start, Pix: TIntegerDynArray;
   Edge: TBooleanDynArray;
 begin
   Result := False;
+  FWarning := '';
   if not Ready then Exit;
   ARegion.Intersect(TRect.Create(0, 0, FWidth, FHeight));
   if ARegion.IsEmpty then Exit;
@@ -1373,10 +1453,7 @@ begin
   for y := 0 to H - 1 do
     for x := 0 to W - 1 do
       Vals[y*W + x] := FSmooth[(y + ARegion.Top)*FWidth + x + ARegion.Left];
-  if FParams.AutoThreshold then
-    FUsedThreshold := OtsuThreshold(Vals)
-  else
-    FUsedThreshold := FParams.Threshold;
+  FUsedThreshold := ComputeThreshold(Vals);
   FHasThreshold := True;
 
   // Pixels of particles kept from before are not available
@@ -1403,6 +1480,10 @@ begin
     for x := 0 to W - 1 do
       if (FLabels[(y + ARegion.Top)*FWidth + x + ARegion.Left] <> 0) then
         Mask[y*W + x] := False;
+  Fg := 0;
+  for i := 0 to W*H - 1 do
+    if Mask[i] then
+      Inc(Fg);
   Progress(30);
   if Cancelled then Exit;
 
@@ -1437,6 +1518,7 @@ begin
     Inc(Start[L]);
   end;
 
+  Kept := 0;
   for k := 1 to n do
   begin
     if (k mod 64 = 0) then
@@ -1449,7 +1531,17 @@ begin
       Continue;
     p := Start[k] - Cnt[k];
     AddParticle(Pix, p, Cnt[k]);
+    Inc(Kept, Cnt[k]);
   end;
+
+  // Most of the region taken as particles and then discarded: wrong polarity
+  if (Fg > W*H div 2) and (Kept < Fg div 5) then
+    if FParams.DarkObjects then
+      FWarning := 'Most of the region is darker than the threshold and was discarded: ' +
+        'the particles may be bright on a dark background.'
+    else
+      FWarning := 'Most of the region is brighter than the threshold and was discarded: ' +
+        'the particles may be dark on a bright background.';
 
   Progress(100);
   Changed;
@@ -1477,14 +1569,14 @@ begin
   UpdateSmooth;
 
   // Without a previous analysis, the threshold comes from the whole image
-  if not FParams.AutoThreshold then
+  if (FParams.ThresholdMethod = tmManual) then
     FUsedThreshold := FParams.Threshold
   else if not FHasThreshold then
   begin
     SetLength(Vals, FWidth*FHeight);
     for i := 0 to High(Vals) do
       Vals[i] := FSmooth[i];
-    FUsedThreshold := OtsuThreshold(Vals);
+    FUsedThreshold := ComputeThreshold(Vals);
     SetLength(Vals, 0);
   end;
   FHasThreshold := True;
@@ -2070,7 +2162,9 @@ begin
   Result := Doc.CreateElement('particles');
   with TDOMElement(Result) do
   begin
-    SetAttribute('AutoThreshold', UTF8Decode(BoolToStr(FParams.AutoThreshold, True)));
+    // AutoThreshold is kept for older versions
+    SetAttribute('AutoThreshold', UTF8Decode(BoolToStr(FParams.ThresholdMethod <> tmManual, True)));
+    SetAttribute('ThresholdMethod', UTF8Decode(MethodNames[FParams.ThresholdMethod]));
     SetAttribute('Threshold', UTF8Decode(XMLFloat(FParams.Threshold)));
     SetAttribute('DarkObjects', UTF8Decode(BoolToStr(FParams.DarkObjects, True)));
     SetAttribute('Smoothing', UTF8Decode(XMLFloat(FParams.Smoothing)));
@@ -2113,8 +2207,9 @@ procedure TParticleAnalysis.ImportFromXML(Node: TDOMNode);
 var
   k, d, n: Integer;
   Child: TDOMNode;
-  Chain: String;
+  Chain, S: String;
   P: TParticle;
+  m: TThresholdMethod;
 
   function ReadBool(const AName: String; Def: Boolean): Boolean;
   begin
@@ -2123,7 +2218,15 @@ var
 
 begin
   SetLength(FParticles, 0);
-  FParams.AutoThreshold := ReadBool('AutoThreshold', True);
+  // Projects without ThresholdMethod only know Otsu or manual
+  if ReadBool('AutoThreshold', True) then
+    FParams.ThresholdMethod := tmOtsu
+  else
+    FParams.ThresholdMethod := tmManual;
+  S := GetXMLAttr(Node, 'ThresholdMethod');
+  for m := Low(TThresholdMethod) to High(TThresholdMethod) do
+    if SameText(S, MethodNames[m]) then
+      FParams.ThresholdMethod := m;
   FParams.Threshold := GetXMLFloat(Node, 'Threshold', 128);
   FParams.DarkObjects := ReadBool('DarkObjects', True);
   FParams.Smoothing := GetXMLFloat(Node, 'Smoothing', 1);
