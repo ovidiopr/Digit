@@ -185,6 +185,35 @@ inherited MapFrame: TMapFrame
             TabOrder = 5
             OnClick = btnExportProfileClick
           end
+          object chProfile: TChart
+            Left = 0
+            Height = 160
+            Top = 0
+            Width = 0
+            AxisList = <
+              item
+                Marks.LabelBrush.Style = bsClear
+                Minors = <>
+                Title.LabelFont.Orientation = 900
+                Title.Visible = True
+                Title.LabelBrush.Style = bsClear
+              end
+              item
+                Alignment = calBottom
+                Marks.LabelBrush.Style = bsClear
+                Minors = <>
+                Title.Visible = True
+                Title.LabelBrush.Style = bsClear
+              end>
+            Title.Text.Strings = (
+              'TAChart'
+            )
+            Constraints.MinHeight = 160
+            Visible = False
+            object srProfile: TLineSeries
+              LinePen.Color = clBlue
+            end
+          end
         end
       end
       object tsColorBar: TExtPage

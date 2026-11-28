@@ -30,6 +30,8 @@ type
     btnExportVertices: TButton;
     btnExportSummary: TButton;
     btnExportProfile: TButton;
+    chProfile: TChart;
+    srProfile: TLineSeries;
     tsColorBar: TExtPage;
     sbColorBar: TScrollBox;
     lblColorBar: TLabel;
@@ -110,6 +112,7 @@ type
     procedure ShowResults;
     procedure RunAnalysis(const Region: TRect);
     procedure UpdatePanel;
+    procedure ShowProfile;
 
     procedure MapLoaded;
     function ConfirmReplace: Boolean;
@@ -465,9 +468,38 @@ begin
     btnAnalyze.Enabled := MapImage.ImageIsLoaded;
     btnExportParticles.Enabled := MapImage.Particles.Count > 0;
     seThreshold.Enabled := not chkAuto.Checked;
+
+    ShowProfile;
   finally
     FUpdating := False;
   end;
+end;
+
+procedure TMapFrame.ShowProfile;
+var
+  i: Integer;
+  F: TMapFeature;
+  Data: TProfileData;
+begin
+  // Intensity along the selected line profile
+  F := MapImage.SelectedFeature;
+  chProfile.Visible := Assigned(F) and (F.Kind = fkProfile) and (F.Count > 1);
+  srProfile.Clear;
+  if not chProfile.Visible then Exit;
+
+  Data := MapImage.Profile(F);
+  srProfile.BeginUpdate;
+  try
+    for i := 0 to High(Data) do
+      srProfile.AddXY(Data[i].S, Data[i].Value);
+  finally
+    srProfile.EndUpdate;
+  end;
+  chProfile.BottomAxis.Title.Caption := Format('Distance (%s)', [MapImage.MapScale.Units]);
+  if MapImage.HasRaster then
+    chProfile.LeftAxis.Title.Caption := Trim('Value ' + MapImage.Raster.Units)
+  else
+    chProfile.LeftAxis.Title.Caption := 'Luminance';
 end;
 procedure TMapFrame.Undo;
 begin
