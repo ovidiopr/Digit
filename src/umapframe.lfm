@@ -572,7 +572,6 @@ inherited MapFrame: TMapFrame
               'TAChart'
             )
             Constraints.MinHeight = 140
-            TabOrder = 17
             object srHist: TBarSeries
               BarBrush.Color = clRed
               BarWidthPercent = 90
