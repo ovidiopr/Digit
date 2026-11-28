@@ -47,6 +47,7 @@ type
     FHasRubber: Boolean;
     FSelected: Integer;
     FDragUndoDone: Boolean;
+    FKeyMarker: TMarker;
     FFeatureColor: TColor;
 
     FOnScaleBarPicked: TScaleBarPickedEvent;
@@ -89,6 +90,7 @@ type
     destructor Destroy; override;
 
     procedure Reset; override;
+    procedure ShiftActiveMarker(Delta: TPoint); override;
 
     function LoadImageFile(const FileName: TFileName): Boolean;
     function LoadDM3(const FileName: TFileName): Boolean;
@@ -605,6 +607,7 @@ var
   F: TMapFeature;
   Marker: TMarker;
 begin
+  FKeyMarker := nil;
   ClearMarkers;
   if IsEditingBox then
   begin
@@ -685,12 +688,22 @@ begin
 end;
 
 
+procedure TMapImage.ShiftActiveMarker(Delta: TPoint);
+begin
+  // A run of key presses on one vertex is a single undo step
+  FDragUndoDone := Assigned(FKeyMarker) and (FKeyMarker = ActiveMarker);
+  inherited ShiftActiveMarker(Delta);
+  FKeyMarker := ActiveMarker;
+end;
+
+
 function TMapImage.HandleMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer): Boolean;
 var
   i: Integer;
   P: TCurvePoint;
 begin
   Result := False;
+  FKeyMarker := nil;
   P := ImagePoint(X, Y);
 
   case FTool of

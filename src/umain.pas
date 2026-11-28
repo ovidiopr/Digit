@@ -1484,13 +1484,17 @@ end;
 procedure TDigitMainForm.MarkersDeleteExecute(Sender: TObject);
 begin
   if Assigned(ActivePlot) then
-    ActivePlot.MarkersDeleteExecute(Sender);
+    ActivePlot.MarkersDeleteExecute(Sender)
+  else if Assigned(ActiveMap) then
+    ActiveMap.MarkersDeleteExecute(Sender);
 end;
 
 procedure TDigitMainForm.MarkersMoveExecute(Sender: TObject);
 begin
   if Assigned(ActivePlot) then
-    ActivePlot.MarkersMoveExecute(Sender);
+    ActivePlot.MarkersMoveExecute(Sender)
+  else if Assigned(ActiveMap) then
+    ActiveMap.MarkersMoveExecute(Sender);
 end;
 
 procedure TDigitMainForm.ModeBackgroundColorExecute(Sender: TObject);

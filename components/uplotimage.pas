@@ -158,7 +158,6 @@ type
     function ConvertCoords(X, Y: Double): TCurvePoint; overload;
 
     procedure AddMarker(Position: TPoint; NewMarker: Boolean = True); overload;
-    procedure ShiftActiveMarker(Delta: TPoint);
 
     function MoveCurve(FromIdx, ToIdx: Integer): Boolean;
     function MovePlot(FromIdx, ToIdx: Integer): Boolean;
@@ -1031,81 +1030,6 @@ begin
 
   if NewMarker then
     IsChanged := True;
-end;
-
-
-procedure TPlotImage.ShiftActiveMarker(Delta: TPoint);
-var
-  i: Integer;
-  NewPos: TCurvePoint;
-  OldPos, P1, P2: TCurvePoint;
-begin
-  if Assigned(ActiveMarker) then
-  begin
-    NewPos := ActiveMarker.Position + Delta;
-
-    // Check that the marker remains inside the image
-    if ClientRect.Contains(NewPos) then
-    begin
-      for i := 1 to 3 do
-        if (ActiveMarker = AxesMarkers[i]) then
-          Plot.Scale.ImagePoint[i] := NewPos/Zoom;
-
-      with Plot.Box do
-      begin
-        for i := 1 to NumVertices do
-        begin
-          if (ActiveMarker = BoxMarkers[i]) then
-          begin
-            RepaintRegion(Rect[Zoom]);
-            Vertex[i - 1] := NewPos/Zoom;
-
-            EdgeMarkers[i].MoveSilent(Zoom*Edge[i - 1]);
-            EdgeMarkers[PrevVertIdx(i - 1) + 1].MoveSilent(Zoom*Edge[PrevVertIdx(i - 1)]);
-            RepaintRegion(Rect[Zoom]);
-          end;
-
-          if (ActiveMarker = EdgeMarkers[i]) then
-          begin
-            OldPos := Edge[i - 1];
-            MoveEdge(i - 1, NewPos/Zoom);
-            P1 := Zoom*Vertex[NextVertIdx(i - 1)];
-            P2 := Zoom*Vertex[i - 1];
-
-            // Check that no marker moves out of the image
-            if ClientRect.Contains(P1) and ClientRect.Contains(P2) then
-            begin
-              RepaintRegion(Rect[Zoom]);
-
-              BoxMarkers[NextVertIdx(i - 1) + 1].MoveSilent(P1);
-              BoxMarkers[i].MoveSilent(P2);
-
-              EdgeMarkers[NextVertIdx(i - 1) + 1].MoveSilent(Zoom*Edge[NextVertIdx(i - 1)]);
-              EdgeMarkers[PrevVertIdx(i - 1) + 1].MoveSilent(Zoom*Edge[PrevVertIdx(i - 1)]);
-
-              RepaintRegion(Rect[Zoom]);
-
-              NewPos := Zoom*Edge[i - 1];
-            end
-            else
-            begin
-              MoveEdge(i - 1, OldPos);
-              NewPos := OldPos;
-            end;
-          end;
-        end;
-      end;
-
-      if (NewPos <> ActiveMarker.Position) then
-      begin
-        RepaintMarker(ActiveMarker);
-        ActiveMarker.Move(NewPos);
-        RepaintMarker(ActiveMarker);
-
-        IsChanged := True;
-      end;
-    end;
-  end;
 end;
 
 

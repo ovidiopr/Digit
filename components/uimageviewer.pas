@@ -171,6 +171,7 @@ type
     procedure DeleteMarker(Index: Integer; RealDelete: Boolean = True); overload;
     procedure DeleteMarkerUnderCursor;
     procedure DeleteActiveMarker;
+    procedure ShiftActiveMarker(Delta: TPoint); virtual;
     procedure RedrawMarkers;
 
     procedure ClearMarker(Marker: TMarker);
@@ -1347,6 +1348,35 @@ end;
 procedure TImageViewer.DeleteActiveMarker;
 begin
   DeleteMarker(ActiveMarker, True);
+end;
+
+procedure TImageViewer.ShiftActiveMarker(Delta: TPoint);
+var
+  Marker: TMarker;
+  NewPos: TCurvePoint;
+begin
+  Marker := ActiveMarker;
+  if not Assigned(Marker) then Exit;
+  NewPos := Marker.Position + Delta;
+  if not ClientRect.Contains(NewPos) then Exit;
+
+  // Same steps as a mouse drag, so every marker kind is handled
+  FClickedMarker := Marker;
+  try
+    MarkerClicked(Marker, [ssShift]);
+    RepaintForMarkerMove(Marker);
+    BeforeMarkerMove(Marker);
+    Marker.Move(NewPos);
+    AfterMarkerMove(Marker, NewPos);
+    RepaintForMarkerMove(Marker);
+    MarkerDropped(Marker);
+    if Assigned(OnMarkerDragged) then
+      OnMarkerDragged(Self, Marker, True);
+    MarkerDropDone;
+  finally
+    FClickedMarker := nil;
+  end;
+  IsChanged := True;
 end;
 
 

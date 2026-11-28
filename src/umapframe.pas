@@ -132,6 +132,8 @@ type
     procedure Redo; override;
     procedure PasteImage(Stream: TStream); override;
     procedure ParamsFromMap;
+    procedure MarkersMoveExecute(Sender: TObject);
+    procedure MarkersDeleteExecute(Sender: TObject);
   end;
 
 // Small modal form; prompts starting with '?' are check boxes
@@ -325,7 +327,7 @@ end;
 procedure TMapFrame.UpdateControls;
 var
   i: Integer;
-  ImageLoaded: Boolean;
+  ImageLoaded, HasMarker: Boolean;
   Cat: String;
 begin
   // A map tool leaves box editing, so leave the box tab too
@@ -348,6 +350,13 @@ begin
        (Cat = 'Grid') or (Cat = 'Chart') then
       TAction(DigitMainForm.ActionList.Actions[i]).Enabled := False;
   end;
+  // The active vertex or box marker can be moved with the keyboard
+  HasMarker := Assigned(MapImage.ActiveMarker);
+  DigitMainForm.MarkersMoveUp.Enabled := HasMarker;
+  DigitMainForm.MarkersMoveDown.Enabled := HasMarker;
+  DigitMainForm.MarkersMoveLeft.Enabled := HasMarker;
+  DigitMainForm.MarkersMoveRight.Enabled := HasMarker;
+  DigitMainForm.MarkersDelete.Enabled := HasMarker and (not MapImage.EditingBox);
   fraBox.UpdateShellActions(pcInput.ActivePage = tsBox);
   fraGrid.UpdateShellActions(pcInput.ActivePage = tsGrid);
   DigitMainForm.ToolCancelAction.Enabled := MapImage.RunningAction;
@@ -468,6 +477,21 @@ end;
 procedure TMapFrame.Redo;
 begin
   MapImage.Redo;
+  UpdateControls;
+end;
+
+procedure TMapFrame.MarkersMoveExecute(Sender: TObject);
+const
+  Deltas: array[0..3] of TPoint = ((X:0;Y:-1),(X:0;Y:1),(X:-1;Y:0),(X:1;Y:0));
+begin
+  // Fine placement of the active vertex or box marker
+  MapImage.ShiftActiveMarker(Deltas[TComponent(Sender).Tag]);
+  UpdateControls;
+end;
+
+procedure TMapFrame.MarkersDeleteExecute(Sender: TObject);
+begin
+  MapImage.DeleteActiveMarker;
   UpdateControls;
 end;
 procedure TMapFrame.PasteImage(Stream: TStream);

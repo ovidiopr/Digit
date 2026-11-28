@@ -2183,7 +2183,6 @@ begin
   with PlotImage do
   begin
     ShiftActiveMarker(Deltas[TComponent(Sender).Tag]);
-    PlotImageMarkerDragged(Self, ActiveMarker, True);
   end;
 end;
 
