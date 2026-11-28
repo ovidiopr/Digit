@@ -3,8 +3,8 @@ inherited PlotFrame: TPlotFrame
   Width = 1191
   ClientHeight = 498
   ClientWidth = 1191
-  DesignLeft = 278
-  DesignTop = 257
+  DesignLeft = 272
+  DesignTop = 130
   object pnlData: TPanel[0]
     Left = 1028
     Height = 498
@@ -22,14 +22,14 @@ inherited PlotFrame: TPlotFrame
     TabOrder = 3
     object gbSmooth: TGroupBox
       Left = 0
-      Height = 67
-      Top = 89
+      Height = 64
+      Top = 87
       Width = 163
       Align = alTop
       AutoSize = True
       Caption = 'Smooth'
-      ClientHeight = 40
-      ClientWidth = 153
+      ClientHeight = 46
+      ClientWidth = 159
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -42,8 +42,8 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Side = asrCenter
         Left = 2
         Height = 13
-        Top = 5
-        Width = 37
+        Top = 6
+        Width = 35
         BorderSpacing.Left = 2
         Caption = 'Kernel:'
         Font.Color = clBlack
@@ -58,10 +58,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Control = gbSmooth
         AnchorSideRight.Control = gbSmooth
         AnchorSideRight.Side = asrBottom
-        Left = 41
-        Height = 18
+        Left = 39
+        Height = 21
         Top = 2
-        Width = 110
+        Width = 118
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Left = 2
         BorderSpacing.Top = 2
@@ -82,8 +82,8 @@ inherited PlotFrame: TPlotFrame
         AnchorSideRight.Side = asrBottom
         Left = 2
         Height = 13
-        Top = 25
-        Width = 41
+        Top = 29
+        Width = 40
         BorderSpacing.Left = 2
         BorderSpacing.Right = 2
         Caption = 'Degree:'
@@ -100,10 +100,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Side = asrBottom
         AnchorSideRight.Control = gbSmooth
         AnchorSideRight.Side = asrBottom
-        Left = 45
-        Height = 18
-        Top = 22
-        Width = 106
+        Left = 44
+        Height = 21
+        Top = 25
+        Width = 113
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Left = 2
         BorderSpacing.Top = 2
@@ -120,14 +120,14 @@ inherited PlotFrame: TPlotFrame
     end
     object gbResample: TGroupBox
       Left = 0
-      Height = 89
+      Height = 87
       Top = 0
       Width = 163
       Align = alTop
       AutoSize = True
       Caption = 'Resample'
-      ClientHeight = 62
-      ClientWidth = 153
+      ClientHeight = 69
+      ClientWidth = 159
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -141,8 +141,8 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Side = asrCenter
         Left = 2
         Height = 13
-        Top = 5
-        Width = 36
+        Top = 6
+        Width = 35
         BorderSpacing.Left = 2
         BorderSpacing.Top = 5
         Caption = 'Points:'
@@ -158,10 +158,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Control = gbResample
         AnchorSideRight.Control = gbResample
         AnchorSideRight.Side = asrBottom
-        Left = 40
-        Height = 19
+        Left = 39
+        Height = 21
         Top = 2
-        Width = 111
+        Width = 118
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Left = 2
         BorderSpacing.Top = 2
@@ -182,8 +182,8 @@ inherited PlotFrame: TPlotFrame
         AnchorSideRight.Side = asrBottom
         Left = 2
         Height = 13
-        Top = 46
-        Width = 11
+        Top = 52
+        Width = 9
         BorderSpacing.Left = 2
         BorderSpacing.Right = 2
         Caption = 'X:'
@@ -198,9 +198,9 @@ inherited PlotFrame: TPlotFrame
         AnchorSideLeft.Side = asrBottom
         AnchorSideTop.Control = seInterpDegree
         AnchorSideTop.Side = asrBottom
-        Left = 15
-        Height = 19
-        Top = 43
+        Left = 13
+        Height = 21
+        Top = 48
         Width = 71
         BorderSpacing.Left = 2
         BorderSpacing.Top = 2
@@ -219,10 +219,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Control = seXo
         AnchorSideTop.Side = asrCenter
         AnchorSideRight.Side = asrBottom
-        Left = 88
+        Left = 86
         Height = 13
-        Top = 46
-        Width = 5
+        Top = 52
+        Width = 4
         BorderSpacing.Left = 2
         Caption = '-'
         Font.Color = clBlack
@@ -238,10 +238,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Side = asrCenter
         AnchorSideRight.Control = gbResample
         AnchorSideRight.Side = asrBottom
-        Left = 95
-        Height = 19
-        Top = 43
-        Width = 56
+        Left = 92
+        Height = 21
+        Top = 48
+        Width = 65
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Left = 2
         BorderSpacing.Right = 2
@@ -260,8 +260,8 @@ inherited PlotFrame: TPlotFrame
         AnchorSideRight.Side = asrBottom
         Left = 2
         Height = 13
-        Top = 26
-        Width = 41
+        Top = 29
+        Width = 40
         BorderSpacing.Left = 2
         BorderSpacing.Right = 2
         Caption = 'Degree:'
@@ -278,10 +278,10 @@ inherited PlotFrame: TPlotFrame
         AnchorSideTop.Side = asrBottom
         AnchorSideRight.Control = gbResample
         AnchorSideRight.Side = asrBottom
-        Left = 45
-        Height = 18
-        Top = 23
-        Width = 106
+        Left = 44
+        Height = 21
+        Top = 25
+        Width = 113
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Left = 2
         BorderSpacing.Top = 2
@@ -298,13 +298,13 @@ inherited PlotFrame: TPlotFrame
     end
     object gbData: TGroupBox
       Left = 0
-      Height = 342
-      Top = 156
+      Height = 347
+      Top = 151
       Width = 163
       Align = alClient
       Caption = 'Data'
-      ClientHeight = 315
-      ClientWidth = 153
+      ClientHeight = 329
+      ClientWidth = 159
       Font.Color = clBlack
       Font.Height = -11
       Font.Name = 'Default'
@@ -313,9 +313,9 @@ inherited PlotFrame: TPlotFrame
       TabOrder = 2
       object leData: TValueListEditor
         Left = 0
-        Height = 315
+        Height = 329
         Top = 0
-        Width = 153
+        Width = 159
         Align = alClient
         AutoEdit = False
         RowCount = 2
@@ -329,7 +329,7 @@ inherited PlotFrame: TPlotFrame
         )
         ColWidths = (
           64
-          87
+          91
         )
       end
     end
@@ -391,13 +391,13 @@ inherited PlotFrame: TPlotFrame
         Tab.Hint = 'Curve options|Options to configure the digitization of the current curve'
         object sbCurve: TScrollBox
           Left = 0
-          Height = 216
+          Height = 217
           Top = 0
-          Width = 218
-          HorzScrollBar.Page = 168
+          Width = 220
+          HorzScrollBar.Page = 153
           VertScrollBar.Page = 181
           Align = alClient
-          ClientHeight = 214
+          ClientHeight = 213
           ClientWidth = 216
           ParentBackground = False
           TabOrder = 0
@@ -408,7 +408,7 @@ inherited PlotFrame: TPlotFrame
             Left = 5
             Height = 13
             Top = 8
-            Width = 34
+            Width = 31
             BorderSpacing.Left = 5
             BorderSpacing.Top = 9
             Caption = 'Color:'
@@ -423,10 +423,10 @@ inherited PlotFrame: TPlotFrame
             AnchorSideLeft.Side = asrBottom
             AnchorSideRight.Control = sbCurve
             AnchorSideRight.Side = asrBottom
-            Left = 44
+            Left = 41
             Height = 25
             Top = 2
-            Width = 167
+            Width = 170
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Left = 5
             BorderSpacing.Top = 2
@@ -463,8 +463,8 @@ inherited PlotFrame: TPlotFrame
             ChildSizing.ShrinkVertical = crsScaleChilds
             ChildSizing.Layout = cclLeftToRightThenTopToBottom
             ChildSizing.ControlsPerLine = 1
-            ClientHeight = 29
-            ClientWidth = 196
+            ClientHeight = 38
+            ClientWidth = 202
             Font.Color = clBlack
             Font.Height = -11
             Font.Name = 'Default'
@@ -486,7 +486,7 @@ inherited PlotFrame: TPlotFrame
             Left = 5
             Height = 13
             Top = 95
-            Width = 30
+            Width = 26
             BorderSpacing.Left = 5
             BorderSpacing.Top = 10
             Caption = 'Step:'
@@ -504,10 +504,10 @@ inherited PlotFrame: TPlotFrame
             AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbCurve
             AnchorSideRight.Side = asrBottom
-            Left = 40
+            Left = 36
             Height = 22
             Top = 90
-            Width = 171
+            Width = 175
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -590,7 +590,7 @@ inherited PlotFrame: TPlotFrame
             Left = 5
             Height = 13
             Top = 118
-            Width = 47
+            Width = 42
             BorderSpacing.Left = 5
             BorderSpacing.Top = 10
             Caption = 'Interval:'
@@ -608,10 +608,10 @@ inherited PlotFrame: TPlotFrame
             AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbCurve
             AnchorSideRight.Side = asrBottom
-            Left = 57
+            Left = 52
             Height = 22
             Top = 113
-            Width = 154
+            Width = 159
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -694,7 +694,7 @@ inherited PlotFrame: TPlotFrame
             Left = 5
             Height = 13
             Top = 141
-            Width = 59
+            Width = 52
             BorderSpacing.Left = 5
             BorderSpacing.Top = 10
             Caption = 'Tolerance:'
@@ -712,10 +712,10 @@ inherited PlotFrame: TPlotFrame
             AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbCurve
             AnchorSideRight.Side = asrBottom
-            Left = 69
+            Left = 62
             Height = 22
             Top = 136
-            Width = 142
+            Width = 149
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -797,7 +797,7 @@ inherited PlotFrame: TPlotFrame
             Left = 5
             Height = 13
             Top = 164
-            Width = 69
+            Width = 63
             BorderSpacing.Left = 5
             BorderSpacing.Top = 10
             Caption = 'Line spread:'
@@ -815,10 +815,10 @@ inherited PlotFrame: TPlotFrame
             AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbCurve
             AnchorSideRight.Side = asrBottom
-            Left = 79
+            Left = 73
             Height = 22
             Top = 159
-            Width = 132
+            Width = 138
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -1918,26 +1918,6 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
-          inherited sbPlotBox: TScrollBox
-            ClientHeight = 333
-            ClientWidth = 220
-            inherited gbVertex1: TGroupBox
-              ClientHeight = 71
-              ClientWidth = 218
-            end
-            inherited gbVertex2: TGroupBox
-              ClientHeight = 71
-              ClientWidth = 218
-            end
-            inherited gbVertex3: TGroupBox
-              ClientHeight = 71
-              ClientWidth = 218
-            end
-            inherited gbVertex4: TGroupBox
-              ClientHeight = 71
-              ClientWidth = 218
-            end
-          end
         end
       end
       object tsGrid: TExtPage
@@ -1952,10 +1932,6 @@ inherited PlotFrame: TPlotFrame
           Align = alClient
           ClientHeight = 158
           ParentBackground = False
-          inherited sbGrid: TScrollBox
-            ClientHeight = 260
-            ClientWidth = 212
-          end
         end
       end
     end
@@ -2134,20 +2110,22 @@ inherited PlotFrame: TPlotFrame
       TabPosition = tpBottom
       object tsPicture: TTabSheet
         Caption = 'Picture'
-        ClientHeight = 404
-        ClientWidth = 788
+        ClientHeight = 402
+        ClientWidth = 790
         Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'Default'
         ParentFont = False
         object ScrollBox: TScrollBox
           Left = 0
-          Height = 404
+          Height = 402
           Top = 0
-          Width = 788
-          HorzScrollBar.Page = 1
-          VertScrollBar.Page = 1
+          Width = 790
+          HorzScrollBar.Page = 100
+          VertScrollBar.Page = 100
           Align = alClient
+          ClientHeight = 398
+          ClientWidth = 786
           ParentBackground = False
           TabOrder = 0
           object PlotImage: TPlotImage
@@ -2157,18 +2135,18 @@ inherited PlotFrame: TPlotFrame
             Width = 100
             Visible = False
             OnMouseDown = PlotImageMouseDown
+            OnMouseLeave = PlotImageMouseLeave
             OnMouseMove = PlotImageMouseMove
             OnMouseUp = PlotImageMouseUp
-            OnMouseLeave = PlotImageMouseLeave
             OnResize = PlotImageResize
             OnChange = PlotImageChange
             OnPrintMessage = PlotImagePrintMessage
             OnShowProgress = ViewerShowProgress
             OnHideProgress = ViewerHideProgress
             OnRegionSelected = PlotImageRegionSelected
-            OnStateChanged = PlotImageStateChanged
             OnMarkerDragged = PlotImageMarkerDragged
             OnZoomChanged = PlotImageZoomChanged
+            OnStateChanged = PlotImageStateChanged
             OnActivePlotChanging = PlotImageActivePlotChanging
             OnActivePlotChanged = PlotImageActivePlotChanged
             OnActiveCurveChanging = PlotImageActiveCurveChanging
@@ -2178,8 +2156,8 @@ inherited PlotFrame: TPlotFrame
       end
       object tsPlot: TTabSheet
         Caption = 'Plot'
-        ClientHeight = 404
-        ClientWidth = 788
+        ClientHeight = 402
+        ClientWidth = 790
         Font.Color = clBlack
         Font.Height = -11
         Font.Name = 'Default'
@@ -2187,9 +2165,9 @@ inherited PlotFrame: TPlotFrame
         ParentFont = False
         object MainPlot: TChart
           Left = 0
-          Height = 404
+          Height = 402
           Top = 0
-          Width = 788
+          Width = 790
           AxisList = <          
             item
               Grid.Style = psClear
@@ -2244,8 +2222,8 @@ inherited PlotFrame: TPlotFrame
       end
       object tsLog: TTabSheet
         Caption = 'Log'
-        ClientHeight = 404
-        ClientWidth = 788
+        ClientHeight = 402
+        ClientWidth = 790
         Font.Color = clWindowText
         Font.Height = -13
         Font.Name = 'System'
@@ -2253,9 +2231,9 @@ inherited PlotFrame: TPlotFrame
         ParentFont = False
         object msgArea: TListBox
           Left = 0
-          Height = 404
+          Height = 402
           Top = 0
-          Width = 788
+          Width = 790
           Align = alClient
           Font.CharSet = ANSI_CHARSET
           Font.Color = clWindowText
@@ -2293,15 +2271,15 @@ inherited PlotFrame: TPlotFrame
     end
   end
   object AxisTransformLog: TChartAxisTransformations[5]
-    Left = 728
-    Top = 456
+    Left = 240
+    Top = 432
     object atLog: TLogarithmAxisTransform
       Base = 2.71828182845905
     end
   end
   object AxisTransformInv: TChartAxisTransformations[6]
-    Left = 760
-    Top = 456
+    Left = 272
+    Top = 432
     object atInverse: TUserDefinedAxisTransform
       OnAxisToGraph = atInverseAxisToGraph
       OnGraphToAxis = atInverseGraphToAxis
