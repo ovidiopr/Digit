@@ -783,10 +783,8 @@ begin
     Exit;
   end;
 
-  if (Doc.DigitFileName = '') then
-    S := AppFullName
-  else
-    S := AppFullName + ' - ' + ExtractFileName(Doc.DigitFileName);
+  // Same name as the tab, noname.dig for new documents
+  S := AppFullName + ' - ' + Doc.Title;
   if not Doc.IsSaved then
     S := S + '*';
   if (Caption <> S) then

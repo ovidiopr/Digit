@@ -5840,7 +5840,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object sep04: TToolButton
-      Left = 1128
+      Left = 1164
       Height = 36
       Top = 2
       Caption = 'sep04'
@@ -5904,7 +5904,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnCursorMode: TToolButton
-      Left = 713
+      Left = 749
       Top = 2
       Action = ModeCursor
       Grouped = True
@@ -5912,7 +5912,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnMarkersMode: TToolButton
-      Left = 749
+      Left = 785
       Top = 2
       Action = ModeMarkers
       Grouped = True
@@ -5920,7 +5920,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnColorMode: TToolButton
-      Left = 785
+      Left = 821
       Top = 2
       Action = ModeColor
       Grouped = True
@@ -5928,7 +5928,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnCorrectPoints: TToolButton
-      Left = 893
+      Left = 929
       Top = 2
       Action = ModeDragPoints
       DropdownMenu = DragMenu
@@ -6052,7 +6052,7 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object btnMapEditParticles: TToolButton
-      Left = 677
+      Left = 713
       Top = 2
       Action = MapToolEditParticles
       ParentShowHint = False
@@ -6061,14 +6061,14 @@ object DigitMainForm: TDigitMainForm
       Visible = False
     end
     object sep03: TToolButton
-      Left = 1000
+      Left = 1036
       Height = 36
       Top = 2
       Caption = 'sep03'
       Style = tbsSeparator
     end
     object btnResample: TToolButton
-      Left = 1008
+      Left = 1044
       Top = 2
       Action = ToolBSplines
       DropdownMenu = ResampleMenu
@@ -6077,21 +6077,21 @@ object DigitMainForm: TDigitMainForm
       Style = tbsDropDown
     end
     object btnSmooth: TToolButton
-      Left = 1056
+      Left = 1092
       Top = 2
       Action = ToolSmooth
       ParentShowHint = False
       ShowHint = True
     end
     object btnSymbols: TToolButton
-      Left = 1092
+      Left = 1128
       Top = 2
       Action = ToolConvertToSymbols
       ParentShowHint = False
       ShowHint = True
     end
     object btnGroupPointsmode: TToolButton
-      Left = 821
+      Left = 857
       Top = 2
       Action = ModeGroupPoints
       Grouped = True
@@ -6099,7 +6099,7 @@ object DigitMainForm: TDigitMainForm
       ShowHint = True
     end
     object btnDeletePointsMode: TToolButton
-      Left = 857
+      Left = 893
       Top = 2
       Action = ModeDeletePoints
       Grouped = True
@@ -6220,7 +6220,7 @@ object DigitMainForm: TDigitMainForm
       Action = EditZoomResize
     end
     object tbWidth: TBCTrackbarUpdown
-      Left = 941
+      Left = 977
       Height = 36
       Hint = 'Width for drag mode| Width for drag curve points mode'
       Top = 2
@@ -6348,6 +6348,7 @@ object DigitMainForm: TDigitMainForm
     Align = alClient
     DoubleBuffered = True
     TabSize = 28
+    TabOptions = [etoActivateNewTab, etoShowCloseButton, etoShowAddButton, etoCloseOnMiddleClick, etoAllowDragReorder, etoActiveBold]
     ParentColor = False
     AddMenu = NewDocMenu
     OnTabDeleting = DocumentsTabDeleting

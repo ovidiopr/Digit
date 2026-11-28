@@ -5,7 +5,7 @@ unit uMapImage;
 interface
 
 uses
-  Classes, SysUtils, Math, Types, Fgl, Controls, Graphics, ExtDlgs, DOM, XMLRead,
+  Classes, SysUtils, Math, Types, Fgl, Controls, Forms, Graphics, ExtDlgs, DOM, XMLRead,
   XMLWrite, System.UITypes, BGRABitmap, BGRABitmapTypes, uSciDM3,
   uCoordinates, uMarker, uImageViewer, uMapScale, uMapFeatures, uMapRaster,
   uColorBar, uParticles;
@@ -60,6 +60,7 @@ type
     FSelParticles: TIntegerDynArray;
     FCutting: Boolean;
     FCutStart: TCurvePoint;
+    FHoverParticle: Integer;
     FFeatureColor: TColor;
 
     FOnScaleBarPicked: TScaleBarPickedEvent;
@@ -91,6 +92,12 @@ type
     function ParticleCancel: Boolean;
     procedure ParticleProgress(Percent: Integer);
     procedure SetShowParticles(Value: Boolean);
+    function ParticleUnder(X, Y: Integer): Integer;
+    function ParticleHint(Id: Integer): String;
+    procedure RepaintParticle(Id: Integer);
+    procedure SetHoverParticle(Id: Integer);
+    procedure MouseLeave; override;
+    procedure DoOnShowHint(HintInfo: PHintInfo); override;
     function CanStartRegion(Shift: TShiftState): Boolean; override;
 
     procedure SetEditingBox(Value: Boolean); override;
@@ -249,6 +256,7 @@ begin
   FParticles.ReleaseImage;
   SetLength(FSelParticles, 0);
   FCutting := False;
+  FHoverParticle := 0;
   FSourceFile := '';
   FHasRubber := False;
   FSelected := -1;
@@ -407,6 +415,7 @@ begin
   FParticles.Clear;
   FParticles.ReleaseImage;
   SetLength(FSelParticles, 0);
+  FHoverParticle := 0;
   FreeAndNil(FPending);
   FUndo.Clear;
   FRedo.Clear;
@@ -827,8 +836,21 @@ end;
 function TMapImage.HandleMouseMove(Shift: TShiftState; X, Y: Integer): Boolean;
 var
   R: TRect;
+  Id: Integer;
 begin
   Result := False;
+  // Particle under the cursor, for the highlight and the hint
+  if Dragging or (Shift*[ssLeft, ssRight, ssMiddle] <> []) then
+    Id := 0
+  else
+    Id := ParticleUnder(X, Y);
+  if (Id <> FHoverParticle) then
+  begin
+    SetHoverParticle(Id);
+    // The hint restarts with the data of the new particle
+    Application.ActivateHint(Mouse.CursorPos);
+  end;
+
   if FCutting or Assigned(FPending) then
   begin
     // Only the area of the old and new line is repainted
@@ -921,7 +943,7 @@ var
   i, k: Integer;
   Pts: array of TPointF;
   Last: TCurvePoint;
-  c: TBGRAPixel;
+  c, Fill: TBGRAPixel;
 begin
   // Colour bar sampling line
   if FColorBar.Defined or FColorBar.NeedsRebuild then
@@ -942,10 +964,15 @@ begin
           SetLength(Pts, Length(Contour));
           for k := 0 to High(Contour) do
             Pts[k] := PointF(Zoom*Contour[k].X, Zoom*Contour[k].Y);
-          if IsParticleSelected(Id) then
-            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(255, 220, 0), 2, BGRAPixelTransparent)
+          // Slight colouring of the particle under the cursor
+          if (Id = FHoverParticle) then
+            Fill := BGRA(0, 255, 255, 64)
           else
-            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(0, 255, 255), 1, BGRAPixelTransparent);
+            Fill := BGRAPixelTransparent;
+          if IsParticleSelected(Id) then
+            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(255, 220, 0), 2, Fill)
+          else
+            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(0, 255, 255), 1, Fill);
         end;
 
   // Cut line
@@ -1178,6 +1205,80 @@ begin
     FShowParticles := Value;
     RepaintAll;
   end;
+end;
+
+
+function TMapImage.ParticleUnder(X, Y: Integer): Integer;
+var
+  P: TCurvePoint;
+begin
+  // Only while the outlines are shown and nothing is being drawn
+  Result := 0;
+  if not (FShowParticles or (FTool = mtParticle)) or FCutting or Assigned(FPending) or
+    not ImageIsLoaded then Exit;
+  P := ImagePoint(X, Y);
+  Result := FParticles.ParticleAt(Round(P.X), Round(P.Y));
+end;
+
+
+function TMapImage.ParticleHint(Id: Integer): String;
+var
+  i: Integer;
+begin
+  Result := '';
+  i := FParticles.IndexOf(Id);
+  if (i < 0) then Exit;
+  with FParticles.Particles[i] do
+  begin
+    Result := Format('Particle %d', [Id]) + LineEnding +
+      Format('Area: %.4g %s', [Area, FMapScale.AreaUnits]) + LineEnding +
+      Format('Equivalent radius: %.4g %s', [EqDiameter/2, FMapScale.Units]) + LineEnding;
+    if (FeretMin > 0) then
+      Result := Result + Format('Aspect ratio: %.3g', [Aspect])
+    else
+      Result := Result + 'Aspect ratio: -';
+  end;
+end;
+
+
+procedure TMapImage.RepaintParticle(Id: Integer);
+var
+  i, m: Integer;
+  R: TRect;
+begin
+  i := FParticles.IndexOf(Id);
+  if (i < 0) then Exit;
+  R := FParticles.Particles[i].Bounds;
+  m := Ceil(Zoom) + 2;
+  RepaintRegion(TRect.Create(Floor(Zoom*R.Left) - m, Floor(Zoom*R.Top) - m,
+    Ceil(Zoom*R.Right) + m, Ceil(Zoom*R.Bottom) + m));
+end;
+
+
+procedure TMapImage.SetHoverParticle(Id: Integer);
+begin
+  if (Id = FHoverParticle) then Exit;
+  RepaintParticle(FHoverParticle);
+  FHoverParticle := Id;
+  RepaintParticle(FHoverParticle);
+end;
+
+
+procedure TMapImage.MouseLeave;
+begin
+  SetHoverParticle(0);
+  inherited MouseLeave;
+end;
+
+
+procedure TMapImage.DoOnShowHint(HintInfo: PHintInfo);
+var
+  Id: Integer;
+begin
+  inherited DoOnShowHint(HintInfo);
+  Id := ParticleUnder(HintInfo^.CursorPos.X, HintInfo^.CursorPos.Y);
+  if (Id > 0) then
+    HintInfo^.HintStr := ParticleHint(Id);
 end;
 
 
