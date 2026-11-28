@@ -635,9 +635,7 @@ begin
   if InMouseMove then Exit;
   InMouseMove := True;
   try
-    // Empty message stack
-    Application.ProcessMessages;
-
+    // No message pump here, it would repaint at mouse rate
     inherited MouseMove(Shift, MouseMovePos.X, MouseMovePos.Y);
 
     if HandleMouseMove(Shift, MouseMovePos.X, MouseMovePos.Y) then
@@ -720,9 +718,6 @@ begin
   // Make sure that there are no previous events in the stack
   InMouseMove := True;
   try
-    // Empty message stack
-    Application.ProcessMessages;
-
     if HandleMouseUp(Button, Shift, X, Y) then
     begin
       inherited MouseUp(Button, Shift, X, Y);

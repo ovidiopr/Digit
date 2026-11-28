@@ -242,7 +242,10 @@ type
 
     UpdatingTable: Boolean;
     UpdatingPlot: Boolean;
+    FRefreshQueued: Boolean;
+    FRefreshTable: Boolean;
 
+    procedure DeferredRefresh(Data: PtrInt);
     function GetScaleCount: Integer;
     function GetCurveCount: Integer;
     function GetManualZoom: Boolean;
@@ -371,6 +374,8 @@ end;
 
 destructor TPlotFrame.Destroy;
 begin
+  // A queued refresh must not run on a freed frame
+  Application.RemoveAsyncCalls(Self);
   // No chart events once the image is gone
   MainPlot.OnMouseMove := nil;
   inherited Destroy;
@@ -578,34 +583,37 @@ begin
   // Make sure that there are no previous events in the stack
   if UpdatingPlot then Exit;
   UpdatingPlot := True;
-  // Empty message stack
-  Application.ProcessMessages;
-
   try
     //Draw the plot in the Chart
     for i := 0 to PlotImage.CurveCount - 1 do
     begin
       with TLineSeries(MainPlot.Series.Items[i]) do
       begin
-        Clear;
-        with PlotImage.Plot do
-        begin
-          if (Scale.IsValid and Curves[i].HasPoints) then
+        // One redraw per series, not one per point
+        BeginUpdate;
+        try
+          Clear;
+          with PlotImage.Plot do
           begin
-            SeriesColor := Curves[i].Color;
-            Pointer.Style := psCircle;
-            Pointer.Brush.Color := Curves[i].Color;
-            Pointer.Pen.Color := clBlack;
-            ShowLines := not Curves[i].ShowAsSymbols;
-            ShowPoints := Curves[i].ShowAsSymbols;
-            try
-              PtCv := PlotCurves[i];
-              for j := 0 to PtCv.Count - 1 do
-                AddXY(PtCv.X[j], PtCv.Y[j]);
-            finally
-              PtCv.Free;
+            if (Scale.IsValid and Curves[i].HasPoints) then
+            begin
+              SeriesColor := Curves[i].Color;
+              Pointer.Style := psCircle;
+              Pointer.Brush.Color := Curves[i].Color;
+              Pointer.Pen.Color := clBlack;
+              ShowLines := not Curves[i].ShowAsSymbols;
+              ShowPoints := Curves[i].ShowAsSymbols;
+              try
+                PtCv := PlotCurves[i];
+                for j := 0 to PtCv.Count - 1 do
+                  AddXY(PtCv.X[j], PtCv.Y[j]);
+              finally
+                PtCv.Free;
+              end;
             end;
           end;
+        finally
+          EndUpdate;
         end;
       end;
     end;
@@ -621,9 +629,8 @@ begin
   // Make sure that there are no previous events in the stack
   if UpdatingTable then Exit;
   UpdatingTable := True;
-  // Empty message stack
-  Application.ProcessMessages;
-
+  // One repaint of the table at the end
+  leData.BeginUpdate;
   try
     // Avoid loops
     leData.OnValidateEntry := nil;
@@ -649,6 +656,7 @@ begin
     // Restore data validation
     leData.OnValidateEntry := @leDataValidateEntry;
     leData.OnSelectCell := @leDataSelectCell;
+    leData.EndUpdate;
 
     UpdatingTable := False;
   end;
@@ -668,10 +676,6 @@ end;
 
 procedure TPlotFrame.UpdateView;
 begin
-  //The image is visible, update it first
-  if (PageControl.ActivePageIndex = 0) then
-    Application.ProcessMessages;
-
   PlotCurve;
   UpdateValues;
 end;
@@ -2001,8 +2005,26 @@ end;
 
 procedure TPlotFrame.PlotImageChange(Sender: TObject);
 begin
+  // Mark the change now, refresh once the pending events are handled
+  StoreSaved(False);
   // Only update the table when the scale changes
-  SetSavedState(False, PlotImage.State in [piSetCurve, piSetScale]);
+  FRefreshTable := FRefreshTable or (PlotImage.State in [piSetCurve, piSetScale]);
+  if not FRefreshQueued then
+  begin
+    FRefreshQueued := True;
+    Application.QueueAsyncCall(@DeferredRefresh, 0);
+  end;
+end;
+
+procedure TPlotFrame.DeferredRefresh(Data: PtrInt);
+var
+  UpdateTable: Boolean;
+begin
+  // One refresh for a burst of changes
+  FRefreshQueued := False;
+  UpdateTable := FRefreshTable;
+  FRefreshTable := False;
+  SetSavedState(IsSaved, UpdateTable);
 end;
 
 procedure TPlotFrame.PlotImagePrintMessage(Sender: TObject;

@@ -209,7 +209,7 @@ var
   TempBmp: TBitmap;
   Xo, Xf, Yo, Yf, Xc, Yc: Integer;
 begin
-  // No ProcessMessages here, the viewer already flushed the queue before this event
+  // No ProcessMessages here, it would repaint at mouse rate
 
   if (X < span) then
   begin
