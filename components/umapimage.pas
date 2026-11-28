@@ -92,7 +92,6 @@ type
     function ParticleCancel: Boolean;
     procedure ParticleProgress(Percent: Integer);
     procedure SetShowParticles(Value: Boolean);
-    function ParticleUnder(X, Y: Integer): Integer;
     function ParticleHint(Id: Integer): String;
     procedure RepaintParticle(Id: Integer);
     procedure SetHoverParticle(Id: Integer);
@@ -148,6 +147,10 @@ type
     function SplitSelectedParticle: Boolean;
     function MergeSelectedParticles: Boolean;
     procedure ClearParticleSelection;
+    procedure DeleteAllParticles;
+    function SmoothParticles: Boolean;
+    function ParticleUnder(X, Y: Integer): Integer;
+    function ParticleInfo(Id: Integer): String;
 
     function SaveToXML(FileName: TFileName): Boolean;
     function LoadFromXML(FileName: TFileName; PictureDlg: TOpenPictureDialog = nil): Boolean;
@@ -961,9 +964,19 @@ begin
       with FParticles.Particles[i] do
         if (Length(Contour) > 1) then
         begin
-          SetLength(Pts, Length(Contour));
-          for k := 0 to High(Contour) do
-            Pts[k] := PointF(Zoom*Contour[k].X, Zoom*Contour[k].Y);
+          // The smoothed outline when there is one
+          if (Length(Outline) > 2) then
+          begin
+            SetLength(Pts, Length(Outline));
+            for k := 0 to High(Outline) do
+              Pts[k] := PointF(Zoom*Outline[k].X, Zoom*Outline[k].Y);
+          end
+          else
+          begin
+            SetLength(Pts, Length(Contour));
+            for k := 0 to High(Contour) do
+              Pts[k] := PointF(Zoom*Contour[k].X, Zoom*Contour[k].Y);
+          end;
           // Slight colouring of the particle under the cursor
           if (Id = FHoverParticle) then
             Fill := BGRA(0, 255, 255, 64)
@@ -1218,6 +1231,75 @@ begin
     not ImageIsLoaded then Exit;
   P := ImagePoint(X, Y);
   Result := FParticles.ParticleAt(Round(P.X), Round(P.Y));
+end;
+
+
+function TMapImage.ParticleInfo(Id: Integer): String;
+var
+  i: Integer;
+begin
+  // One line for the status bar
+  Result := '';
+  i := FParticles.IndexOf(Id);
+  if (i < 0) then Exit;
+  with FParticles.Particles[i] do
+  begin
+    Result := Format('Particle %d: A = %.4g %s, r = %.4g %s', [Id, Area, FMapScale.AreaUnits,
+      EqDiameter/2, FMapScale.Units]);
+    if (FeretMin > 0) then
+      Result := Result + Format(', AR = %.3g', [Aspect]);
+  end;
+end;
+
+
+procedure TMapImage.DeleteAllParticles;
+var
+  Ids: TIntegerDynArray;
+  i: Integer;
+begin
+  if (FParticles.Count = 0) then Exit;
+  PrepareParticles;
+  SetLength(Ids, FParticles.Count);
+  for i := 0 to High(Ids) do
+    Ids[i] := FParticles.Particles[i].Id;
+  PushUndo;
+  FParticles.Delete(Ids);
+  SetLength(FSelParticles, 0);
+  FHoverParticle := 0;
+  IsChanged := True;
+  RepaintAll;
+end;
+
+
+function TMapImage.SmoothParticles: Boolean;
+var
+  Ids: TIntegerDynArray;
+  i: Integer;
+begin
+  Result := False;
+  if (FParticles.Count = 0) then Exit;
+  PrepareParticles;
+  // The selection, or every particle when nothing is selected
+  if (Length(FSelParticles) > 0) then
+    Ids := Copy(FSelParticles)
+  else
+  begin
+    SetLength(Ids, FParticles.Count);
+    for i := 0 to High(Ids) do
+      Ids[i] := FParticles.Particles[i].Id;
+  end;
+  PushUndo;
+  Result := FParticles.SmoothOutlines(Ids, FParticles.Params.OutlineSmoothing) > 0;
+  if Result then
+  begin
+    IsChanged := True;
+    RepaintAll;
+  end
+  else
+  begin
+    DropUndo;
+    ParticleMessage('No outline could be smoothed.');
+  end;
 end;
 
 

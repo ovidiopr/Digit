@@ -63,8 +63,12 @@ type
     btnExportParticles: TButton;
     lblEdit: TLabel;
     btnDeleteParticles: TButton;
+    btnDeleteAllParticles: TButton;
     btnSplitParticle: TButton;
     btnMergeParticles: TButton;
+    lblOutlineSmooth: TLabel;
+    seOutlineSmooth: TFloatSpinEdit;
+    btnSmoothParticles: TButton;
     lblResults: TLabel;
     chHist: TChart;
     srHist: TBarSeries;
@@ -100,6 +104,8 @@ type
     procedure btnDeleteParticlesClick(Sender: TObject);
     procedure btnSplitParticleClick(Sender: TObject);
     procedure btnMergeParticlesClick(Sender: TObject);
+    procedure btnDeleteAllParticlesClick(Sender: TObject);
+    procedure btnSmoothParticlesClick(Sender: TObject);
     procedure MapImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure MapImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -493,6 +499,12 @@ begin
     btnDeleteParticles.Enabled := Length(MapImage.SelectedParticles) > 0;
     btnSplitParticle.Enabled := Length(MapImage.SelectedParticles) = 1;
     btnMergeParticles.Enabled := Length(MapImage.SelectedParticles) > 1;
+    btnDeleteAllParticles.Enabled := MapImage.Particles.Count > 0;
+    btnSmoothParticles.Enabled := MapImage.Particles.Count > 0;
+    if (Length(MapImage.SelectedParticles) > 0) then
+      btnSmoothParticles.Caption := 'Smooth selected outlines'
+    else
+      btnSmoothParticles.Caption := 'Smooth all outlines';
     // Statistics follow every analysis or edit
     if (MapImage.Particles.Version <> FShownVersion) then
     begin
@@ -629,6 +641,10 @@ begin
   if not IsNan(z) then
     S := S + Format('   z = %.4g %s', [z, MapImage.ColorBar.Units]);
   DigitMainForm.StatusBar.Panels[3].Text := S;
+
+  // Particle under the cursor; panel 4 also shows the progress of long actions
+  if not MapImage.RunningAction then
+    DigitMainForm.StatusBar.Panels[4].Text := MapImage.ParticleInfo(MapImage.ParticleUnder(X, Y));
 end;
 
 procedure TMapFrame.MapImageMouseUp(Sender: TObject; Button: TMouseButton;
@@ -643,6 +659,9 @@ begin
 
   DigitMainForm.StatusBar.Panels[1].Text := '';
   DigitMainForm.StatusBar.Panels[2].Text := '';
+  DigitMainForm.StatusBar.Panels[3].Text := '';
+  if not MapImage.RunningAction then
+    DigitMainForm.StatusBar.Panels[4].Text := '';
 end;
 procedure TMapFrame.MapImageChange(Sender: TObject);
 begin
@@ -778,6 +797,20 @@ begin
   MapImage.MergeSelectedParticles;
   UpdateControls;
 end;
+
+procedure TMapFrame.btnDeleteAllParticlesClick(Sender: TObject);
+begin
+  MapImage.DeleteAllParticles;
+  UpdateControls;
+end;
+
+procedure TMapFrame.btnSmoothParticlesClick(Sender: TObject);
+begin
+  // Uses the current settings
+  ParamsToMap;
+  MapImage.SmoothParticles;
+  UpdateControls;
+end;
 function TMapFrame.AskFile(const ATitle, AName: String): Boolean;
 begin
   SaveDlg.Title := ATitle;
@@ -800,6 +833,7 @@ begin
   P.SplitDepth := seSplitDepth.Value;
   P.MinArea := seMinArea.Value;
   P.ExcludeEdges := chkEdges.Checked;
+  P.OutlineSmoothing := seOutlineSmooth.Value;
   MapImage.Particles.Params := P;
 end;
 procedure TMapFrame.ParamsFromMap;
@@ -819,6 +853,7 @@ begin
   seSplitDepth.Enabled := P.SplitTouching;
   seMinArea.Value := P.MinArea;
   chkEdges.Checked := P.ExcludeEdges;
+  seOutlineSmooth.Value := P.OutlineSmoothing;
   chkShow.Checked := MapImage.ShowParticles;
   seThreshold.Enabled := not chkAuto.Checked;
 end;

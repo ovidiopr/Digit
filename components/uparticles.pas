@@ -20,9 +20,11 @@ type
     SplitDepth: Double;
     MinArea: Double;
     ExcludeEdges: Boolean;
+    OutlineSmoothing: Double;
   end;
 
   TContour = array of TPoint;
+  TOutline = array of TCurvePoint;
 
   TParticle = record
     Id: Integer;
@@ -39,6 +41,8 @@ type
     Circularity: Double;
     Bounds: TRect;
     Contour: TContour;
+    // Smoothed sub-pixel outline, empty when not smoothed
+    Outline: TOutline;
   end;
   TParticleArray = array of TParticle;
 
@@ -84,6 +88,7 @@ type
     procedure Rebuild;
     procedure ParticleMask(Index: Integer; out Mask: TBooleanDynArray; out R: TRect);
     procedure AddPieces(const R: TRect; const Lbl: TIntegerDynArray; n: Integer);
+    function SmoothParticle(Index: Integer; Sigma: Double): Boolean;
   public
     constructor Create;
 
@@ -101,6 +106,7 @@ type
     function Merge(const Ids: array of Integer): Integer;
     function Split(Id: Integer): Boolean;
     function Cut(Id: Integer; const P1, P2: TPoint): Boolean;
+    function SmoothOutlines(const Ids: array of Integer; Sigma: Double): Integer;
     function Snapshot: TParticleArray;
     procedure Restore(const Data: TParticleArray);
 
@@ -320,6 +326,183 @@ begin
     until (i > j);
     if (L < j) then SortPts(P, L, j);
     L := i;
+  end;
+end;
+
+// Signed area of a closed polygon
+function OutlineArea(const P: TOutline): Double;
+var
+  i, j: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(P) do
+  begin
+    j := (i + 1) mod Length(P);
+    Result := Result + P[i].X*P[j].Y - P[j].X*P[i].Y;
+  end;
+  Result := Result/2;
+end;
+
+function OutlineLength(const P: TOutline): Double;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(P) do
+    Result := Result + P[i].DistanceTo(P[(i + 1) mod Length(P)]);
+end;
+
+// Points evenly spaced along the closed pixel contour
+function ResampleContour(const C: TContour; Step: Double): TOutline;
+var
+  i, k, n: Integer;
+  Total, t, s, Seg: Double;
+  A, B: TCurvePoint;
+begin
+  Total := 0;
+  for i := 0 to High(C) do
+    Total := Total + Hypot(C[(i + 1) mod Length(C)].X - C[i].X, C[(i + 1) mod Length(C)].Y - C[i].Y);
+  n := Max(8, Round(Total/Step));
+  SetLength(Result, n);
+  i := 0;
+  s := 0;
+  A := C[0];
+  B := C[1 mod Length(C)];
+  Seg := A.DistanceTo(B);
+  for k := 0 to n - 1 do
+  begin
+    t := k*Total/n;
+    while (s + Seg < t) and (i < High(C)) do
+    begin
+      s := s + Seg;
+      Inc(i);
+      A := C[i];
+      B := C[(i + 1) mod Length(C)];
+      Seg := A.DistanceTo(B);
+    end;
+    if (Seg > 0) then
+      Result[k] := A + ((t - s)/Seg)*(B - A)
+    else
+      Result[k] := A;
+  end;
+end;
+
+// Gaussian smoothing of a closed outline, Sigma in samples
+function GaussOutline(const P: TOutline; Sigma: Double): TOutline;
+var
+  i, j, n, r: Integer;
+  W: array of Double;
+  Sum: Double;
+  Q: TCurvePoint;
+begin
+  n := Length(P);
+  r := Min(n div 2 - 1, Ceil(3*Sigma));
+  if (r < 1) or (Sigma <= 0) then
+  begin
+    Result := Copy(P);
+    Exit;
+  end;
+  SetLength(W, 2*r + 1);
+  Sum := 0;
+  for j := -r to r do
+  begin
+    W[j + r] := Exp(-0.5*Sqr(j/Sigma));
+    Sum := Sum + W[j + r];
+  end;
+  SetLength(Result, n);
+  for i := 0 to n - 1 do
+  begin
+    Q := TCurvePoint.Create(0, 0);
+    for j := -r to r do
+      Q := Q + (W[j + r]/Sum)*P[((i + j) mod n + n) mod n];
+    Result[i] := Q;
+  end;
+end;
+
+// Moves every point a distance D along the outward normal
+function OffsetOutline(const P: TOutline; D: Double): TOutline;
+var
+  i, n: Integer;
+  T: TCurvePoint;
+  L, Sgn: Double;
+begin
+  n := Length(P);
+  Sgn := Sign(OutlineArea(P));
+  SetLength(Result, n);
+  for i := 0 to n - 1 do
+  begin
+    T := P[(i + 1) mod n] - P[(i + n - 1) mod n];
+    L := Hypot(T.X, T.Y);
+    if (L > 0) then
+      Result[i] := P[i] + (Sgn*D/L)*TCurvePoint.Create(T.Y, -T.X)
+    else
+      Result[i] := P[i];
+  end;
+end;
+
+// Project text: 'x y;x y;...' with two decimals
+function OutlineToStr(const P: TOutline): String;
+var
+  i: Integer;
+  FS: TFormatSettings;
+begin
+  FS := DefaultFormatSettings;
+  FS.DecimalSeparator := '.';
+  Result := '';
+  for i := 0 to High(P) do
+  begin
+    if (i > 0) then
+      Result := Result + ';';
+    Result := Result + FloatToStrF(P[i].X, ffFixed, 15, 2, FS) + ' ' + FloatToStrF(P[i].Y, ffFixed, 15, 2, FS);
+  end;
+end;
+
+function StrToOutline(const S: String): TOutline;
+var
+  i, n, Start: Integer;
+  V: array of Double;
+begin
+  // Numbers separated by spaces or semicolons, taken in pairs
+  SetLength(V, Length(S) div 2 + 1);
+  n := 0;
+  i := 1;
+  while (i <= Length(S)) do
+  begin
+    while (i <= Length(S)) and (S[i] in [' ', ';']) do
+      Inc(i);
+    Start := i;
+    while (i <= Length(S)) and not (S[i] in [' ', ';']) do
+      Inc(i);
+    if (i > Start) and (n < Length(V)) then
+    begin
+      V[n] := ParseFloat(Copy(S, Start, i - Start));
+      Inc(n);
+    end;
+  end;
+  n := n div 2;
+  if (n < 3) then
+    n := 0;
+  SetLength(Result, n);
+  for i := 0 to n - 1 do
+    Result[i] := TCurvePoint.Create(V[2*i], V[2*i + 1]);
+end;
+
+// Insertion sort, there are few crossings per row
+procedure SortValues(var A: array of Double; Count: Integer);
+var
+  i, j: Integer;
+  t: Double;
+begin
+  for i := 1 to Count - 1 do
+  begin
+    t := A[i];
+    j := i - 1;
+    while (j >= 0) and (A[j] > t) do
+    begin
+      A[j + 1] := A[j];
+      Dec(j);
+    end;
+    A[j + 1] := t;
   end;
 end;
 
@@ -700,6 +883,7 @@ begin
     SplitDepth := 2;
     MinArea := 0;
     ExcludeEdges := True;
+    OutlineSmoothing := 2;
   end;
   FRegion := TRect.Create(0, 0, 0, 0);
   FWidth := 0;
@@ -965,6 +1149,17 @@ begin
   end;
   Hull := ConvexHull(Corners);
   Ferets(Hull, Part.FeretMax, Part.FeretMin);
+
+  // A smoothed outline gives the perimeter and the Feret diameters
+  if (Length(Part.Outline) > 2) then
+  begin
+    SetLength(Corners, Length(Part.Outline));
+    for i := 0 to High(Part.Outline) do
+      Corners[i] := FScale.ImgToMap(Part.Outline[i]);
+    Hull := ConvexHull(Corners);
+    Ferets(Hull, Part.FeretMax, Part.FeretMin);
+    Part.PerimeterPx := OutlineLength(Part.Outline);
+  end;
 
   LinScale := Sqrt(FScale.PixelArea);
   Part.Centroid := TCurvePoint.Create(SumX/Part.AreaPx, SumY/Part.AreaPx);
@@ -1555,6 +1750,207 @@ begin
   Result := True;
 end;
 
+function TParticleAnalysis.SmoothParticle(Index: Integer; Sigma: Double): Boolean;
+var
+  Part: TParticle;
+  S: TOutline;
+  Old, Comp, Stack: TIntegerDynArray;
+  Inside, Seen: TBooleanDynArray;
+  Xs: array of Double;
+  i, j, k, d, n, x, y, p, q, x0, y0, x1, y1, W, H, Cnt, Best, BestCnt, Top: Integer;
+  t: Double;
+
+  procedure RestoreOld;
+  var
+    m: Integer;
+  begin
+    for m := 0 to n - 1 do
+      FLabels[Old[m]] := Part.Id;
+  end;
+
+begin
+  Result := False;
+  Part := FParticles[Index];
+  if (Length(Part.Contour) < 3) or (Part.AreaPx < MinPixels) then Exit;
+
+  // Gaussian along the contour, then the area of the pixels again
+  S := GaussOutline(ResampleContour(Part.Contour, 1), Sigma);
+  for k := 1 to 3 do
+  begin
+    t := OutlineLength(S);
+    if (t <= 0) then Exit;
+    S := OffsetOutline(S, (Part.AreaPx - Abs(OutlineArea(S)))/t);
+  end;
+
+  // The old pixels are free while the particle is redrawn
+  SetLength(Old, Part.Bounds.Width*Part.Bounds.Height);
+  n := 0;
+  for y := Part.Bounds.Top to Part.Bounds.Bottom - 1 do
+    for x := Part.Bounds.Left to Part.Bounds.Right - 1 do
+      if (FLabels[y*FWidth + x] = Part.Id) then
+      begin
+        Old[n] := y*FWidth + x;
+        Inc(n);
+        FLabels[y*FWidth + x] := 0;
+      end;
+
+  x0 := FWidth;
+  y0 := FHeight;
+  x1 := -1;
+  y1 := -1;
+  for i := 0 to High(S) do
+  begin
+    x0 := Min(x0, Floor(S[i].X));
+    x1 := Max(x1, Ceil(S[i].X));
+    y0 := Min(y0, Floor(S[i].Y));
+    y1 := Max(y1, Ceil(S[i].Y));
+  end;
+  x0 := Max(0, x0);
+  y0 := Max(0, y0);
+  x1 := Min(FWidth - 1, x1);
+  y1 := Min(FHeight - 1, y1);
+  W := x1 - x0 + 1;
+  H := y1 - y0 + 1;
+  if (W <= 0) or (H <= 0) then
+  begin
+    RestoreOld;
+    Exit;
+  end;
+
+  // Even-odd scanlines through pixel centres, never on other particles
+  SetLength(Inside, W*H);
+  SetLength(Xs, Length(S));
+  for y := y0 to y1 do
+  begin
+    Cnt := 0;
+    for i := 0 to High(S) do
+    begin
+      j := (i + 1) mod Length(S);
+      if ((S[i].Y <= y) and (y < S[j].Y)) or ((S[j].Y <= y) and (y < S[i].Y)) then
+      begin
+        Xs[Cnt] := S[i].X + (y - S[i].Y)/(S[j].Y - S[i].Y)*(S[j].X - S[i].X);
+        Inc(Cnt);
+      end;
+    end;
+    SortValues(Xs, Cnt);
+    i := 0;
+    while (i + 1 < Cnt) do
+    begin
+      for x := Max(x0, Ceil(Xs[i])) to Min(x1, Floor(Xs[i + 1])) do
+        if (FLabels[y*FWidth + x] = 0) then
+          Inside[(y - y0)*W + x - x0] := True;
+      Inc(i, 2);
+    end;
+  end;
+
+  // Largest 8-connected piece
+  SetLength(Comp, W*H);
+  SetLength(Stack, W*H);
+  Best := 0;
+  BestCnt := 0;
+  k := 0;
+  for p := 0 to W*H - 1 do
+    if Inside[p] and (Comp[p] = 0) then
+    begin
+      Inc(k);
+      Comp[p] := k;
+      Top := 0;
+      Stack[0] := p;
+      Cnt := 0;
+      while (Top >= 0) do
+      begin
+        q := Stack[Top];
+        Dec(Top);
+        Inc(Cnt);
+        for d := 0 to 7 do
+        begin
+          x := q mod W + DX[d];
+          y := q div W + DY[d];
+          if (x >= 0) and (y >= 0) and (x < W) and (y < H) and Inside[y*W + x] and (Comp[y*W + x] = 0) then
+          begin
+            Comp[y*W + x] := k;
+            Inc(Top);
+            Stack[Top] := y*W + x;
+          end;
+        end;
+      end;
+      if (Cnt > BestCnt) then
+      begin
+        BestCnt := Cnt;
+        Best := k;
+      end;
+    end;
+  if (BestCnt < MinPixels) then
+  begin
+    RestoreOld;
+    Exit;
+  end;
+
+  // Holes are what the border cannot reach with 4-connected steps
+  SetLength(Seen, W*H);
+  Top := -1;
+  for p := 0 to W*H - 1 do
+    if ((p mod W = 0) or (p mod W = W - 1) or (p div W = 0) or (p div W = H - 1)) and
+       (Comp[p] <> Best) then
+    begin
+      Seen[p] := True;
+      Inc(Top);
+      Stack[Top] := p;
+    end;
+  while (Top >= 0) do
+  begin
+    q := Stack[Top];
+    Dec(Top);
+    for d := 0 to 3 do
+    begin
+      x := q mod W + DX[2*d];
+      y := q div W + DY[2*d];
+      if (x >= 0) and (y >= 0) and (x < W) and (y < H) and not Seen[y*W + x] and
+         (Comp[y*W + x] <> Best) then
+      begin
+        Seen[y*W + x] := True;
+        Inc(Top);
+        Stack[Top] := y*W + x;
+      end;
+    end;
+  end;
+
+  Part.Bounds := TRect.Create(FWidth, FHeight, 0, 0);
+  for p := 0 to W*H - 1 do
+  begin
+    x := x0 + p mod W;
+    y := y0 + p div W;
+    if (Comp[p] = Best) or (not Seen[p] and (FLabels[y*FWidth + x] = 0)) then
+    begin
+      FLabels[y*FWidth + x] := Part.Id;
+      Part.Bounds.Left := Min(Part.Bounds.Left, x);
+      Part.Bounds.Top := Min(Part.Bounds.Top, y);
+      Part.Bounds.Right := Max(Part.Bounds.Right, x + 1);
+      Part.Bounds.Bottom := Max(Part.Bounds.Bottom, y + 1);
+    end;
+  end;
+  Part.Outline := S;
+  Measure(Part);
+  FParticles[Index] := Part;
+  Result := True;
+end;
+
+function TParticleAnalysis.SmoothOutlines(const Ids: array of Integer; Sigma: Double): Integer;
+var
+  i, k: Integer;
+begin
+  Result := 0;
+  if not Ready or (Sigma <= 0) then Exit;
+  for i := 0 to High(Ids) do
+  begin
+    k := IndexOf(Ids[i]);
+    if (k >= 0) and SmoothParticle(k, Sigma) then
+      Inc(Result);
+  end;
+  if (Result > 0) then
+    Changed;
+end;
+
 function TParticleAnalysis.Snapshot: TParticleArray;
 begin
   // Outlines are never edited in place, so sharing them is safe
@@ -1685,6 +2081,7 @@ begin
     SetAttribute('SplitDepth', UTF8Decode(XMLFloat(FParams.SplitDepth)));
     SetAttribute('MinAreaMap', UTF8Decode(XMLFloat(FParams.MinArea)));
     SetAttribute('ExcludeEdges', UTF8Decode(BoolToStr(FParams.ExcludeEdges, True)));
+    SetAttribute('OutlineSmoothing', UTF8Decode(XMLFloat(FParams.OutlineSmoothing)));
     SetAttribute('Left', UTF8Decode(IntToStr(FRegion.Left)));
     SetAttribute('Top', UTF8Decode(IntToStr(FRegion.Top)));
     SetAttribute('Right', UTF8Decode(IntToStr(FRegion.Right)));
@@ -1706,6 +2103,8 @@ begin
     Item.SetAttribute('X', UTF8Decode(IntToStr(P.Contour[0].X)));
     Item.SetAttribute('Y', UTF8Decode(IntToStr(P.Contour[0].Y)));
     Item.SetAttribute('Chain', UTF8Decode(Chain));
+    if (Length(P.Outline) > 2) then
+      Item.SetAttribute('Outline', UTF8Decode(OutlineToStr(P.Outline)));
     Result.AppendChild(Item);
   end;
 end;
@@ -1735,6 +2134,7 @@ begin
   FParams.SplitDepth := GetXMLFloat(Node, 'SplitDepth', 2);
   FParams.MinArea := GetXMLFloat(Node, 'MinAreaMap', 0);
   FParams.ExcludeEdges := ReadBool('ExcludeEdges', True);
+  FParams.OutlineSmoothing := GetXMLFloat(Node, 'OutlineSmoothing', 2);
   FRegion := TRect.Create(StrToIntDef(GetXMLAttr(Node, 'Left'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Top'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Right'), 0),
@@ -1760,6 +2160,7 @@ begin
           d := 0;
         P.Contour[k] := Point(P.Contour[k - 1].X + DX[d], P.Contour[k - 1].Y + DY[d]);
       end;
+      P.Outline := StrToOutline(GetXMLAttr(Child, 'Outline'));
       SetLength(FParticles, Length(FParticles) + 1);
       FParticles[High(FParticles)] := P;
     end;

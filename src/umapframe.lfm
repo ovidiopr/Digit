@@ -46,9 +46,9 @@ inherited MapFrame: TMapFrame
         Tab.Hint = 'Calibration|Map calibration'
         object sbCalibration: TScrollBox
           Left = 0
-          Height = 250
+          Height = 249
           Top = 0
-          Width = 220
+          Width = 218
           HorzScrollBar.Page = 1
           HorzScrollBar.Visible = False
           VertScrollBar.Page = 75
@@ -61,15 +61,15 @@ inherited MapFrame: TMapFrame
           ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
-          ClientHeight = 250
-          ClientWidth = 220
+          ClientHeight = 249
+          ClientWidth = 218
           ParentBackground = False
           TabOrder = 0
           object lblCalib: TLabel
             Left = 6
             Height = 15
             Top = 4
-            Width = 208
+            Width = 206
             Caption = 'Not calibrated (pixels)'
             ParentColor = False
             WordWrap = True
@@ -78,7 +78,7 @@ inherited MapFrame: TMapFrame
             Left = 6
             Height = 19
             Top = 23
-            Width = 208
+            Width = 206
             Caption = 'Y axis up (scale bar)'
             TabOrder = 0
             OnClick = chkYUpClick
@@ -87,7 +87,7 @@ inherited MapFrame: TMapFrame
             Left = 6
             Height = 25
             Top = 46
-            Width = 208
+            Width = 206
             Caption = 'Clear calibration'
             TabOrder = 1
             OnClick = btnClearCalibClick
@@ -101,12 +101,12 @@ inherited MapFrame: TMapFrame
         Tab.Hint = 'Features|Features and measurements'
         object sbFeatures: TScrollBox
           Left = 0
-          Height = 250
+          Height = 249
           Top = 0
           Width = 218
           HorzScrollBar.Page = 1
           HorzScrollBar.Visible = False
-          VertScrollBar.Page = 1
+          VertScrollBar.Page = 249
           VertScrollBar.Tracking = True
           Align = alClient
           BorderStyle = bsNone
@@ -116,15 +116,15 @@ inherited MapFrame: TMapFrame
           ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
-          ClientHeight = 250
-          ClientWidth = 218
+          ClientHeight = 249
+          ClientWidth = 201
           ParentBackground = False
           TabOrder = 0
           object lvFeatures: TListView
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 160
+            Top = 4
+            Width = 250
             Columns = <            
               item
                 Caption = 'Name'
@@ -143,55 +143,55 @@ inherited MapFrame: TMapFrame
             OnSelectItem = lvFeaturesSelectItem
           end
           object btnFinish: TButton
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 25
+            Top = 168
+            Width = 250
             Caption = 'Finish drawing'
             TabOrder = 1
             OnClick = btnFinishClick
           end
           object btnDelete: TButton
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 25
+            Top = 197
+            Width = 250
             Caption = 'Delete selected'
             TabOrder = 2
             OnClick = btnDeleteClick
           end
           object btnExportVertices: TButton
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 25
+            Top = 226
+            Width = 250
             Caption = 'Export vertices...'
             TabOrder = 3
             OnClick = btnExportVerticesClick
           end
           object btnExportSummary: TButton
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 25
+            Top = 255
+            Width = 250
             Caption = 'Export summary...'
             TabOrder = 4
             OnClick = btnExportSummaryClick
           end
           object btnExportProfile: TButton
-            Left = 0
-            Height = 0
-            Top = 0
-            Width = 0
+            Left = 6
+            Height = 25
+            Top = 284
+            Width = 250
             Caption = 'Export profile...'
             TabOrder = 5
             OnClick = btnExportProfileClick
           end
           object chProfile: TChart
-            Left = 0
+            Left = 6
             Height = 160
-            Top = 0
-            Width = 0
+            Top = 313
+            Width = 250
             AxisList = <            
               item
                 Marks.LabelBrush.Style = bsClear
@@ -343,8 +343,8 @@ inherited MapFrame: TMapFrame
             Width = 0
             MaxValue = 1000000000
             MinValue = -1000000000
-            Value = 128
             TabOrder = 1
+            Value = 128
           end
           object chkDark: TCheckBox
             Left = 0
@@ -372,8 +372,8 @@ inherited MapFrame: TMapFrame
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 20
-            Value = 1
             TabOrder = 3
+            Value = 1
           end
           object lblOpen: TLabel
             Left = 0
@@ -443,10 +443,10 @@ inherited MapFrame: TMapFrame
             Width = 0
             DecimalPlaces = 1
             Increment = 0.5
-            MinValue = 0.1
             MaxValue = 100
-            Value = 2
+            MinValue = 0.1
             TabOrder = 8
+            Value = 2
           end
           object lblMinArea: TLabel
             Left = 0
@@ -463,7 +463,6 @@ inherited MapFrame: TMapFrame
             Width = 0
             DecimalPlaces = 4
             MaxValue = 1000000000
-            Value = 0
             TabOrder = 9
           end
           object chkEdges: TCheckBox
@@ -523,13 +522,22 @@ inherited MapFrame: TMapFrame
             TabOrder = 14
             OnClick = btnDeleteParticlesClick
           end
+          object btnDeleteAllParticles: TButton
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Delete all'
+            TabOrder = 15
+            OnClick = btnDeleteAllParticlesClick
+          end
           object btnSplitParticle: TButton
             Left = 0
             Height = 0
             Top = 0
             Width = 0
             Caption = 'Split selected'
-            TabOrder = 15
+            TabOrder = 16
             OnClick = btnSplitParticleClick
           end
           object btnMergeParticles: TButton
@@ -538,8 +546,37 @@ inherited MapFrame: TMapFrame
             Top = 0
             Width = 0
             Caption = 'Merge selected'
-            TabOrder = 16
+            TabOrder = 17
             OnClick = btnMergeParticlesClick
+          end
+          object lblOutlineSmooth: TLabel
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Outline smoothing (px)'
+            ParentColor = False
+          end
+          object seOutlineSmooth: TFloatSpinEdit
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            DecimalPlaces = 1
+            Increment = 0.5
+            MaxValue = 20
+            MinValue = 0.5
+            TabOrder = 18
+            Value = 2
+          end
+          object btnSmoothParticles: TButton
+            Left = 0
+            Height = 0
+            Top = 0
+            Width = 0
+            Caption = 'Smooth all outlines'
+            TabOrder = 19
+            OnClick = btnSmoothParticlesClick
           end
           object lblResults: TLabel
             Left = 0
