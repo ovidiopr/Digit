@@ -95,3 +95,4 @@ the rounded frame no longer uses a clip path or mirrored transforms.
 | 79 | `79_new_map.svg` | FileNewMap (New map) | new |
 | 80 | `80_map_edit_particles.svg` | Map tool: Edit particles | new |
 | 81 | `81_map_areas.svg` | Map tool: Areas | new |
+| 82 | `82_map_trace_line.svg` | Map tool: Trace line | new |

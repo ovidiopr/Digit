@@ -77,6 +77,10 @@
         <UnitName Value="uParticles"/>
       </Item>
       <Item>
+        <Filename Value="ulinetrace.pas"/>
+        <UnitName Value="uLineTrace"/>
+      </Item>
+      <Item>
         <Filename Value="umapimage.pas"/>
         <UnitName Value="uMapImage"/>
       </Item>

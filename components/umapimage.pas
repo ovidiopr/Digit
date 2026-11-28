@@ -8,12 +8,12 @@ uses
   Classes, SysUtils, Math, Types, Fgl, Controls, Forms, Graphics, ExtDlgs, DOM, XMLRead,
   XMLWrite, System.UITypes, BGRABitmap, BGRABitmapTypes, uSciDM3,
   uCoordinates, uMarker, uImageViewer, uMapScale, uMapFeatures, uMapRaster,
-  uColorBar, uParticles;
+  uColorBar, uParticles, uLineTrace;
 
 type
   TMapTool = (mtNone, mtSelect, mtScaleBar, mtReference, mtPoint, mtPolyline,
               mtPolygon, mtDistance, mtAngle, mtProfile, mtColorBar, mtRegion,
-              mtParticle, mtArea);
+              mtParticle, mtArea, mtTrace);
 
   // Pixel regions handled alike: particles, and areas grown by colour
   TParticleSet = (psParticles, psAreas);
@@ -68,6 +68,9 @@ type
     FCutStart: TCurvePoint;
     FHoverParticle: Integer;
     FHoverSet: TParticleSet;
+    FTraceParams: TTraceParams;
+    FTraceStart: TPoint;
+    FHasTraceStart: Boolean;
     FFeatureColor: TColor;
 
     FOnScaleBarPicked: TScaleBarPickedEvent;
@@ -98,6 +101,7 @@ type
     function SetVisible(S: TParticleSet): Boolean;
     function ItemName(S: TParticleSet): String;
     function GetSel(Index: Integer): TIntegerDynArray;
+    procedure TraceTo(Stop: TPoint; HasStop: Boolean);
     function IsParticleSelected(Id: Integer; S: TParticleSet = psParticles): Boolean;
     procedure SelectParticle(Id: Integer; Add: Boolean; S: TParticleSet = psParticles);
     procedure ParticleMessage(const Msg: String);
@@ -180,6 +184,7 @@ type
     property Areas: TParticleAnalysis read FAreas;
     property SelectedAreas: TIntegerDynArray index 1 read GetSel;
     property ShowAreas: Boolean read FShowAreas write SetShowAreas;
+    property TraceParams: TTraceParams read FTraceParams write FTraceParams;
     property HasRaster: Boolean read GetHasRaster;
     property SourceFile: TFileName read FSourceFile;
     property Tool: TMapTool read FTool write SetTool;
@@ -246,6 +251,10 @@ begin
   FAreas.OnCancel := @ParticleCancel;
   FAreas.OnProgress := @ParticleProgress;
   FShowAreas := True;
+  FTraceParams.Tolerance := 64;
+  FTraceParams.MaxWidth := 6;
+  FTraceParams.MaxGap := 8;
+  FTraceParams.Smoothing := 1;
   FFeatureColor := clRed;
   FSelected := -1;
 end;
@@ -286,6 +295,7 @@ begin
   SetLength(FSel[psParticles], 0);
   SetLength(FSel[psAreas], 0);
   FCutting := False;
+  FHasTraceStart := False;
   FHoverParticle := 0;
   FSourceFile := '';
   FHasRubber := False;
@@ -451,6 +461,7 @@ begin
   SetLength(FSel[psParticles], 0);
   SetLength(FSel[psAreas], 0);
   FHoverParticle := 0;
+  FHasTraceStart := False;
   FreeAndNil(FPending);
   FUndo.Clear;
   FRedo.Clear;
@@ -476,6 +487,7 @@ begin
     FreeAndNil(FPending);
     FHasRubber := False;
     FCutting := False;
+    FHasTraceStart := False;
     if (FTool = mtParticle) then
       SetLength(FSel[psParticles], 0);
     if (FTool = mtArea) then
@@ -668,6 +680,7 @@ procedure TMapImage.CancelFeature;
 begin
   FreeAndNil(FPending);
   FHasRubber := False;
+  FHasTraceStart := False;
   RepaintAll;
 end;
 
@@ -822,6 +835,19 @@ begin
   case FTool of
     // The base class selects the region
     mtNone, mtRegion: Exit;
+    mtTrace: begin
+      Result := True;
+      // Second press of a double click: DblClick follows the longest branch
+      if (ssDouble in Shift) then Exit;
+      if not FHasTraceStart then
+      begin
+        FTraceStart := Point(Trunc(P.X), Trunc(P.Y));
+        FHasTraceStart := True;
+        RepaintAll;
+      end
+      else
+        TraceTo(Point(Trunc(P.X), Trunc(P.Y)), True);
+    end;
     mtParticle, mtArea: begin
       // Click or drag, decided when the button is released
       FCutting := True;
@@ -982,11 +1008,60 @@ begin
 end;
 
 
+procedure TMapImage.TraceTo(Stop: TPoint; HasStop: Boolean);
+var
+  RGB: array of LongWord;
+  Pts: TTracePoints;
+  x, y, i, W, H: Integer;
+  c: TBGRAPixel;
+  F: TMapFeature;
+  Found: Boolean;
+begin
+  FHasTraceStart := False;
+  if not ImageIsLoaded then Exit;
+  W := PlotImg.Width;
+  H := PlotImg.Height;
+  SetLength(RGB, W*H);
+  for y := 0 to H - 1 do
+    for x := 0 to W - 1 do
+    begin
+      c := PlotImg.GetPixel(x, y);
+      RGB[y*W + x] := c.red + (LongWord(c.green) shl 8) + (LongWord(c.blue) shl 16);
+    end;
+  Screen.Cursor := crHourGlass;
+  try
+    Found := TraceLine(RGB, W, H, FTraceStart, Stop, HasStop, FTraceParams, Pts);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if not Found then
+  begin
+    ParticleMessage('No line found: click exactly on the line, or raise the colour tolerance or the maximum gap.');
+    RepaintAll;
+    Exit;
+  end;
+
+  // The traced line becomes an ordinary polyline
+  PushUndo;
+  F := TMapFeature.Create(fkPolyline, '', FFeatureColor);
+  for i := 0 to High(Pts) do
+    F.AddPoint(Pts[i]);
+  F.Name := FFeatures.NextName(F.Kind);
+  FFeatures.Add(F);
+  IsChanged := True;
+  if Assigned(FOnFeatureAdded) then
+    FOnFeatureAdded(Self, F);
+  RepaintAll;
+end;
+
 procedure TMapImage.DblClick;
 begin
   inherited DblClick;
   if Assigned(FPending) then
-    FinishFeature;
+    FinishFeature
+  else if (FTool = mtTrace) and FHasTraceStart then
+    // Double click on the start: the longest branch from it
+    TraceTo(FTraceStart, False);
 end;
 
 
@@ -1048,6 +1123,11 @@ begin
   // Particle and area outlines
   DrawSet(psParticles, BGRA(0, 255, 255));
   DrawSet(psAreas, BGRA(255, 0, 255));
+
+  // Start of a line being traced
+  if FHasTraceStart and (FTool = mtTrace) then
+    WhiteBoard.EllipseAntialias(Zoom*(FTraceStart.X + 0.5), Zoom*(FTraceStart.Y + 0.5), 4, 4,
+      BGRA(255, 0, 0), 1.5);
 
   // Cut line
   if FCutting then

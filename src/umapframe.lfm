@@ -46,9 +46,9 @@ inherited MapFrame: TMapFrame
         Tab.Hint = 'Calibration|Map calibration'
         object sbCalibration: TScrollBox
           Left = 0
-          Height = 250
+          Height = 249
           Top = 0
-          Width = 220
+          Width = 218
           HorzScrollBar.Page = 1
           HorzScrollBar.Visible = False
           VertScrollBar.Page = 75
@@ -61,15 +61,15 @@ inherited MapFrame: TMapFrame
           ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
-          ClientHeight = 250
-          ClientWidth = 220
+          ClientHeight = 249
+          ClientWidth = 218
           ParentBackground = False
           TabOrder = 0
           object lblCalib: TLabel
             Left = 6
             Height = 15
             Top = 4
-            Width = 208
+            Width = 206
             Caption = 'Not calibrated (pixels)'
             ParentColor = False
             WordWrap = True
@@ -78,7 +78,7 @@ inherited MapFrame: TMapFrame
             Left = 6
             Height = 19
             Top = 23
-            Width = 208
+            Width = 206
             Caption = 'Y axis up (scale bar)'
             TabOrder = 0
             OnClick = chkYUpClick
@@ -87,7 +87,7 @@ inherited MapFrame: TMapFrame
             Left = 6
             Height = 25
             Top = 46
-            Width = 208
+            Width = 206
             Caption = 'Clear calibration'
             TabOrder = 1
             OnClick = btnClearCalibClick
@@ -187,10 +187,156 @@ inherited MapFrame: TMapFrame
             TabOrder = 5
             OnClick = btnExportProfileClick
           end
+          object lblTrace: TLabel
+            Left = 6
+            Height = 45
+            Top = 313
+            Width = 250
+            Caption = 'Trace line tool: click the start of a line, then its end, or double-click the start to follow the longest branch. The result is a polyline.'
+            ParentColor = False
+            WordWrap = True
+          end
+          object lblTraceTolerance: TLabel
+            Left = 6
+            Height = 15
+            Top = 362
+            Width = 250
+            Caption = 'Colour tolerance'
+            ParentColor = False
+          end
+          object edtTraceTolerance: TBCTrackbarUpdown
+            Left = 6
+            Height = 50
+            Top = 381
+            Width = 250
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
+            MinValue = 1
+            MaxValue = 255
+            Value = 64
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            TabOrder = 6
+            TabStop = True
+            UseDockManager = False
+          end
+          object lblTraceWidth: TLabel
+            Left = 6
+            Height = 15
+            Top = 435
+            Width = 250
+            Caption = 'Maximum line width (px)'
+            ParentColor = False
+          end
+          object seTraceWidth: TSpinEdit
+            Left = 6
+            Height = 23
+            Top = 454
+            Width = 250
+            MaxValue = 50
+            MinValue = 1
+            TabOrder = 7
+            Value = 6
+          end
+          object lblTraceGap: TLabel
+            Left = 6
+            Height = 15
+            Top = 481
+            Width = 250
+            Caption = 'Maximum gap (px)'
+            ParentColor = False
+          end
+          object seTraceGap: TSpinEdit
+            Left = 6
+            Height = 23
+            Top = 500
+            Width = 250
+            MaxValue = 100
+            TabOrder = 8
+            Value = 8
+          end
+          object lblTraceSmooth: TLabel
+            Left = 6
+            Height = 15
+            Top = 527
+            Width = 250
+            Caption = 'Line smoothing (px)'
+            ParentColor = False
+          end
+          object seTraceSmooth: TFloatSpinEdit
+            Left = 6
+            Height = 23
+            Top = 546
+            Width = 250
+            DecimalPlaces = 1
+            Increment = 0.5
+            MaxValue = 10
+            TabOrder = 9
+            Value = 1
+          end
           object chProfile: TChart
             Left = 6
             Height = 160
-            Top = 313
+            Top = 573
             Width = 250
             AxisList = <            
               item
@@ -679,7 +825,7 @@ inherited MapFrame: TMapFrame
           end
           object edtAreaTolerance: TBCTrackbarUpdown
             Left = 6
-            Height = 22
+            Height = 50
             Top = 23
             Width = 189
             AllowNegativeValues = False
@@ -755,7 +901,7 @@ inherited MapFrame: TMapFrame
           object chkAreaFill: TCheckBox
             Left = 6
             Height = 19
-            Top = 49
+            Top = 77
             Width = 189
             Caption = 'Fill holes (names, symbols)'
             Checked = True
@@ -765,7 +911,7 @@ inherited MapFrame: TMapFrame
           object lblAreaBorder: TLabel
             Left = 6
             Height = 15
-            Top = 72
+            Top = 100
             Width = 189
             Caption = 'Border growth (px)'
             ParentColor = False
@@ -773,7 +919,7 @@ inherited MapFrame: TMapFrame
           object seAreaBorder: TSpinEdit
             Left = 6
             Height = 23
-            Top = 91
+            Top = 119
             Width = 189
             MaxValue = 10
             TabOrder = 2
@@ -782,7 +928,7 @@ inherited MapFrame: TMapFrame
           object chkShowAreas: TCheckBox
             Left = 6
             Height = 19
-            Top = 118
+            Top = 146
             Width = 189
             Caption = 'Show outlines'
             Checked = True
@@ -792,8 +938,8 @@ inherited MapFrame: TMapFrame
           end
           object lblAreaEdit: TLabel
             Left = 6
-            Height = 60
-            Top = 141
+            Height = 45
+            Top = 169
             Width = 189
             Caption = 'Areas tool: click inside a region to add it, click an area to select it (Shift adds), drag across an area to cut it.'
             ParentColor = False
@@ -802,7 +948,7 @@ inherited MapFrame: TMapFrame
           object btnDeleteAreas: TButton
             Left = 6
             Height = 25
-            Top = 205
+            Top = 218
             Width = 189
             Caption = 'Delete selected'
             TabOrder = 4
@@ -811,7 +957,7 @@ inherited MapFrame: TMapFrame
           object btnDeleteAllAreas: TButton
             Left = 6
             Height = 25
-            Top = 234
+            Top = 247
             Width = 189
             Caption = 'Delete all'
             TabOrder = 5
@@ -820,7 +966,7 @@ inherited MapFrame: TMapFrame
           object btnMergeAreas: TButton
             Left = 6
             Height = 25
-            Top = 263
+            Top = 276
             Width = 189
             Caption = 'Merge selected'
             TabOrder = 6
@@ -829,7 +975,7 @@ inherited MapFrame: TMapFrame
           object lblAreaSmooth: TLabel
             Left = 6
             Height = 15
-            Top = 292
+            Top = 305
             Width = 189
             Caption = 'Outline smoothing (px)'
             ParentColor = False
@@ -837,7 +983,7 @@ inherited MapFrame: TMapFrame
           object seAreaSmooth: TFloatSpinEdit
             Left = 6
             Height = 23
-            Top = 311
+            Top = 324
             Width = 189
             DecimalPlaces = 1
             Increment = 0.5
@@ -849,7 +995,7 @@ inherited MapFrame: TMapFrame
           object btnSmoothAreas: TButton
             Left = 6
             Height = 25
-            Top = 338
+            Top = 351
             Width = 189
             Caption = 'Smooth all outlines'
             TabOrder = 8
@@ -858,7 +1004,7 @@ inherited MapFrame: TMapFrame
           object btnExportAreas: TButton
             Left = 6
             Height = 25
-            Top = 367
+            Top = 380
             Width = 189
             Caption = 'Export CSV...'
             TabOrder = 9
@@ -867,7 +1013,7 @@ inherited MapFrame: TMapFrame
           object lblAreaResults: TLabel
             Left = 6
             Height = 1
-            Top = 396
+            Top = 409
             Width = 189
             ParentColor = False
             WordWrap = True

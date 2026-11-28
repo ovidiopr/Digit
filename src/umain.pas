@@ -262,6 +262,7 @@ type
     MapParticlesItem: TMenuItem;
     MapEditParticlesItem: TMenuItem;
     MapAreasItem: TMenuItem;
+    MapTraceItem: TMenuItem;
     MapSep1: TMenuItem;
     MapFinishItem: TMenuItem;
     MapCancelItem: TMenuItem;
@@ -279,6 +280,7 @@ type
     MapToolParticles: TAction;
     MapToolEditParticles: TAction;
     MapToolAreas: TAction;
+    MapToolTrace: TAction;
     MapToolSep: TToolButton;
     btnMapSelect: TToolButton;
     btnMapScaleBar: TToolButton;
@@ -293,6 +295,7 @@ type
     btnMapParticles: TToolButton;
     btnMapEditParticles: TToolButton;
     btnMapAreas: TToolButton;
+    btnMapTrace: TToolButton;
     procedure DigitizeFromHereItemClick(Sender: TObject);
     procedure EditCopyCurveExecute(Sender: TObject);
     procedure EditPasteImageExecute(Sender: TObject);

@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Math, Types, Forms, Controls, Graphics, Dialogs, StdCtrls,
   ExtCtrls, ComCtrls, ActnList, Spin, BCTrackbarUpdown, TAGraph, TASeries, ExtTabCtrl, ExtPageCtrl, uDocFrame,
   uImageViewer, uCoordinates, uMapScale, uMapFeatures, uParticles, uMapImage,
-  uMarker, uBoxFrame, uGridFrame;
+  uMarker, uBoxFrame, uGridFrame, uLineTrace;
 
 type
   { TMapFrame }
@@ -31,6 +31,15 @@ type
     btnExportVertices: TButton;
     btnExportSummary: TButton;
     btnExportProfile: TButton;
+    lblTrace: TLabel;
+    lblTraceTolerance: TLabel;
+    edtTraceTolerance: TBCTrackbarUpdown;
+    lblTraceWidth: TLabel;
+    seTraceWidth: TSpinEdit;
+    lblTraceGap: TLabel;
+    seTraceGap: TSpinEdit;
+    lblTraceSmooth: TLabel;
+    seTraceSmooth: TFloatSpinEdit;
     chProfile: TChart;
     srProfile: TLineSeries;
     tsColorBar: TExtPage;
@@ -183,6 +192,8 @@ type
     procedure PasteImage(Stream: TStream); override;
     procedure ParamsFromMap;
     procedure ShowAreaResults;
+    procedure TraceParamsToMap;
+    procedure TraceParamsFromMap;
     procedure MarkersMoveExecute(Sender: TObject);
     procedure MarkersDeleteExecute(Sender: TObject);
   end;
@@ -297,6 +308,7 @@ begin
   fraGrid.Viewer := MapImage;
   fraGrid.OnGridRemoved := @GridRemoved;
   ParamsFromMap;
+  TraceParamsFromMap;
 end;
 
 function TMapFrame.Kind: TDocumentKind;
@@ -656,9 +668,11 @@ end;
 procedure TMapFrame.MapImageMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
-  // Particle and area edits use the current settings
+  // Particle, area and trace edits use the current settings
   if (MapImage.Tool in [mtParticle, mtArea]) then
     ParamsToMap;
+  if (MapImage.Tool = mtTrace) then
+    TraceParamsToMap;
   // Grid colours are picked by the grid tab
   if (Button = mbLeft) and fraGrid.PickColor(X, Y) then
     UpdateControls;
@@ -894,6 +908,26 @@ procedure TMapFrame.btnExportAreasClick(Sender: TObject);
 begin
   if Assigned(MapImage) and AskFile('Export areas', 'areas.csv') then
     MapImage.Areas.SaveCSV(SaveDlg.FileName, MapImage.MapScale);
+end;
+
+procedure TMapFrame.TraceParamsToMap;
+var
+  T: TTraceParams;
+begin
+  T := MapImage.TraceParams;
+  T.Tolerance := edtTraceTolerance.Value;
+  T.MaxWidth := seTraceWidth.Value;
+  T.MaxGap := seTraceGap.Value;
+  T.Smoothing := seTraceSmooth.Value;
+  MapImage.TraceParams := T;
+end;
+
+procedure TMapFrame.TraceParamsFromMap;
+begin
+  edtTraceTolerance.Value := MapImage.TraceParams.Tolerance;
+  seTraceWidth.Value := MapImage.TraceParams.MaxWidth;
+  seTraceGap.Value := MapImage.TraceParams.MaxGap;
+  seTraceSmooth.Value := MapImage.TraceParams.Smoothing;
 end;
 
 procedure TMapFrame.ShowAreaResults;

@@ -10,7 +10,7 @@ interface
 uses
   uCoordinates, uUtils, uCurves, uPolygons, uScale, uMarker, uGrid,
   uCurveDigitizer, uImageViewer, uPlotImage, uMapScale, uMapFeatures, uMapRaster,
-  uColorBar, uParticles, uMapImage, DigitImageReg, LazarusPackageIntf;
+  uColorBar, uParticles, uLineTrace, uMapImage, DigitImageReg, LazarusPackageIntf;
 
 implementation
 
