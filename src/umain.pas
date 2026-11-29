@@ -16,7 +16,7 @@ uses
   TAChartAxis, TATransformations, TACustomSource, TAChartUtils, ClipBrd,
   ActnList, ValEdit, Spin, ExtDlgs, MaskEdit, BCTrackbarUpdown, FileUtil,
   BGRABitmapTypes, GraphType, Grids, ExtTabCtrl, Math, Types,
-  uSciRestorer, uChartScale, uUtils, uCoordinates, uCurves, uMarker, uPlotImage,
+  uSciRestorer, uSciUpdater, uChartScale, uUtils, uCoordinates, uCurves, uMarker, uPlotImage,
   uImageViewer, uMapImage, ExtPageCtrl, uDocFrame, uPlotFrame,
   uMapFrame, uExtSVGImageList, uBoxFrame, uGridFrame;
 
@@ -194,6 +194,9 @@ type
     N1: TMenuItem;
     FileExitItem: TMenuItem;
     HelpAboutItem: TMenuItem;
+    HelpCheckUpdatesItem: TMenuItem;
+    HelpCheckStartupItem: TMenuItem;
+    HelpSep1: TMenuItem;
     FileSaveItem: TMenuItem;
     FileSaveAsItem: TMenuItem;
     EditMenu: TMenuItem;
@@ -205,6 +208,7 @@ type
     FileOpen: TAction;
     FileSaveAs: TAction;
     HelpAbout: TAction;
+    HelpCheckUpdates: TAction;
     tbMain: TToolBar;
     BtnOpen: TToolButton;
     BtnSave: TToolButton;
@@ -244,6 +248,7 @@ type
     NewMapPopupItem: TMenuItem;
     MapOpenDlg: TOpenDialog;
     Restorer: TSciRestorer;
+    Updater: TSciUpdater;
     FileNewMapItem: TMenuItem;
     FileNewMap: TAction;
     BtnNewMap: TToolButton;
@@ -325,6 +330,9 @@ type
     procedure GridRemovalExecute(Sender: TObject);
     procedure GridShowHideExecute(Sender: TObject);
     procedure HelpAboutExecute(Sender: TObject);
+    procedure HelpCheckUpdatesExecute(Sender: TObject);
+    procedure HelpCheckStartupItemClick(Sender: TObject);
+    procedure UpdaterCheckDone(Sender: TObject; Status: TSciUpdateStatus; Manual: Boolean);
     procedure FileExitExecute(Sender: TObject);
     procedure LogClearExecute(Sender: TObject);
     procedure LogSaveExecute(Sender: TObject);
@@ -1130,6 +1138,9 @@ begin
   PlotOptions := Opt;
 
   CreateDocumentUI;
+  // Update settings live in the same ini file
+  Updater.IniFileName := GetIniName;
+  HelpCheckStartupItem.Checked := Updater.CheckAtStartup;
   // Update shortcuts to MacOS style
   {$IFDEF DARWIN}
   // File shortcuts
@@ -1362,6 +1373,51 @@ procedure TDigitMainForm.LogSaveExecute(Sender: TObject);
 begin
   if Assigned(ActiveDocument) and SaveLogDlg.Execute then
     ActiveDocument.LogBox.Items.SaveToFile(SaveLogDlg.FileName);
+end;
+
+procedure TDigitMainForm.HelpCheckUpdatesExecute(Sender: TObject);
+begin
+  Updater.CheckNow(True);
+end;
+
+procedure TDigitMainForm.HelpCheckStartupItemClick(Sender: TObject);
+begin
+  // AutoCheck has already toggled the item
+  Updater.CheckAtStartup := HelpCheckStartupItem.Checked;
+end;
+
+procedure TDigitMainForm.UpdaterCheckDone(Sender: TObject; Status: TSciUpdateStatus;
+  Manual: Boolean);
+var
+  Msg, Notes: String;
+begin
+  case Status of
+    usFailed:
+      // Silent at startup, the menu always answers
+      if Manual and (QuestionDlg('Check for updates',
+        'Could not check for a new version (' + Updater.ErrorText + ').', mtWarning,
+        [mrYes, 'Open download page', mrCancel, 'Close'], 0) = mrYes) then
+        OpenURL(Updater.ReleasesPage);
+    usUpToDate:
+      if Manual then
+        MessageDlg('Check for updates', Format('Digit is up to date (version %s).',
+          [Updater.CurrentVersion]), mtInformation, [mbOK], 0);
+    usNewVersion:
+      begin
+        Msg := Format('Digit %s is available (you have %s).',
+          [Updater.LatestVersion, Updater.CurrentVersion]);
+        Notes := Updater.ReleaseNotes;
+        if (Length(Notes) > 800) then
+          Notes := Copy(Notes, 1, 800) + '...';
+        if (Notes <> '') then
+          Msg := Msg + LineEnding + LineEnding + Notes;
+        case QuestionDlg('New version', Msg, mtInformation,
+          [mrYes, 'Open download page', mrIgnore, 'Skip this version', mrCancel, 'Later'], 0) of
+          mrYes: OpenURL(Updater.ReleaseURL);
+          mrIgnore: Updater.SkippedVersion := Updater.LatestVersion;
+        end;
+      end;
+  end;
 end;
 
 function TDigitMainForm.GetIniName: TFileName;

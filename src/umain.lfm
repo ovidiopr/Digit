@@ -6377,8 +6377,8 @@ object DigitMainForm: TDigitMainForm
   end
   object MainMenu: TMainMenu
     Images = ImageList
-    Left = 240
-    Top = 456
+    Left = 16
+    Top = 496
     object FileMenu: TMenuItem
       Caption = '&File'
       Hint = 'File commands'
@@ -6703,6 +6703,19 @@ object DigitMainForm: TDigitMainForm
     object HelpMenu: TMenuItem
       Caption = '&Help'
       Hint = 'Help topics'
+      object HelpCheckUpdatesItem: TMenuItem
+        Action = HelpCheckUpdates
+      end
+      object HelpCheckStartupItem: TMenuItem
+        AutoCheck = True
+        Caption = 'Check for updates at &startup'
+        Checked = True
+        Hint = 'Check for updates at startup|Look for a new version of Digit once a day when it starts'
+        OnClick = HelpCheckStartupItemClick
+      end
+      object HelpSep1: TMenuItem
+        Caption = '-'
+      end
       object HelpAboutItem: TMenuItem
         Action = HelpAbout
       end
@@ -6710,8 +6723,8 @@ object DigitMainForm: TDigitMainForm
   end
   object ActionList: TActionList
     Images = ImageList
-    Left = 272
-    Top = 456
+    Left = 48
+    Top = 496
     object FileNew: TAction
       Category = 'File'
       Caption = '&New plot'
@@ -6743,6 +6756,12 @@ object DigitMainForm: TDigitMainForm
       ImageIndex = 28
       ShortCut = 112
       OnExecute = HelpAboutExecute
+    end
+    object HelpCheckUpdates: TAction
+      Category = 'Help'
+      Caption = 'Check for &updates...'
+      Hint = 'Check for updates|Look for a new version of Digit on GitHub'
+      OnExecute = HelpCheckUpdatesExecute
     end
     object EditUndo: TAction
       Category = 'Edit'
@@ -7442,8 +7461,8 @@ object DigitMainForm: TDigitMainForm
       item
         Percent = 400
       end>
-    Left = 335
-    Top = 456
+    Left = 112
+    Top = 496
     Items = {
       3C3F786D6C2076657273696F6E3D22312E302220656E636F64696E673D227574
       662D38223F3E0A3C434F4E46494720436F756E743D223833223E0A20203C4974
@@ -12336,16 +12355,16 @@ object DigitMainForm: TDigitMainForm
     Filter = 'CSV files|*.csv|All files|*.*'
     FilterIndex = 0
     Options = [ofEnableSizing]
-    Left = 402
-    Top = 456
+    Left = 207
+    Top = 496
   end
   object OpenProjectDlg: TOpenDialog
     Title = 'Open digitization project'
     DefaultExt = '.dig'
     Filter = 'Digitization project|*.dig|All files|*.*'
     Options = [ofHideReadOnly, ofAllowMultiSelect, ofEnableSizing]
-    Left = 435
-    Top = 456
+    Left = 240
+    Top = 496
   end
   object SaveProjectDlg: TSaveDialog
     Title = 'Save digitization project'
@@ -12353,13 +12372,13 @@ object DigitMainForm: TDigitMainForm
     Filter = 'Digitization project|*.dig|All files|*.*'
     FilterIndex = 0
     Options = [ofEnableSizing]
-    Left = 469
-    Top = 456
+    Left = 274
+    Top = 496
   end
   object DigitPopupMenu: TPopupMenu
     Images = ImageList
-    Left = 592
-    Top = 456
+    Left = 472
+    Top = 496
     object DigitizeFromHereItem: TMenuItem
       Caption = '&Digitize from here'
       Hint = 'Digitize from here|Digitize the current plot from this point'
@@ -12368,18 +12387,18 @@ object DigitMainForm: TDigitMainForm
     end
   end
   object OpenPictureDlg: TOpenPictureDialog
-    Left = 371
-    Top = 456
+    Left = 176
+    Top = 496
   end
   object SavePlotDlg: TSaveDialog
     Filter = 'PGN image (*.png)|*.png|JPEG image (*.jpg, *.jpeg, *.jpe)|*.jpg;*.jpeg;*.jpe|X PixMap image (*.xpm)|*.xpm|PPM image (*.ppm)|*.ppm|BitMap image (*.bmp)|*.bmp'
-    Left = 504
-    Top = 456
+    Left = 309
+    Top = 496
   end
   object DigitizeMenu: TPopupMenu
     Images = ImageList
-    Left = 624
-    Top = 456
+    Left = 536
+    Top = 496
     object DigitLineFollowItem: TMenuItem
       Action = ToolDigitLineFollowing
     end
@@ -12398,8 +12417,8 @@ object DigitMainForm: TDigitMainForm
   end
   object ResampleMenu: TPopupMenu
     Images = ImageList
-    Left = 656
-    Top = 456
+    Left = 576
+    Top = 496
     object BSplinesItem: TMenuItem
       Action = ToolBSplines
     end
@@ -12416,13 +12435,13 @@ object DigitMainForm: TDigitMainForm
   object SaveLogDlg: TSaveDialog
     DefaultExt = '.txt'
     Filter = 'Text files|*.txt|All files|*.*'
-    Left = 544
-    Top = 456
+    Left = 349
+    Top = 496
   end
   object DragMenu: TPopupMenu
     Images = ImageList
-    Left = 691
-    Top = 456
+    Left = 608
+    Top = 496
     object DragPointsItem: TMenuItem
       Action = ModeDragPoints
     end
@@ -12435,8 +12454,8 @@ object DigitMainForm: TDigitMainForm
   end
   object NewDocMenu: TPopupMenu
     Images = ImageList
-    Left = 600
-    Top = 456
+    Left = 504
+    Top = 496
     object NewPlotPopupItem: TMenuItem
       Action = FileNew
     end
@@ -12448,15 +12467,22 @@ object DigitMainForm: TDigitMainForm
     Title = 'Load map image'
     Filter = 'Images and DigitalMicrograph files|*.dm3;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif|DigitalMicrograph (*.dm3)|*.dm3|All files (*.*)|*.*'
     Options = [ofHideReadOnly, ofEnableSizing]
-    Left = 680
-    Top = 456
+    Left = 392
+    Top = 496
   end
   object Restorer: TSciRestorer
     IniLocation = ilCustomDir
     IniSection = 'WindowsRestorer'
     DefaultWhatSave = [svSize, svLocation, svState]
     AutoSaveRestoreOwner = False
-    Left = 760
-    Top = 456
+    Left = 680
+    Top = 496
+  end
+  object Updater: TSciUpdater
+    RepoOwner = 'ovidiopr'
+    Repository = 'Digit'
+    OnCheckDone = UpdaterCheckDone
+    Left = 720
+    Top = 496
   end
 end
