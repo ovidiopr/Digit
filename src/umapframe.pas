@@ -14,7 +14,6 @@ type
   { TMapFrame }
   // Map document: image, option tabs and analyses
   TMapFrame = class(TDocumentFrame)
-    ExtPage1: TExtPage;
     MapLeftPanel: TPanel;
     ZoomImage: TImage;
     pcInput: TExtPageCtrl;

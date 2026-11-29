@@ -377,7 +377,6 @@ inherited PlotFrame: TPlotFrame
       BorderSpacing.Top = 5
       DoubleBuffered = True
       TabSize = 28
-      TabStyle = etsButton
       TabOptions = [etoActivateNewTab]
       ParentColor = False
       Images = DigitMainForm.ImageList

@@ -32,7 +32,6 @@ inherited MapFrame: TMapFrame
       AutoSize = True
       DoubleBuffered = True
       TabSize = 28
-      TabStyle = etsButton
       TabOptions = [etoActivateNewTab]
       ParentColor = False
       Images = DigitMainForm.ImageList
@@ -51,7 +50,7 @@ inherited MapFrame: TMapFrame
           Width = 218
           HorzScrollBar.Page = 1
           HorzScrollBar.Visible = False
-          VertScrollBar.Page = 75
+          VertScrollBar.Page = 76
           VertScrollBar.Tracking = True
           Align = alClient
           BorderStyle = bsNone
@@ -67,7 +66,7 @@ inherited MapFrame: TMapFrame
           TabOrder = 0
           object lblCalib: TLabel
             Left = 6
-            Height = 15
+            Height = 16
             Top = 4
             Width = 206
             Caption = 'Not calibrated (pixels)'
@@ -76,8 +75,8 @@ inherited MapFrame: TMapFrame
           end
           object chkYUp: TCheckBox
             Left = 6
-            Height = 19
-            Top = 23
+            Height = 18
+            Top = 24
             Width = 206
             Caption = 'Y axis up (scale bar)'
             TabOrder = 0
@@ -85,7 +84,7 @@ inherited MapFrame: TMapFrame
           end
           object btnClearCalib: TButton
             Left = 6
-            Height = 25
+            Height = 26
             Top = 46
             Width = 206
             Caption = 'Clear calibration'
@@ -117,7 +116,7 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 201
+          ClientWidth = 218
           ParentBackground = False
           TabOrder = 0
           object lvFeatures: TListView
@@ -460,7 +459,7 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 201
+          ClientWidth = 218
           ParentBackground = False
           TabOrder = 0
           object lblPolarity: TLabel
@@ -812,7 +811,7 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 201
+          ClientWidth = 218
           ParentBackground = False
           TabOrder = 0
           object lblAreaTolerance: TLabel
@@ -1032,6 +1031,26 @@ inherited MapFrame: TMapFrame
           ClientHeight = 250
           ClientWidth = 218
           ParentBackground = False
+          inherited sbPlotBox: TScrollBox
+            ClientHeight = 333
+            ClientWidth = 220
+            inherited gbVertex1: TGroupBox
+              ClientHeight = 71
+              ClientWidth = 218
+            end
+            inherited gbVertex2: TGroupBox
+              ClientHeight = 71
+              ClientWidth = 218
+            end
+            inherited gbVertex3: TGroupBox
+              ClientHeight = 71
+              ClientWidth = 218
+            end
+            inherited gbVertex4: TGroupBox
+              ClientHeight = 71
+              ClientWidth = 218
+            end
+          end
         end
       end
       object tsGrid: TExtPage
@@ -1040,21 +1059,53 @@ inherited MapFrame: TMapFrame
         Tab.ShowCloseButton = False
         Tab.Hint = 'Grid options|Options to remove the grid'
         inline fraGrid: TGridFrame
-          Height = 250
+          Height = 249
           Width = 218
           Align = alClient
-          ClientHeight = 250
+          ClientHeight = 249
           ClientWidth = 218
           ParentBackground = False
+          inherited tbGrid: TToolBar
+            Width = 218
+          end
           inherited sbGrid: TScrollBox
+            Height = 209
+            Width = 218
+            ClientHeight = 207
+            ClientWidth = 216
+            inherited btnMajorGrid: TColorButton
+              Width = 115
+            end
+            inherited btnMajorGridColor: TSpeedButton
+              Left = 181
+            end
+            inherited btnMinorGrid: TColorButton
+              Width = 115
+            end
+            inherited btnMinorGridColor: TSpeedButton
+              Left = 181
+            end
+            inherited btnBackground: TColorButton
+              Width = 105
+            end
+            inherited btnBackgroundColor: TSpeedButton
+              Left = 181
+            end
+            inherited edtGridTolerance: TBCTrackbarUpdown
+              Width = 147
+            end
+            inherited edtGridThreshold: TBCTrackbarUpdown
+              Width = 146
+            end
             inherited chbRebuildCurve: TCheckBox
+              Width = 146
               Visible = False
+            end
+            inherited edtGridMask: TBCTrackbarUpdown
+              Width = 147
             end
           end
         end
-      end
-      object ExtPage1: TExtPage
-        Tab.Caption = 'New Page 7'
       end
     end
   end
@@ -1075,17 +1126,17 @@ inherited MapFrame: TMapFrame
     TabOrder = 1
     object tsPicture: TTabSheet
       Caption = 'Image'
-      ClientHeight = 470
-      ClientWidth = 767
+      ClientHeight = 464
+      ClientWidth = 765
       object ScrollBox: TScrollBox
         Left = 0
-        Height = 470
+        Height = 464
         Top = 0
-        Width = 767
+        Width = 765
         HorzScrollBar.Page = 100
         VertScrollBar.Page = 100
         Align = alClient
-        ClientHeight = 466
+        ClientHeight = 462
         ClientWidth = 763
         ParentBackground = False
         TabOrder = 0
@@ -1119,13 +1170,13 @@ inherited MapFrame: TMapFrame
     end
     object tsLog: TTabSheet
       Caption = 'Log'
-      ClientHeight = 470
-      ClientWidth = 767
+      ClientHeight = 464
+      ClientWidth = 765
       object msgArea: TListBox
         Left = 0
-        Height = 470
+        Height = 464
         Top = 0
-        Width = 767
+        Width = 765
         Align = alClient
         ItemHeight = 0
         Style = lbOwnerDrawFixed
