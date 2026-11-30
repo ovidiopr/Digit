@@ -4,6 +4,7 @@
 *.so
 *.dylib
 *.lrs
+!components/digitimage.lrs
 *.res
 *.compiled
 *.dbg

@@ -5,7 +5,7 @@ unit DigitImageReg;
 interface
 
 uses
-  Classes, uPlotImage, uMapImage;
+  Classes, LResources, uPlotImage, uMapImage;
 
 procedure Register;
 
@@ -15,5 +15,8 @@ procedure Register;
 begin
   RegisterComponents('Digit', [TPlotImage, TMapImage]);
 end;
+
+initialization
+  {$I digitimage.lrs}
 
 end.

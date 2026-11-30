@@ -1,0 +1,1 @@
+lazres ../digitimage.lrs TPlotImage.png TPlotImage_150.png TPlotImage_200.png TMapImage.png TMapImage_150.png TMapImage_200.png
