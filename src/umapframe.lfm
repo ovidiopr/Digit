@@ -65,28 +65,48 @@ inherited MapFrame: TMapFrame
           ParentBackground = False
           TabOrder = 0
           object lblCalib: TLabel
+            AnchorSideLeft.Control = sbCalibration
+            AnchorSideTop.Control = sbCalibration
+            AnchorSideRight.Control = sbCalibration
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
             Top = 4
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Not calibrated (pixels)'
             ParentColor = False
             WordWrap = True
           end
           object chkYUp: TCheckBox
+            AnchorSideLeft.Control = sbCalibration
+            AnchorSideTop.Control = lblCalib
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbCalibration
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 18
             Top = 24
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Y axis up (scale bar)'
             TabOrder = 0
             OnClick = chkYUpClick
           end
           object btnClearCalib: TButton
+            AnchorSideLeft.Control = sbCalibration
+            AnchorSideTop.Control = chkYUp
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbCalibration
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
             Top = 46
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Clear calibration'
             TabOrder = 1
             OnClick = btnClearCalibClick
@@ -120,10 +140,15 @@ inherited MapFrame: TMapFrame
           ParentBackground = False
           TabOrder = 0
           object lvFeatures: TListView
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = sbFeatures
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 160
             Top = 4
-            Width = 250
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
             Columns = <            
               item
                 Caption = 'Name'
@@ -142,72 +167,127 @@ inherited MapFrame: TMapFrame
             OnSelectItem = lvFeaturesSelectItem
           end
           object btnFinish: TButton
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lvFeatures
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
+            Height = 26
             Top = 168
-            Width = 250
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Finish drawing'
             TabOrder = 1
             OnClick = btnFinishClick
           end
           object btnDelete: TButton
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = btnFinish
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 197
-            Width = 250
+            Height = 26
+            Top = 198
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Delete selected'
             TabOrder = 2
             OnClick = btnDeleteClick
           end
           object btnExportVertices: TButton
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = btnDelete
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 226
-            Width = 250
+            Height = 26
+            Top = 228
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export vertices...'
             TabOrder = 3
             OnClick = btnExportVerticesClick
           end
           object btnExportSummary: TButton
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = btnExportVertices
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 255
-            Width = 250
+            Height = 26
+            Top = 258
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export summary...'
             TabOrder = 4
             OnClick = btnExportSummaryClick
           end
           object btnExportProfile: TButton
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = btnExportSummary
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 284
-            Width = 250
+            Height = 26
+            Top = 288
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export profile...'
             TabOrder = 5
             OnClick = btnExportProfileClick
           end
           object lblTrace: TLabel
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = btnExportProfile
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 45
-            Top = 313
-            Width = 250
+            Height = 80
+            Top = 328
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            BorderSpacing.Around = 4
             Caption = 'Trace line tool: click the start of a line, then its end, or double-click the start to follow the longest branch. The result is a polyline.'
             ParentColor = False
             WordWrap = True
           end
           object lblTraceTolerance: TLabel
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lblTrace
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 362
-            Width = 250
-            Caption = 'Colour tolerance'
+            Height = 16
+            Top = 412
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Color tolerance'
             ParentColor = False
           end
           object edtTraceTolerance: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lblTraceTolerance
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 50
-            Top = 381
-            Width = 250
+            Height = 22
+            Top = 432
+            Width = 191
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -274,58 +354,233 @@ inherited MapFrame: TMapFrame
             Font.Name = 'Arial'
             HasTrackBar = True
             ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             TabOrder = 6
             TabStop = True
             UseDockManager = False
           end
           object lblTraceWidth: TLabel
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = edtTraceTolerance
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 435
-            Width = 250
+            Height = 16
+            Top = 458
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Maximum line width (px)'
             ParentColor = False
           end
-          object seTraceWidth: TSpinEdit
+          object seTraceWidth: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lblTraceWidth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 454
-            Width = 250
-            MaxValue = 50
+            Height = 22
+            Top = 478
+            Width = 191
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
             MinValue = 1
-            TabOrder = 7
+            MaxValue = 50
             Value = 6
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            TabOrder = 7
+            TabStop = True
+            UseDockManager = False
           end
           object lblTraceGap: TLabel
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = seTraceWidth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 481
-            Width = 250
+            Height = 16
+            Top = 504
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Maximum gap (px)'
             ParentColor = False
           end
-          object seTraceGap: TSpinEdit
+          object seTraceGap: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lblTraceGap
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 500
-            Width = 250
+            Height = 22
+            Top = 524
+            Width = 191
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
+            MinValue = 0
             MaxValue = 100
-            TabOrder = 8
             Value = 8
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            TabOrder = 8
+            TabStop = True
+            UseDockManager = False
           end
           object lblTraceSmooth: TLabel
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = seTraceGap
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 527
-            Width = 250
+            Height = 16
+            Top = 550
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Line smoothing (px)'
             ParentColor = False
           end
           object seTraceSmooth: TFloatSpinEdit
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = lblTraceSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 546
-            Width = 250
+            Height = 20
+            Top = 570
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 10
@@ -333,10 +588,15 @@ inherited MapFrame: TMapFrame
             Value = 1
           end
           object chProfile: TChart
+            AnchorSideLeft.Control = sbFeatures
+            AnchorSideTop.Control = seTraceSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbFeatures
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 160
-            Top = 573
-            Width = 250
+            Top = 600
+            Width = 191
             AxisList = <            
               item
                 Marks.LabelBrush.Style = bsClear
@@ -355,6 +615,8 @@ inherited MapFrame: TMapFrame
             Title.Text.Strings = (
               'TAChart'
             )
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
             Constraints.MinHeight = 160
             Visible = False
             object srProfile: TLineSeries
@@ -364,7 +626,7 @@ inherited MapFrame: TMapFrame
         end
       end
       object tsColorBar: TExtPage
-        Tab.Caption = 'Colour bar'
+        Tab.Caption = 'Color bar'
         Tab.ImageIndex = 77
         Tab.ShowCloseButton = False
         Tab.Hint = 'Colour bar|Colour bar values'
@@ -375,7 +637,7 @@ inherited MapFrame: TMapFrame
           Width = 218
           HorzScrollBar.Page = 1
           HorzScrollBar.Visible = False
-          VertScrollBar.Page = 142
+          VertScrollBar.Page = 146
           VertScrollBar.Tracking = True
           Align = alClient
           BorderStyle = bsNone
@@ -390,46 +652,145 @@ inherited MapFrame: TMapFrame
           ParentBackground = False
           TabOrder = 0
           object lblColorBar: TLabel
+            AnchorSideLeft.Control = sbColorBar
+            AnchorSideTop.Control = sbColorBar
+            AnchorSideRight.Control = sbColorBar
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 30
+            Height = 32
             Top = 4
             Width = 206
-            Caption = 'Not defined: pick both ends with the Colour bar tool'
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Not defined: pick both ends with the Color bar tool'
             ParentColor = False
             WordWrap = True
           end
           object lblStep: TLabel
+            AnchorSideLeft.Control = sbColorBar
+            AnchorSideTop.Control = lblColorBar
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbColorBar
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 38
+            Height = 16
+            Top = 40
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Grid step (px)'
             ParentColor = False
           end
-          object seStep: TSpinEdit
+          object seStep: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbColorBar
+            AnchorSideTop.Control = lblStep
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbColorBar
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 57
+            Height = 22
+            Top = 60
             Width = 206
-            MaxValue = 1000
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
             MinValue = 1
-            TabOrder = 0
+            MaxValue = 1000
             Value = 4
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            TabOrder = 0
+            TabStop = True
+            UseDockManager = False
           end
           object btnExportGrid: TButton
+            AnchorSideLeft.Control = sbColorBar
+            AnchorSideTop.Control = seStep
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbColorBar
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 84
+            Height = 26
+            Top = 86
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export z grid...'
             TabOrder = 1
             OnClick = btnExportGridClick
           end
           object btnClearColorBar: TButton
+            AnchorSideLeft.Control = sbColorBar
+            AnchorSideTop.Control = btnExportGrid
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbColorBar
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 113
+            Height = 26
+            Top = 116
             Width = 206
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Clear'
             TabOrder = 2
             OnClick = btnClearColorBarClick
@@ -459,22 +820,35 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 218
+          ClientWidth = 203
           ParentBackground = False
           TabOrder = 0
           object lblPolarity: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = sbParticles
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
+            Height = 16
             Top = 4
-            Width = 189
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Particles'
             ParentColor = False
           end
           object cbPolarity: TComboBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblPolarity
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 23
-            Width = 189
+            Height = 19
+            Top = 24
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             ItemHeight = 15
             ItemIndex = 0
             Items.Strings = (
@@ -486,18 +860,32 @@ inherited MapFrame: TMapFrame
             Text = 'Dark on bright background'
           end
           object lblThresholdMethod: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = cbPolarity
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 50
-            Width = 189
+            Height = 16
+            Top = 47
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Threshold method'
             ParentColor = False
           end
           object cbThreshold: TComboBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblThresholdMethod
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 69
-            Width = 189
+            Height = 19
+            Top = 67
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             ItemHeight = 15
             ItemIndex = 0
             Items.Strings = (
@@ -511,36 +899,64 @@ inherited MapFrame: TMapFrame
             OnChange = cbThresholdChange
           end
           object lblThreshold: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = cbThreshold
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 96
-            Width = 189
+            Height = 16
+            Top = 90
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Manual threshold'
             ParentColor = False
           end
           object seThreshold: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblThreshold
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 115
-            Width = 189
+            Height = 20
+            Top = 110
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             MaxValue = 1000000000
             MinValue = -1000000000
             TabOrder = 2
             Value = 128
           end
           object lblSmooth: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seThreshold
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 142
-            Width = 189
+            Height = 16
+            Top = 134
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Smoothing (px)'
             ParentColor = False
           end
           object seSmooth: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 161
-            Width = 189
+            Height = 20
+            Top = 154
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 20
@@ -548,52 +964,228 @@ inherited MapFrame: TMapFrame
             Value = 1
           end
           object lblOpen: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 188
-            Width = 189
+            Height = 16
+            Top = 178
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Opening radius (px)'
             ParentColor = False
           end
-          object seOpen: TSpinEdit
+          object seOpen: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblOpen
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 207
-            Width = 189
+            Height = 22
+            Top = 198
+            Width = 191
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
+            MinValue = 0
             MaxValue = 20
+            Value = 1
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             TabOrder = 4
+            TabStop = True
+            UseDockManager = False
           end
           object lblClose: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seOpen
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 234
-            Width = 189
+            Height = 16
+            Top = 224
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Closing radius (px)'
             ParentColor = False
           end
-          object seClose: TSpinEdit
+          object seClose: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblClose
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 253
-            Width = 189
+            Height = 22
+            Top = 244
+            Width = 191
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
+            MinValue = 0
             MaxValue = 20
+            Value = 1
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             TabOrder = 5
+            TabStop = True
+            UseDockManager = False
           end
           object chkFill: TCheckBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seClose
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 280
-            Width = 189
+            Height = 18
+            Top = 270
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Fill holes'
             Checked = True
             State = cbChecked
             TabOrder = 6
           end
           object chkSplit: TCheckBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = chkFill
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 303
-            Width = 189
+            Height = 18
+            Top = 292
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Split touching particles'
             Checked = True
             State = cbChecked
@@ -601,18 +1193,32 @@ inherited MapFrame: TMapFrame
             OnClick = chkSplitClick
           end
           object lblSplitDepth: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = chkSplit
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 326
-            Width = 189
+            Height = 16
+            Top = 314
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Split sensitivity (px)'
             ParentColor = False
           end
           object seSplitDepth: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblSplitDepth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 345
-            Width = 189
+            Height = 20
+            Top = 334
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 100
@@ -621,37 +1227,64 @@ inherited MapFrame: TMapFrame
             Value = 2
           end
           object lblMinArea: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seSplitDepth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 372
-            Width = 189
+            Height = 16
+            Top = 358
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Minimum area (px)'
             ParentColor = False
           end
           object seMinArea: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblMinArea
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 391
-            Width = 189
+            Height = 20
+            Top = 378
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 4
             MaxValue = 1000000000
             TabOrder = 9
           end
           object chkEdges: TCheckBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seMinArea
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 418
-            Width = 189
+            Height = 18
+            Top = 402
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Exclude edge particles'
             Checked = True
             State = cbChecked
             TabOrder = 10
           end
           object chkShow: TCheckBox
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = chkEdges
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 441
-            Width = 189
+            Height = 18
+            Top = 424
+            Width = 105
+            BorderSpacing.Around = 4
             Caption = 'Show outlines'
             Checked = True
             State = cbChecked
@@ -659,81 +1292,146 @@ inherited MapFrame: TMapFrame
             OnClick = chkShowClick
           end
           object btnAnalyze: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = chkShow
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 464
-            Width = 189
-            Caption = 'Analyse image'
+            Height = 26
+            Top = 446
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Analyze image'
             TabOrder = 12
             OnClick = btnAnalyzeClick
           end
           object btnExportParticles: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnAnalyze
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 493
-            Width = 189
+            Height = 26
+            Top = 476
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export CSV...'
             TabOrder = 13
             OnClick = btnExportParticlesClick
           end
           object lblEdit: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnExportParticles
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 60
-            Top = 522
-            Width = 189
+            Height = 64
+            Top = 516
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            BorderSpacing.Around = 4
             Caption = 'Edit particles tool: click selects (Shift adds), click on the background adds a particle, drag across a particle cuts it.'
             ParentColor = False
             WordWrap = True
           end
           object btnDeleteParticles: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblEdit
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 586
-            Width = 189
+            Height = 26
+            Top = 584
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Delete selected'
             TabOrder = 14
             OnClick = btnDeleteParticlesClick
           end
           object btnDeleteAllParticles: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnDeleteParticles
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 615
-            Width = 189
+            Height = 26
+            Top = 614
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Delete all'
             TabOrder = 15
             OnClick = btnDeleteAllParticlesClick
           end
           object btnSplitParticle: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnDeleteAllParticles
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
+            Height = 26
             Top = 644
-            Width = 189
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Split selected'
             TabOrder = 16
             OnClick = btnSplitParticleClick
           end
           object btnMergeParticles: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnSplitParticle
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 673
-            Width = 189
+            Height = 26
+            Top = 674
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Merge selected'
             TabOrder = 17
             OnClick = btnMergeParticlesClick
           end
           object lblOutlineSmooth: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnMergeParticles
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 702
-            Width = 189
+            Height = 16
+            Top = 714
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            BorderSpacing.Around = 4
             Caption = 'Outline smoothing (px)'
             ParentColor = False
           end
           object seOutlineSmooth: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblOutlineSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 721
-            Width = 189
+            Height = 20
+            Top = 734
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 20
@@ -742,27 +1440,46 @@ inherited MapFrame: TMapFrame
             Value = 2
           end
           object btnSmoothParticles: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seOutlineSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 748
-            Width = 189
+            Height = 26
+            Top = 758
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Smooth all outlines'
             TabOrder = 19
             OnClick = btnSmoothParticlesClick
           end
           object lblResults: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnSmoothParticles
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 1
-            Top = 777
-            Width = 189
+            Top = 788
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             ParentColor = False
             WordWrap = True
           end
           object chHist: TChart
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblResults
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 140
-            Top = 782
-            Width = 189
+            Top = 799
+            Width = 191
             AxisList = <            
               item
                 Marks.LabelBrush.Style = bsClear
@@ -780,6 +1497,8 @@ inherited MapFrame: TMapFrame
             Title.Text.Strings = (
               'TAChart'
             )
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
             Constraints.MinHeight = 140
             object srHist: TBarSeries
               BarBrush.Color = clRed
@@ -815,18 +1534,29 @@ inherited MapFrame: TMapFrame
           ParentBackground = False
           TabOrder = 0
           object lblAreaTolerance: TLabel
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = sbAreas
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
+            Height = 16
             Top = 4
-            Width = 189
-            Caption = 'Colour tolerance'
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Color tolerance'
             ParentColor = False
           end
           object edtAreaTolerance: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = lblAreaTolerance
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 50
-            Top = 23
-            Width = 189
+            Height = 22
+            Top = 24
+            Width = 191
             AllowNegativeValues = False
             BarExponent = 1
             Increment = 1
@@ -893,42 +1623,138 @@ inherited MapFrame: TMapFrame
             Font.Name = 'Arial'
             HasTrackBar = True
             ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             TabOrder = 0
             TabStop = True
             UseDockManager = False
           end
           object chkAreaFill: TCheckBox
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = edtAreaTolerance
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 77
-            Width = 189
+            Height = 18
+            Top = 50
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Fill holes (names, symbols)'
             Checked = True
             State = cbChecked
             TabOrder = 1
           end
           object lblAreaBorder: TLabel
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = chkAreaFill
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 100
-            Width = 189
+            Height = 16
+            Top = 72
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Border growth (px)'
             ParentColor = False
           end
-          object seAreaBorder: TSpinEdit
+          object seAreaBorder: TBCTrackbarUpdown
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = lblAreaBorder
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 119
-            Width = 189
+            Height = 22
+            Top = 92
+            Width = 191
+            AllowNegativeValues = False
+            BarExponent = 1
+            Increment = 1
+            LongTimeInterval = 400
+            MinValue = 0
             MaxValue = 10
-            TabOrder = 2
             Value = 1
+            ShortTimeInterval = 100
+            Background.Color = clWindow
+            Background.Gradient1.StartColor = clWhite
+            Background.Gradient1.EndColor = clBlack
+            Background.Gradient1.GradientType = gtLinear
+            Background.Gradient1.Point1XPercent = 0
+            Background.Gradient1.Point1YPercent = 0
+            Background.Gradient1.Point2XPercent = 0
+            Background.Gradient1.Point2YPercent = 100
+            Background.Gradient2.StartColor = clWhite
+            Background.Gradient2.EndColor = clBlack
+            Background.Gradient2.GradientType = gtLinear
+            Background.Gradient2.Point1XPercent = 0
+            Background.Gradient2.Point1YPercent = 0
+            Background.Gradient2.Point2XPercent = 0
+            Background.Gradient2.Point2YPercent = 100
+            Background.Gradient1EndPercent = 35
+            Background.Style = bbsColor
+            ButtonBackground.Gradient1.StartColor = clBtnShadow
+            ButtonBackground.Gradient1.EndColor = clBtnFace
+            ButtonBackground.Gradient1.GradientType = gtLinear
+            ButtonBackground.Gradient1.Point1XPercent = 0
+            ButtonBackground.Gradient1.Point1YPercent = -50
+            ButtonBackground.Gradient1.Point2XPercent = 0
+            ButtonBackground.Gradient1.Point2YPercent = 50
+            ButtonBackground.Gradient2.StartColor = clBtnFace
+            ButtonBackground.Gradient2.EndColor = clBtnShadow
+            ButtonBackground.Gradient2.GradientType = gtLinear
+            ButtonBackground.Gradient2.Point1XPercent = 0
+            ButtonBackground.Gradient2.Point1YPercent = 50
+            ButtonBackground.Gradient2.Point2XPercent = 0
+            ButtonBackground.Gradient2.Point2YPercent = 150
+            ButtonBackground.Gradient1EndPercent = 50
+            ButtonBackground.Style = bbsGradient
+            ButtonDownBackground.Color = clBtnShadow
+            ButtonDownBackground.Gradient1.StartColor = clWhite
+            ButtonDownBackground.Gradient1.EndColor = clBlack
+            ButtonDownBackground.Gradient1.GradientType = gtLinear
+            ButtonDownBackground.Gradient1.Point1XPercent = 0
+            ButtonDownBackground.Gradient1.Point1YPercent = 0
+            ButtonDownBackground.Gradient1.Point2XPercent = 0
+            ButtonDownBackground.Gradient1.Point2YPercent = 100
+            ButtonDownBackground.Gradient2.StartColor = clWhite
+            ButtonDownBackground.Gradient2.EndColor = clBlack
+            ButtonDownBackground.Gradient2.GradientType = gtLinear
+            ButtonDownBackground.Gradient2.Point1XPercent = 0
+            ButtonDownBackground.Gradient2.Point1YPercent = 0
+            ButtonDownBackground.Gradient2.Point2XPercent = 0
+            ButtonDownBackground.Gradient2.Point2YPercent = 100
+            ButtonDownBackground.Gradient1EndPercent = 35
+            ButtonDownBackground.Style = bbsColor
+            Border.Color = clWindowText
+            Border.Style = bboSolid
+            Rounding.RoundX = 1
+            Rounding.RoundY = 1
+            Font.Color = clWindowText
+            Font.Name = 'Arial'
+            HasTrackBar = True
+            ArrowColor = clBtnText
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            TabOrder = 2
+            TabStop = True
+            UseDockManager = False
           end
           object chkShowAreas: TCheckBox
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = seAreaBorder
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 146
-            Width = 189
+            Height = 18
+            Top = 118
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Show outlines'
             Checked = True
             State = cbChecked
@@ -936,54 +1762,98 @@ inherited MapFrame: TMapFrame
             OnClick = chkShowAreasClick
           end
           object lblAreaEdit: TLabel
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = chkShowAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 45
-            Top = 169
-            Width = 189
+            Height = 64
+            Top = 150
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            BorderSpacing.Around = 4
             Caption = 'Areas tool: click inside a region to add it, click an area to select it (Shift adds), drag across an area to cut it.'
             ParentColor = False
             WordWrap = True
           end
           object btnDeleteAreas: TButton
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = lblAreaEdit
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
+            Height = 26
             Top = 218
-            Width = 189
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Delete selected'
             TabOrder = 4
             OnClick = btnDeleteAreasClick
           end
           object btnDeleteAllAreas: TButton
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = btnDeleteAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 247
-            Width = 189
+            Height = 26
+            Top = 248
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Delete all'
             TabOrder = 5
             OnClick = btnDeleteAllAreasClick
           end
           object btnMergeAreas: TButton
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = btnDeleteAllAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 276
-            Width = 189
+            Height = 26
+            Top = 278
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Merge selected'
             TabOrder = 6
             OnClick = btnMergeAreasClick
           end
           object lblAreaSmooth: TLabel
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = btnMergeAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
-            Top = 305
-            Width = 189
+            Height = 16
+            Top = 318
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            BorderSpacing.Around = 4
             Caption = 'Outline smoothing (px)'
             ParentColor = False
           end
           object seAreaSmooth: TFloatSpinEdit
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = lblAreaSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 23
-            Top = 324
-            Width = 189
+            Height = 20
+            Top = 338
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             DecimalPlaces = 1
             Increment = 0.5
             MaxValue = 20
@@ -992,28 +1862,49 @@ inherited MapFrame: TMapFrame
             Value = 2
           end
           object btnSmoothAreas: TButton
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = seAreaSmooth
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 351
-            Width = 189
+            Height = 26
+            Top = 362
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Smooth all outlines'
             TabOrder = 8
             OnClick = btnSmoothAreasClick
           end
           object btnExportAreas: TButton
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = btnSmoothAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 25
-            Top = 380
-            Width = 189
+            Height = 26
+            Top = 392
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             Caption = 'Export CSV...'
             TabOrder = 9
             OnClick = btnExportAreasClick
           end
           object lblAreaResults: TLabel
+            AnchorSideLeft.Control = sbAreas
+            AnchorSideTop.Control = btnExportAreas
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbAreas
+            AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 1
-            Top = 409
-            Width = 189
+            Top = 422
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
             ParentColor = False
             WordWrap = True
           end
@@ -1025,30 +1916,95 @@ inherited MapFrame: TMapFrame
         Tab.ShowCloseButton = False
         Tab.Hint = 'Set box|Set the perspective box'
         inline fraBox: TBoxFrame
-          Height = 250
+          Height = 249
           Width = 218
           Align = alClient
-          ClientHeight = 250
+          ClientHeight = 249
           ClientWidth = 218
           ParentBackground = False
           inherited sbPlotBox: TScrollBox
-            ClientHeight = 333
-            ClientWidth = 220
+            Height = 249
+            Width = 218
+            VertScrollBar.Page = 247
+            ClientHeight = 249
             inherited gbVertex1: TGroupBox
+              Width = 201
               ClientHeight = 71
-              ClientWidth = 218
+              ClientWidth = 201
+              inherited lblVX1: TLabel
+                Width = 26
+              end
+              inherited EditVX1: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
+              inherited lblVY1: TLabel
+                Width = 26
+              end
+              inherited EditVY1: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
             end
             inherited gbVertex2: TGroupBox
+              Width = 201
               ClientHeight = 71
-              ClientWidth = 218
+              ClientWidth = 201
+              inherited lblVX2: TLabel
+                Width = 26
+              end
+              inherited EditVX2: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
+              inherited lblVY2: TLabel
+                Width = 26
+              end
+              inherited EditVY2: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
             end
             inherited gbVertex3: TGroupBox
+              Width = 201
               ClientHeight = 71
-              ClientWidth = 218
+              ClientWidth = 201
+              inherited lblVX3: TLabel
+                Width = 26
+              end
+              inherited EditVX3: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
+              inherited lblVY3: TLabel
+                Width = 26
+              end
+              inherited EditVY3: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
             end
             inherited gbVertex4: TGroupBox
+              Width = 201
               ClientHeight = 71
-              ClientWidth = 218
+              ClientWidth = 201
+              inherited lblVX4: TLabel
+                Width = 26
+              end
+              inherited EditVX4: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
+              inherited lblVY4: TLabel
+                Width = 26
+              end
+              inherited EditVY4: TBCTrackbarUpdown
+                Left = 26
+                Width = 165
+              end
+            end
+            inherited tbBox: TToolBar
+              Width = 201
             end
           end
         end
@@ -1071,8 +2027,8 @@ inherited MapFrame: TMapFrame
           inherited sbGrid: TScrollBox
             Height = 209
             Width = 218
-            ClientHeight = 207
-            ClientWidth = 216
+            ClientHeight = 209
+            ClientWidth = 218
             inherited btnMajorGrid: TColorButton
               Width = 115
             end

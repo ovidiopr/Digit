@@ -6,9 +6,9 @@ interface
 
 uses
   Classes, SysUtils, Math, Types, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, ComCtrls, ActnList, Spin, BCTrackbarUpdown, TAGraph, TASeries, ExtTabCtrl, ExtPageCtrl, uDocFrame,
-  uImageViewer, uCoordinates, uMapScale, uMapFeatures, uParticles, uMapImage,
-  uMarker, uBoxFrame, uGridFrame, uLineTrace;
+  ExtCtrls, ComCtrls, ActnList, Spin, BCTrackbarUpdown, TAGraph, TASeries,
+  ExtPageCtrl, uDocFrame, uImageViewer, uCoordinates, uMapScale, uMapFeatures,
+  uParticles, uMapImage, uMarker, uBoxFrame, uGridFrame, uLineTrace;
 
 type
   { TMapFrame }
@@ -34,9 +34,9 @@ type
     lblTraceTolerance: TLabel;
     edtTraceTolerance: TBCTrackbarUpdown;
     lblTraceWidth: TLabel;
-    seTraceWidth: TSpinEdit;
+    seTraceWidth: TBCTrackbarUpdown;
     lblTraceGap: TLabel;
-    seTraceGap: TSpinEdit;
+    seTraceGap: TBCTrackbarUpdown;
     lblTraceSmooth: TLabel;
     seTraceSmooth: TFloatSpinEdit;
     chProfile: TChart;
@@ -45,7 +45,7 @@ type
     sbColorBar: TScrollBox;
     lblColorBar: TLabel;
     lblStep: TLabel;
-    seStep: TSpinEdit;
+    seStep: TBCTrackbarUpdown;
     btnExportGrid: TButton;
     btnClearColorBar: TButton;
     tsParticles: TExtPage;
@@ -59,9 +59,9 @@ type
     lblSmooth: TLabel;
     seSmooth: TFloatSpinEdit;
     lblOpen: TLabel;
-    seOpen: TSpinEdit;
+    seOpen: TBCTrackbarUpdown;
     lblClose: TLabel;
-    seClose: TSpinEdit;
+    seClose: TBCTrackbarUpdown;
     lblMinArea: TLabel;
     seMinArea: TFloatSpinEdit;
     chkFill: TCheckBox;
@@ -89,7 +89,7 @@ type
     edtAreaTolerance: TBCTrackbarUpdown;
     chkAreaFill: TCheckBox;
     lblAreaBorder: TLabel;
-    seAreaBorder: TSpinEdit;
+    seAreaBorder: TBCTrackbarUpdown;
     chkShowAreas: TCheckBox;
     lblAreaEdit: TLabel;
     btnDeleteAreas: TButton;
