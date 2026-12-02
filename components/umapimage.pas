@@ -1077,48 +1077,60 @@ var
 
   procedure DrawSet(S: TParticleSet; AColor: TBGRAPixel);
   var
-    j, k: Integer;
-    Pts: array of TPointF;
+    i, j, k: Integer;
+    Polys: array of array of TPointF;
     Fill: TBGRAPixel;
   begin
     if not SetVisible(S) then Exit;
     for j := 0 to SetOf(S).Count - 1 do
       with SetOf(S).Particles[j] do
-        if (Length(Contour) > 1) then
+      begin
+        // The smoothed outlines when there are any, one polygon per piece
+        if (Length(Outlines) > 0) then
         begin
-          // The smoothed outline when there is one
-          if (Length(Outline) > 2) then
+          SetLength(Polys, Length(Outlines));
+          for k := 0 to High(Outlines) do
           begin
-            SetLength(Pts, Length(Outline));
-            for k := 0 to High(Outline) do
-              Pts[k] := PointF(Zoom*Outline[k].X, Zoom*Outline[k].Y);
-          end
-          else
-          begin
-            SetLength(Pts, Length(Contour));
-            for k := 0 to High(Contour) do
-              Pts[k] := PointF(Zoom*Contour[k].X, Zoom*Contour[k].Y);
+            SetLength(Polys[k], Length(Outlines[k]));
+            for i := 0 to High(Outlines[k]) do
+              Polys[k][i] := PointF(Zoom*Outlines[k][i].X, Zoom*Outlines[k][i].Y);
           end;
-          // Slight colouring of the region under the cursor
-          Fill := BGRAPixelTransparent;
-          if (Id = FHoverParticle) and (S = FHoverSet) then
+        end
+        else
+        begin
+          SetLength(Polys, Length(Contours));
+          for k := 0 to High(Contours) do
           begin
-            Fill := AColor;
-            Fill.alpha := 64;
+            SetLength(Polys[k], Length(Contours[k]));
+            for i := 0 to High(Contours[k]) do
+              Polys[k][i] := PointF(Zoom*Contours[k][i].X, Zoom*Contours[k][i].Y);
           end;
+        end;
+        // Slight colouring of the region under the cursor
+        Fill := BGRAPixelTransparent;
+        if (Id = FHoverParticle) and (S = FHoverSet) then
+        begin
+          Fill := AColor;
+          Fill.alpha := 64;
+        end;
+        for k := 0 to High(Polys) do
+        begin
+          if (Length(Polys[k]) < 2) then Continue;
           if IsParticleSelected(Id, S) then
-            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(255, 220, 0), 2, Fill)
+            WhiteBoard.DrawPolygonAntialias(Polys[k], BGRA(255, 220, 0), 2, Fill)
           else if not Counted then
           begin
             // Outside the counting ranges: grey and dashed
             WhiteBoard.PenStyle := psDash;
-            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(160, 160, 160), 1, Fill);
+            WhiteBoard.DrawPolygonAntialias(Polys[k], BGRA(160, 160, 160), 1, Fill);
             WhiteBoard.PenStyle := psSolid;
           end
           else
-            WhiteBoard.DrawPolygonAntialias(Pts, AColor, 1, Fill);
+            WhiteBoard.DrawPolygonAntialias(Polys[k], AColor, 1, Fill);
         end;
+      end;
   end;
+
 
 begin
   // Colour bar sampling line
@@ -1786,7 +1798,11 @@ begin
   if (Length(FSel[S]) < 2) then Exit;
   PrepareSet(S);
   PushUndo;
-  Id := SetOf(S).Merge(FSel[S]);
+  // Particles bridge small gaps, areas keep separate pieces
+  if (S = psAreas) then
+    Id := SetOf(S).Merge(FSel[S], 0, True)
+  else
+    Id := SetOf(S).Merge(FSel[S], MaxMergeGap);
   Result := (Id > 0);
   if Result then
   begin
@@ -1798,7 +1814,7 @@ begin
   else
   begin
     DropUndo;
-    ParticleMessage(Format('Only touching %ss can be merged.', [ItemName(S)]));
+    ParticleMessage(Format('Only %ss closer than %d px can be merged.', [ItemName(S), MaxMergeGap]));
   end;
 end;
 

@@ -7,6 +7,10 @@ interface
 uses
   Classes, SysUtils, Math, Types, DOM, uCoordinates, uMapScale;
 
+const
+  // Largest gap (px) bridged when particles are merged
+  MaxMergeGap = 10;
+
 type
   TThresholdMethod = (tmOtsu, tmTriangle, tmManual);
 
@@ -36,6 +40,8 @@ type
 
   TContour = array of TPoint;
   TOutline = array of TCurvePoint;
+  TContours = array of TContour;
+  TOutlines = array of TOutline;
 
   TParticle = record
     Id: Integer;
@@ -51,9 +57,10 @@ type
     Aspect: Double;
     Circularity: Double;
     Bounds: TRect;
-    Contour: TContour;
-    // Smoothed sub-pixel outline, empty when not smoothed
-    Outline: TOutline;
+    // Outer contour of each 8-connected piece
+    Contours: TContours;
+    // Smoothed sub-pixel outlines, empty when not smoothed
+    Outlines: TOutlines;
     // Inside the counting ranges
     Counted: Boolean;
   end;
@@ -105,6 +112,7 @@ type
     procedure PaintContour(const Part: TParticle);
     procedure Rebuild;
     procedure ParticleMask(Index: Integer; out Mask: TBooleanDynArray; out R: TRect);
+    function PieceMap(const Part: TParticle; out Map: TIntegerDynArray): TIntegerDynArray;
     procedure AddPieces(const R: TRect; const Lbl: TIntegerDynArray; n: Integer);
     function SmoothParticle(Index: Integer; Sigma: Double): Boolean;
     function InRanges(const Part: TParticle): Boolean;
@@ -125,7 +133,7 @@ type
     function ParticleOnLine(const P1, P2: TPoint): Integer;
     function IndexOf(Id: Integer): Integer;
     procedure Delete(const Ids: array of Integer);
-    function Merge(const Ids: array of Integer): Integer;
+    function Merge(const Ids: array of Integer; MaxGap: Integer = 0; Pieces: Boolean = False): Integer;
     function Split(Id: Integer): Boolean;
     function Cut(Id: Integer; const P1, P2: TPoint): Boolean;
     function SmoothOutlines(const Ids: array of Integer; Sigma: Double): Integer;
@@ -326,6 +334,42 @@ begin
         end;
       end;
       M[y*W + x] := v;
+    end;
+end;
+
+function CountPieces(const M: TBoolGrid; W, H: Integer): Integer;
+var
+  p, q, d, x, y, Top: Integer;
+  Seen: TBooleanDynArray;
+  Stack: TIntegerDynArray;
+begin
+  // Number of 8-connected pieces of the mask
+  Result := 0;
+  SetLength(Seen, W*H);
+  SetLength(Stack, W*H);
+  for p := 0 to W*H - 1 do
+    if M[p] and not Seen[p] then
+    begin
+      Inc(Result);
+      Seen[p] := True;
+      Top := 0;
+      Stack[0] := p;
+      while (Top >= 0) do
+      begin
+        q := Stack[Top];
+        Dec(Top);
+        for d := 0 to 7 do
+        begin
+          x := q mod W + DX[d];
+          y := q div W + DY[d];
+          if (x >= 0) and (y >= 0) and (x < W) and (y < H) and M[y*W + x] and not Seen[y*W + x] then
+          begin
+            Seen[y*W + x] := True;
+            Inc(Top);
+            Stack[Top] := y*W + x;
+          end;
+        end;
+      end;
     end;
 end;
 
@@ -1311,11 +1355,13 @@ end;
 
 procedure TParticleAnalysis.Measure(var Part: TParticle);
 var
-  x, y, i, d, nx, ny, Dir, StartDir, ne, no, nc, Seed: Integer;
+  x, y, i, k, d, nx, ny, Dir, StartDir, ne, no, nc, n: Integer;
   SumX, SumY, LinScale: Double;
   Done, Found: Boolean;
   Cur: TPoint;
   Contour: TContour;
+  Contours: TContours;
+  Seeds, Map: TIntegerDynArray;
   Codes: array of Integer;
   Corners: array of TCurvePoint;
   Hull: TCurvePointArray;
@@ -1324,92 +1370,115 @@ begin
   Part.AreaPx := 0;
   SumX := 0;
   SumY := 0;
-  Seed := -1;
   for y := Part.Bounds.Top to Part.Bounds.Bottom - 1 do
     for x := Part.Bounds.Left to Part.Bounds.Right - 1 do
       if (FLabels[y*FWidth + x] = Part.Id) then
       begin
-        if (Seed < 0) then
-          Seed := y*FWidth + x;
         Inc(Part.AreaPx);
         SumX := SumX + x;
         SumY := SumY + y;
       end;
-  SetLength(Part.Contour, 0);
+  Part.Contours := nil;
   if (Part.AreaPx = 0) then Exit;
 
-  // Moore-neighbour tracing of the outer contour (Jacob's stopping rule)
-  SetLength(Contour, 1);
-  SetLength(Codes, 0);
-  Cur := Point(Seed mod FWidth, Seed div FWidth);
-  Contour[0] := Cur;
-  Dir := 4;
-  StartDir := -1;
-  Done := False;
-  while not Done do
+  // Moore-neighbour tracing of the outer contour of each piece (Jacob's stopping rule)
+  Seeds := PieceMap(Part, Map);
+  SetLength(Contours, Length(Seeds));
+  Part.PerimeterPx := 0;
+  n := 0;
+  for k := 0 to High(Seeds) do
   begin
-    Found := False;
-    for i := 0 to 7 do
+    Contour := nil;
+    SetLength(Contour, 1);
+    SetLength(Codes, 0);
+    Cur := Point(Seeds[k] mod FWidth, Seeds[k] div FWidth);
+    Contour[0] := Cur;
+    Dir := 4;
+    StartDir := -1;
+    Done := False;
+    while not Done do
     begin
-      d := (Dir + 1 + i) mod 8;
-      nx := Cur.X + DX[d];
-      ny := Cur.Y + DY[d];
-      if (nx >= 0) and (ny >= 0) and (nx < FWidth) and (ny < FHeight) and
-         (FLabels[ny*FWidth + nx] = Part.Id) then
+      Found := False;
+      for i := 0 to 7 do
       begin
-        Found := True;
+        d := (Dir + 1 + i) mod 8;
+        nx := Cur.X + DX[d];
+        ny := Cur.Y + DY[d];
+        if (nx >= 0) and (ny >= 0) and (nx < FWidth) and (ny < FHeight) and
+           (FLabels[ny*FWidth + nx] = Part.Id) then
+        begin
+          Found := True;
+          Break;
+        end;
+      end;
+      if not Found then Break;
+      if (StartDir < 0) then
+        StartDir := d
+      else if (Cur.X = Contour[0].X) and (Cur.Y = Contour[0].Y) and (d = StartDir) then
+      begin
+        SetLength(Contour, Length(Contour) - 1);
         Break;
       end;
+      SetLength(Codes, Length(Codes) + 1);
+      Codes[High(Codes)] := d;
+      Cur := Point(nx, ny);
+      SetLength(Contour, Length(Contour) + 1);
+      Contour[High(Contour)] := Cur;
+      Dir := (d + 4) mod 8;
     end;
-    if not Found then Break;
-    if (StartDir < 0) then
-      StartDir := d
-    else if (Cur.X = Contour[0].X) and (Cur.Y = Contour[0].Y) and (d = StartDir) then
+    Contours[k] := Contour;
+    Inc(n, Length(Contour));
+
+    // Vossepoel-Smeulders perimeter from the chain code, summed over the pieces
+    ne := 0;
+    no := 0;
+    nc := 0;
+    for i := 0 to High(Codes) do
     begin
-      SetLength(Contour, Length(Contour) - 1);
-      Break;
+      if (Codes[i] mod 2 = 0) then Inc(ne) else Inc(no);
+      if (Codes[i] <> Codes[(i + 1) mod Length(Codes)]) then Inc(nc);
     end;
-    SetLength(Codes, Length(Codes) + 1);
-    Codes[High(Codes)] := d;
-    Cur := Point(nx, ny);
-    SetLength(Contour, Length(Contour) + 1);
-    Contour[High(Contour)] := Cur;
-    Dir := (d + 4) mod 8;
+    Part.PerimeterPx := Part.PerimeterPx + 0.980*ne + 1.406*no - 0.091*nc;
   end;
-  Part.Contour := Contour;
+  Part.Contours := Contours;
 
-  // Vossepoel-Smeulders perimeter from the chain code
-  ne := 0;
-  no := 0;
-  nc := 0;
-  for i := 0 to High(Codes) do
-  begin
-    if (Codes[i] mod 2 = 0) then Inc(ne) else Inc(no);
-    if (Codes[i] <> Codes[(i + 1) mod Length(Codes)]) then Inc(nc);
-  end;
-  Part.PerimeterPx := 0.980*ne + 1.406*no - 0.091*nc;
-
-  // Feret diameters from the pixel corners, in map coordinates
-  SetLength(Corners, 4*Length(Contour));
-  for i := 0 to High(Contour) do
-  begin
-    Corners[4*i] := FScale.ImgToMap(TCurvePoint.Create(Contour[i].X - 0.5, Contour[i].Y - 0.5));
-    Corners[4*i + 1] := FScale.ImgToMap(TCurvePoint.Create(Contour[i].X + 0.5, Contour[i].Y - 0.5));
-    Corners[4*i + 2] := FScale.ImgToMap(TCurvePoint.Create(Contour[i].X - 0.5, Contour[i].Y + 0.5));
-    Corners[4*i + 3] := FScale.ImgToMap(TCurvePoint.Create(Contour[i].X + 0.5, Contour[i].Y + 0.5));
-  end;
+  // Feret diameters from the pixel corners of all pieces, in map coordinates
+  SetLength(Corners, 4*n);
+  n := 0;
+  for k := 0 to High(Contours) do
+    for i := 0 to High(Contours[k]) do
+    begin
+      Corners[n] := FScale.ImgToMap(TCurvePoint.Create(Contours[k][i].X - 0.5, Contours[k][i].Y - 0.5));
+      Corners[n + 1] := FScale.ImgToMap(TCurvePoint.Create(Contours[k][i].X + 0.5, Contours[k][i].Y - 0.5));
+      Corners[n + 2] := FScale.ImgToMap(TCurvePoint.Create(Contours[k][i].X - 0.5, Contours[k][i].Y + 0.5));
+      Corners[n + 3] := FScale.ImgToMap(TCurvePoint.Create(Contours[k][i].X + 0.5, Contours[k][i].Y + 0.5));
+      Inc(n, 4);
+    end;
   Hull := ConvexHull(Corners);
   Ferets(Hull, Part.FeretMax, Part.FeretMin);
 
-  // A smoothed outline gives the perimeter and the Feret diameters
-  if (Length(Part.Outline) > 2) then
+  // Smoothed outlines give the perimeter and the Feret diameters
+  n := 0;
+  for k := 0 to High(Part.Outlines) do
+    if (Length(Part.Outlines[k]) > 2) then
+      Inc(n, Length(Part.Outlines[k]));
+  if (n > 0) then
   begin
-    SetLength(Corners, Length(Part.Outline));
-    for i := 0 to High(Part.Outline) do
-      Corners[i] := FScale.ImgToMap(Part.Outline[i]);
+    SetLength(Corners, n);
+    n := 0;
+    Part.PerimeterPx := 0;
+    for k := 0 to High(Part.Outlines) do
+      if (Length(Part.Outlines[k]) > 2) then
+      begin
+        for i := 0 to High(Part.Outlines[k]) do
+        begin
+          Corners[n] := FScale.ImgToMap(Part.Outlines[k][i]);
+          Inc(n);
+        end;
+        Part.PerimeterPx := Part.PerimeterPx + OutlineLength(Part.Outlines[k]);
+      end;
     Hull := ConvexHull(Corners);
     Ferets(Hull, Part.FeretMax, Part.FeretMin);
-    Part.PerimeterPx := OutlineLength(Part.Outline);
   end;
 
   LinScale := Sqrt(FScale.PixelArea);
@@ -1451,62 +1520,68 @@ end;
 
 procedure TParticleAnalysis.PaintContour(const Part: TParticle);
 var
-  i, j, n, y, x, xa, xb, Cnt: Integer;
+  i, j, k, n, y, x, xa, xb, Cnt: Integer;
   y0, y1: Integer;
   Xs: array of Double;
   t: Double;
+  C: TContour;
 begin
-  n := Length(Part.Contour);
-  if (n = 0) then Exit;
-  // Contour pixels, then the inside by even-odd scanlines through pixel centres
-  for i := 0 to n - 1 do
-    with Part.Contour[i] do
-      if (X >= 0) and (Y >= 0) and (X < FWidth) and (Y < FHeight) then
-        FLabels[Y*FWidth + X] := Part.Id;
-  // Rows from the outline itself, imported particles have no bounds yet
-  y0 := FHeight;
-  y1 := -1;
-  for i := 0 to n - 1 do
+  // Each piece is painted on its own
+  for k := 0 to High(Part.Contours) do
   begin
-    y0 := Min(y0, Part.Contour[i].Y);
-    y1 := Max(y1, Part.Contour[i].Y);
-  end;
-  SetLength(Xs, n);
-  for y := Max(0, y0) to Min(FHeight - 1, y1) do
-  begin
-    Cnt := 0;
+    C := Part.Contours[k];
+    n := Length(C);
+    if (n = 0) then Continue;
+    // Contour pixels, then the inside by even-odd scanlines through pixel centres
+    for i := 0 to n - 1 do
+      with C[i] do
+        if (X >= 0) and (Y >= 0) and (X < FWidth) and (Y < FHeight) then
+          FLabels[Y*FWidth + X] := Part.Id;
+    // Rows from the outline itself, imported particles have no bounds yet
+    y0 := FHeight;
+    y1 := -1;
     for i := 0 to n - 1 do
     begin
-      j := (i + 1) mod n;
-      y0 := Part.Contour[i].Y;
-      y1 := Part.Contour[j].Y;
-      if ((y0 <= y) and (y < y1)) or ((y1 <= y) and (y < y0)) then
-      begin
-        t := (y - y0)/(y1 - y0);
-        Xs[Cnt] := Part.Contour[i].X + t*(Part.Contour[j].X - Part.Contour[i].X);
-        Inc(Cnt);
-      end;
+      y0 := Min(y0, C[i].Y);
+      y1 := Max(y1, C[i].Y);
     end;
-    // Insertion sort, there are few crossings per row
-    for i := 1 to Cnt - 1 do
+    SetLength(Xs, n);
+    for y := Max(0, y0) to Min(FHeight - 1, y1) do
     begin
-      t := Xs[i];
-      j := i - 1;
-      while (j >= 0) and (Xs[j] > t) do
+      Cnt := 0;
+      for i := 0 to n - 1 do
       begin
-        Xs[j + 1] := Xs[j];
-        Dec(j);
+        j := (i + 1) mod n;
+        y0 := C[i].Y;
+        y1 := C[j].Y;
+        if ((y0 <= y) and (y < y1)) or ((y1 <= y) and (y < y0)) then
+        begin
+          t := (y - y0)/(y1 - y0);
+          Xs[Cnt] := C[i].X + t*(C[j].X - C[i].X);
+          Inc(Cnt);
+        end;
       end;
-      Xs[j + 1] := t;
-    end;
-    i := 0;
-    while (i + 1 < Cnt) do
-    begin
-      xa := Max(0, Ceil(Xs[i]));
-      xb := Min(FWidth - 1, Floor(Xs[i + 1]));
-      for x := xa to xb do
-        FLabels[y*FWidth + x] := Part.Id;
-      Inc(i, 2);
+      // Insertion sort, there are few crossings per row
+      for i := 1 to Cnt - 1 do
+      begin
+        t := Xs[i];
+        j := i - 1;
+        while (j >= 0) and (Xs[j] > t) do
+        begin
+          Xs[j + 1] := Xs[j];
+          Dec(j);
+        end;
+        Xs[j + 1] := t;
+      end;
+      i := 0;
+      while (i + 1 < Cnt) do
+      begin
+        xa := Max(0, Ceil(Xs[i]));
+        xb := Min(FWidth - 1, Floor(Xs[i + 1]));
+        for x := xa to xb do
+          FLabels[y*FWidth + x] := Part.Id;
+        Inc(i, 2);
+      end;
     end;
   end;
 end;
@@ -1527,22 +1602,23 @@ end;
 
 procedure TParticleAnalysis.Remeasure;
 var
-  i, k: Integer;
+  i, j, k: Integer;
 begin
   if not Ready then Exit;
   for i := 0 to High(FParticles) do
     with FParticles[i] do
-      if (Length(Contour) > 0) then
+      if (Length(Contours) > 0) then
       begin
-        // Bounds from the outline, which encloses every pixel
+        // Bounds from the outlines, which enclose every pixel
         Bounds := TRect.Create(FWidth, FHeight, 0, 0);
-        for k := 0 to High(Contour) do
-        begin
-          Bounds.Left := Max(0, Min(Bounds.Left, Contour[k].X));
-          Bounds.Top := Max(0, Min(Bounds.Top, Contour[k].Y));
-          Bounds.Right := Min(FWidth, Max(Bounds.Right, Contour[k].X + 1));
-          Bounds.Bottom := Min(FHeight, Max(Bounds.Bottom, Contour[k].Y + 1));
-        end;
+        for j := 0 to High(Contours) do
+          for k := 0 to High(Contours[j]) do
+          begin
+            Bounds.Left := Max(0, Min(Bounds.Left, Contours[j][k].X));
+            Bounds.Top := Max(0, Min(Bounds.Top, Contours[j][k].Y));
+            Bounds.Right := Min(FWidth, Max(Bounds.Right, Contours[j][k].X + 1));
+            Bounds.Bottom := Min(FHeight, Max(Bounds.Bottom, Contours[j][k].Y + 1));
+          end;
       end;
   for i := 0 to High(FParticles) do
     Measure(FParticles[i]);
@@ -1563,6 +1639,48 @@ begin
   for y := R.Top to R.Bottom - 1 do
     for x := R.Left to R.Right - 1 do
       Mask[(y - R.Top)*W + (x - R.Left)] := (FLabels[y*FWidth + x] = FParticles[Index].Id);
+end;
+
+function TParticleAnalysis.PieceMap(const Part: TParticle; out Map: TIntegerDynArray): TIntegerDynArray;
+var
+  x, y, d, nx, ny, q, n, Sp, W, H: Integer;
+  Stack: TIntegerDynArray;
+begin
+  // 8-connected pieces numbered from 1 in raster order; the result holds their first pixels
+  Result := nil;
+  W := Part.Bounds.Width;
+  H := Part.Bounds.Height;
+  SetLength(Map, Max(0, W*H));
+  if (W <= 0) or (H <= 0) then Exit;
+  SetLength(Stack, W*H);
+  n := 0;
+  for y := 0 to H - 1 do
+    for x := 0 to W - 1 do
+      if (Map[y*W + x] = 0) and (FLabels[(y + Part.Bounds.Top)*FWidth + x + Part.Bounds.Left] = Part.Id) then
+      begin
+        Inc(n);
+        SetLength(Result, n);
+        Result[n - 1] := (y + Part.Bounds.Top)*FWidth + x + Part.Bounds.Left;
+        Map[y*W + x] := n;
+        Stack[0] := y*W + x;
+        Sp := 0;
+        while (Sp >= 0) do
+        begin
+          q := Stack[Sp];
+          Dec(Sp);
+          for d := 0 to 7 do
+          begin
+            nx := q mod W + DX[d];
+            ny := q div W + DY[d];
+            if (nx < 0) or (ny < 0) or (nx >= W) or (ny >= H) or (Map[ny*W + nx] <> 0) or
+               (FLabels[(ny + Part.Bounds.Top)*FWidth + nx + Part.Bounds.Left] <> Part.Id) then
+              Continue;
+            Map[ny*W + nx] := n;
+            Inc(Sp);
+            Stack[Sp] := ny*W + nx;
+          end;
+        end;
+      end;
 end;
 
 procedure TParticleAnalysis.AddPieces(const R: TRect; const Lbl: TIntegerDynArray; n: Integer);
@@ -1851,12 +1969,13 @@ begin
   Changed;
 end;
 
-function TParticleAnalysis.Merge(const Ids: array of Integer): Integer;
+function TParticleAnalysis.Merge(const Ids: array of Integer; MaxGap: Integer = 0; Pieces: Boolean = False): Integer;
 var
-  i, k, x, y, n, p, q, nx, ny, Top, Total, W, H: Integer;
-  R: TRect;
-  Member: TBooleanDynArray;
-  Pix, Stack: TIntegerDynArray;
+  i, k, x, y, n, r, R0, W, H: Integer;
+  B: TRect;
+  Member, Grown: TBoolGrid;
+  Pix: TIntegerDynArray;
+  Done: Boolean;
 begin
   Result := 0;
   if not Ready or (Length(Ids) < 2) then Exit;
@@ -1865,54 +1984,68 @@ begin
     k := IndexOf(Ids[i]);
     if (k < 0) then Exit;
     if (i = 0) then
-      R := FParticles[k].Bounds
+      B := FParticles[k].Bounds
     else
-      R.Union(FParticles[k].Bounds);
+      B.Union(FParticles[k].Bounds);
   end;
 
-  // The particles must form one connected piece
-  W := R.Width;
-  H := R.Height;
+  // Room for the shapes to grow
+  B := TRect.Create(Max(0, B.Left - MaxGap), Max(0, B.Top - MaxGap),
+                    Min(FWidth, B.Right + MaxGap), Min(FHeight, B.Bottom + MaxGap));
+  W := B.Width;
+  H := B.Height;
   SetLength(Member, W*H);
-  Total := 0;
-  for y := R.Top to R.Bottom - 1 do
-    for x := R.Left to R.Right - 1 do
+  for y := B.Top to B.Bottom - 1 do
+    for x := B.Left to B.Right - 1 do
       for i := 0 to High(Ids) do
         if (FLabels[y*FWidth + x] = Ids[i]) then
         begin
-          Member[(y - R.Top)*W + x - R.Left] := True;
-          Inc(Total);
+          Member[(y - B.Top)*W + x - B.Left] := True;
           Break;
         end;
-  SetLength(Pix, Total);
-  SetLength(Stack, Total);
-  p := 0;
-  while not Member[p] do
-    Inc(p);
-  Member[p] := False;
-  Stack[0] := p;
-  Top := 1;
-  n := 0;
-  while (Top > 0) do
-  begin
-    Dec(Top);
-    p := Stack[Top];
-    Pix[n] := (R.Top + p div W)*FWidth + R.Left + p mod W;
-    Inc(n);
-    for k := 0 to 7 do
-    begin
-      nx := p mod W + DX[k];
-      ny := p div W + DY[k];
-      if (nx < 0) or (ny < 0) or (nx >= W) or (ny >= H) then Continue;
-      q := ny*W + nx;
-      if not Member[q] then Continue;
-      Member[q] := False;
-      Stack[Top] := q;
-      Inc(Top);
-    end;
-  end;
-  if (n < Total) then Exit;
+  Done := (CountPieces(Member, W, H) = 1);
 
+  // Particles grow until they touch (gap of 2r px), then the gap is closed
+  if not Done and (MaxGap > 0) then
+  begin
+    R0 := 0;
+    for r := 1 to MaxGap div 2 do
+    begin
+      Grown := Copy(Member);
+      Morph(Grown, W, H, r, True);
+      if (CountPieces(Grown, W, H) = 1) then
+      begin
+        R0 := r;
+        Break;
+      end;
+    end;
+    if (R0 > 0) then
+      for r := R0 to MaxGap do
+      begin
+        Grown := Copy(Member);
+        Morph(Grown, W, H, r, True);
+        Morph(Grown, W, H, r, False);
+        for i := 0 to W*H - 1 do
+          Grown[i] := Member[i] or (Grown[i] and (FLabels[(B.Top + i div W)*FWidth + B.Left + i mod W] = 0));
+        if (CountPieces(Grown, W, H) = 1) then
+        begin
+          Member := Grown;
+          Done := True;
+          Break;
+        end;
+      end;
+  end;
+  // Areas may keep separate pieces
+  if not (Done or Pieces) then Exit;
+
+  SetLength(Pix, W*H);
+  n := 0;
+  for i := 0 to W*H - 1 do
+    if Member[i] then
+    begin
+      Pix[n] := (B.Top + i div W)*FWidth + B.Left + i mod W;
+      Inc(n);
+    end;
   for i := 0 to High(Ids) do
     RemoveAt(IndexOf(Ids[i]));
   Result := AddParticle(Pix, 0, n);
@@ -2018,10 +2151,11 @@ function TParticleAnalysis.SmoothParticle(Index: Integer; Sigma: Double): Boolea
 var
   Part: TParticle;
   S: TOutline;
-  Old, Comp, Stack: TIntegerDynArray;
-  Inside, Seen: TBooleanDynArray;
+  Outlines: TOutlines;
+  Old, Comp, Stack, Seeds, Map, Sizes, CompCnt: TIntegerDynArray;
+  Inside, Seen, Smoothed, Keep: TBooleanDynArray;
   Xs: array of Double;
-  i, j, k, d, n, x, y, p, q, x0, y0, x1, y1, W, H, Cnt, Best, BestCnt, Top: Integer;
+  i, j, k, d, n, m, x, y, p, q, x0, y0, x1, y1, W, H, Cnt, Top, NComp, NSmooth: Integer;
   t: Double;
 
   procedure RestoreOld;
@@ -2035,40 +2169,63 @@ var
 begin
   Result := False;
   Part := FParticles[Index];
-  if (Length(Part.Contour) < 3) or (Part.AreaPx < MinPixels) then Exit;
+  if (Part.AreaPx < MinPixels) then Exit;
+  Seeds := PieceMap(Part, Map);
+  if (Length(Seeds) = 0) or (Length(Seeds) <> Length(Part.Contours)) then Exit;
+  SetLength(Sizes, Length(Seeds));
+  for i := 0 to High(Map) do
+    if (Map[i] > 0) then
+      Inc(Sizes[Map[i] - 1]);
 
-  // Gaussian along the contour, then the area of the pixels again
-  S := GaussOutline(ResampleContour(Part.Contour, 1), Sigma);
-  for k := 1 to 3 do
+  // Gaussian along each contour, then the area of its pixels again; tiny pieces stay as they are
+  SetLength(Outlines, Length(Seeds));
+  SetLength(Smoothed, Length(Seeds));
+  NSmooth := 0;
+  for k := 0 to High(Seeds) do
   begin
-    t := OutlineLength(S);
-    if (t <= 0) then Exit;
-    S := OffsetOutline(S, (Part.AreaPx - Abs(OutlineArea(S)))/t);
+    Outlines[k] := ResampleContour(Part.Contours[k], 1);
+    if (Length(Part.Contours[k]) < 3) or (Sizes[k] < MinPixels) then Continue;
+    S := GaussOutline(Outlines[k], Sigma);
+    t := 0;
+    for j := 1 to 3 do
+    begin
+      t := OutlineLength(S);
+      if (t <= 0) then Break;
+      S := OffsetOutline(S, (Sizes[k] - Abs(OutlineArea(S)))/t);
+    end;
+    if (t <= 0) then Continue;
+    Outlines[k] := S;
+    Smoothed[k] := True;
+    Inc(NSmooth);
   end;
+  if (NSmooth = 0) then Exit;
 
-  // The old pixels are free while the particle is redrawn
-  SetLength(Old, Part.Bounds.Width*Part.Bounds.Height);
+  // The old pixels of the smoothed pieces are free while they are redrawn
+  W := Part.Bounds.Width;
+  SetLength(Old, Length(Map));
   n := 0;
-  for y := Part.Bounds.Top to Part.Bounds.Bottom - 1 do
-    for x := Part.Bounds.Left to Part.Bounds.Right - 1 do
-      if (FLabels[y*FWidth + x] = Part.Id) then
-      begin
-        Old[n] := y*FWidth + x;
-        Inc(n);
-        FLabels[y*FWidth + x] := 0;
-      end;
+  for i := 0 to High(Map) do
+    if (Map[i] > 0) and Smoothed[Map[i] - 1] then
+    begin
+      p := (Part.Bounds.Top + i div W)*FWidth + Part.Bounds.Left + i mod W;
+      Old[n] := p;
+      Inc(n);
+      FLabels[p] := 0;
+    end;
 
   x0 := FWidth;
   y0 := FHeight;
   x1 := -1;
   y1 := -1;
-  for i := 0 to High(S) do
-  begin
-    x0 := Min(x0, Floor(S[i].X));
-    x1 := Max(x1, Ceil(S[i].X));
-    y0 := Min(y0, Floor(S[i].Y));
-    y1 := Max(y1, Ceil(S[i].Y));
-  end;
+  for k := 0 to High(Outlines) do
+    if Smoothed[k] then
+      for i := 0 to High(Outlines[k]) do
+      begin
+        x0 := Min(x0, Floor(Outlines[k][i].X));
+        x1 := Max(x1, Ceil(Outlines[k][i].X));
+        y0 := Min(y0, Floor(Outlines[k][i].Y));
+        y1 := Max(y1, Ceil(Outlines[k][i].Y));
+      end;
   x0 := Max(0, x0);
   y0 := Max(0, y0);
   x1 := Min(FWidth - 1, x1);
@@ -2083,41 +2240,45 @@ begin
 
   // Even-odd scanlines through pixel centres, never on other particles
   SetLength(Inside, W*H);
-  SetLength(Xs, Length(S));
-  for y := y0 to y1 do
+  for k := 0 to High(Outlines) do
   begin
-    Cnt := 0;
-    for i := 0 to High(S) do
+    if not Smoothed[k] then Continue;
+    S := Outlines[k];
+    SetLength(Xs, Length(S));
+    for y := y0 to y1 do
     begin
-      j := (i + 1) mod Length(S);
-      if ((S[i].Y <= y) and (y < S[j].Y)) or ((S[j].Y <= y) and (y < S[i].Y)) then
+      Cnt := 0;
+      for i := 0 to High(S) do
       begin
-        Xs[Cnt] := S[i].X + (y - S[i].Y)/(S[j].Y - S[i].Y)*(S[j].X - S[i].X);
-        Inc(Cnt);
+        j := (i + 1) mod Length(S);
+        if ((S[i].Y <= y) and (y < S[j].Y)) or ((S[j].Y <= y) and (y < S[i].Y)) then
+        begin
+          Xs[Cnt] := S[i].X + (y - S[i].Y)/(S[j].Y - S[i].Y)*(S[j].X - S[i].X);
+          Inc(Cnt);
+        end;
       end;
-    end;
-    SortValues(Xs, Cnt);
-    i := 0;
-    while (i + 1 < Cnt) do
-    begin
-      for x := Max(x0, Ceil(Xs[i])) to Min(x1, Floor(Xs[i + 1])) do
-        if (FLabels[y*FWidth + x] = 0) then
-          Inside[(y - y0)*W + x - x0] := True;
-      Inc(i, 2);
+      SortValues(Xs, Cnt);
+      i := 0;
+      while (i + 1 < Cnt) do
+      begin
+        for x := Max(x0, Ceil(Xs[i])) to Min(x1, Floor(Xs[i + 1])) do
+          if (FLabels[y*FWidth + x] = 0) then
+            Inside[(y - y0)*W + x - x0] := True;
+        Inc(i, 2);
+      end;
     end;
   end;
 
-  // Largest 8-connected piece
+  // 8-connected pieces of the new pixels
   SetLength(Comp, W*H);
   SetLength(Stack, W*H);
-  Best := 0;
-  BestCnt := 0;
-  k := 0;
+  SetLength(CompCnt, 1);
+  NComp := 0;
   for p := 0 to W*H - 1 do
     if Inside[p] and (Comp[p] = 0) then
     begin
-      Inc(k);
-      Comp[p] := k;
+      Inc(NComp);
+      Comp[p] := NComp;
       Top := 0;
       Stack[0] := p;
       Cnt := 0;
@@ -2132,19 +2293,30 @@ begin
           y := q div W + DY[d];
           if (x >= 0) and (y >= 0) and (x < W) and (y < H) and Inside[y*W + x] and (Comp[y*W + x] = 0) then
           begin
-            Comp[y*W + x] := k;
+            Comp[y*W + x] := NComp;
             Inc(Top);
             Stack[Top] := y*W + x;
           end;
         end;
       end;
-      if (Cnt > BestCnt) then
-      begin
-        BestCnt := Cnt;
-        Best := k;
-      end;
+      SetLength(CompCnt, NComp + 1);
+      CompCnt[NComp] := Cnt;
     end;
-  if (BestCnt < MinPixels) then
+
+  // The largest ones, as many as pieces were smoothed
+  SetLength(Keep, NComp + 1);
+  Cnt := 0;
+  for m := 1 to Min(NSmooth, NComp) do
+  begin
+    k := 0;
+    for j := 1 to NComp do
+      if not Keep[j] and ((k = 0) or (CompCnt[j] > CompCnt[k])) then
+        k := j;
+    if (CompCnt[k] < MinPixels) then Break;
+    Keep[k] := True;
+    Inc(Cnt);
+  end;
+  if (Cnt = 0) then
   begin
     RestoreOld;
     Exit;
@@ -2155,7 +2327,7 @@ begin
   Top := -1;
   for p := 0 to W*H - 1 do
     if ((p mod W = 0) or (p mod W = W - 1) or (p div W = 0) or (p div W = H - 1)) and
-       (Comp[p] <> Best) then
+       not Keep[Comp[p]] then
     begin
       Seen[p] := True;
       Inc(Top);
@@ -2170,7 +2342,7 @@ begin
       x := q mod W + DX[2*d];
       y := q div W + DY[2*d];
       if (x >= 0) and (y >= 0) and (x < W) and (y < H) and not Seen[y*W + x] and
-         (Comp[y*W + x] <> Best) then
+         not Keep[Comp[y*W + x]] then
       begin
         Seen[y*W + x] := True;
         Inc(Top);
@@ -2179,12 +2351,14 @@ begin
     end;
   end;
 
-  Part.Bounds := TRect.Create(FWidth, FHeight, 0, 0);
+  // Pieces that were not smoothed keep their pixels inside the old bounds
+  if (NSmooth = Length(Seeds)) then
+    Part.Bounds := TRect.Create(FWidth, FHeight, 0, 0);
   for p := 0 to W*H - 1 do
   begin
     x := x0 + p mod W;
     y := y0 + p div W;
-    if (Comp[p] = Best) or (not Seen[p] and (FLabels[y*FWidth + x] = 0)) then
+    if Keep[Comp[p]] or (not Seen[p] and (FLabels[y*FWidth + x] = 0)) then
     begin
       FLabels[y*FWidth + x] := Part.Id;
       Part.Bounds.Left := Min(Part.Bounds.Left, x);
@@ -2193,7 +2367,7 @@ begin
       Part.Bounds.Bottom := Max(Part.Bounds.Bottom, y + 1);
     end;
   end;
-  Part.Outline := S;
+  Part.Outlines := Outlines;
   Measure(Part);
   FParticles[Index] := Part;
   Result := True;
@@ -2373,9 +2547,23 @@ end;
 function TParticleAnalysis.ExportToXML(Doc: TXMLDocument; const AName: String = 'particles'): TDOMNode;
 var
   i, k: Integer;
-  Item: TDOMElement;
-  Chain: String;
+  Item, Piece: TDOMElement;
   P: TParticle;
+
+  procedure SetContour(E: TDOMElement; const C: TContour);
+  var
+    j: Integer;
+    Chain: String;
+  begin
+    Chain := '';
+    SetLength(Chain, High(C));
+    for j := 1 to High(C) do
+      Chain[j] := Chr(Ord('0') + ChainCode(C[j].X - C[j - 1].X, C[j].Y - C[j - 1].Y));
+    E.SetAttribute('X', UTF8Decode(IntToStr(C[0].X)));
+    E.SetAttribute('Y', UTF8Decode(IntToStr(C[0].Y)));
+    E.SetAttribute('Chain', UTF8Decode(Chain));
+  end;
+
 begin
   Result := Doc.CreateElement(UTF8Decode(AName));
   with TDOMElement(Result) do
@@ -2408,38 +2596,61 @@ begin
     SetAttribute('Bottom', UTF8Decode(IntToStr(FRegion.Bottom)));
   end;
 
-  // Outlines as a start pixel and a chain code
+  // Outlines as a start pixel and a chain code; further pieces as child elements
   for i := 0 to High(FParticles) do
   begin
     P := FParticles[i];
-    if (Length(P.Contour) = 0) then Continue;
-    Chain := '';
-    SetLength(Chain, High(P.Contour));
-    for k := 1 to High(P.Contour) do
-      Chain[k] := Chr(Ord('0') + ChainCode(P.Contour[k].X - P.Contour[k - 1].X,
-                                           P.Contour[k].Y - P.Contour[k - 1].Y));
+    if (Length(P.Contours) = 0) then Continue;
     Item := Doc.CreateElement('particle');
     Item.SetAttribute('Id', UTF8Decode(IntToStr(P.Id)));
-    Item.SetAttribute('X', UTF8Decode(IntToStr(P.Contour[0].X)));
-    Item.SetAttribute('Y', UTF8Decode(IntToStr(P.Contour[0].Y)));
-    Item.SetAttribute('Chain', UTF8Decode(Chain));
-    if (Length(P.Outline) > 2) then
-      Item.SetAttribute('Outline', UTF8Decode(OutlineToStr(P.Outline)));
+    SetContour(Item, P.Contours[0]);
+    if (Length(P.Outlines) > 0) and (Length(P.Outlines[0]) > 2) then
+      Item.SetAttribute('Outline', UTF8Decode(OutlineToStr(P.Outlines[0])));
+    for k := 1 to High(P.Contours) do
+    begin
+      Piece := Doc.CreateElement('piece');
+      SetContour(Piece, P.Contours[k]);
+      Item.AppendChild(Piece);
+    end;
+    for k := 1 to High(P.Outlines) do
+      if (Length(P.Outlines[k]) > 2) then
+      begin
+        Piece := Doc.CreateElement('outline');
+        Piece.SetAttribute('Points', UTF8Decode(OutlineToStr(P.Outlines[k])));
+        Item.AppendChild(Piece);
+      end;
     Result.AppendChild(Item);
   end;
 end;
 
 procedure TParticleAnalysis.ImportFromXML(Node: TDOMNode);
 var
-  k, d, n: Integer;
-  Child: TDOMNode;
-  Chain, S: String;
+  n: Integer;
+  Child, Sub: TDOMNode;
+  S: String;
   P: TParticle;
   m: TThresholdMethod;
 
   function ReadBool(const AName: String; Def: Boolean): Boolean;
   begin
     Result := SameText(GetXMLAttr(Node, AName, BoolToStr(Def, True)), 'True');
+  end;
+
+  function ReadContour(E: TDOMNode): TContour;
+  var
+    k, d: Integer;
+    Chain: String;
+  begin
+    Chain := GetXMLAttr(E, 'Chain');
+    SetLength(Result, Length(Chain) + 1);
+    Result[0] := Point(StrToIntDef(GetXMLAttr(E, 'X'), 0), StrToIntDef(GetXMLAttr(E, 'Y'), 0));
+    for k := 1 to Length(Chain) do
+    begin
+      d := Ord(Chain[k]) - Ord('0');
+      if (d < 0) or (d > 7) then
+        d := 0;
+      Result[k] := Point(Result[k - 1].X + DX[d], Result[k - 1].Y + DY[d]);
+    end;
   end;
 
 begin
@@ -2486,17 +2697,30 @@ begin
       P := Default(TParticle);
       Inc(n);
       P.Id := StrToIntDef(GetXMLAttr(Child, 'Id'), n);
-      Chain := GetXMLAttr(Child, 'Chain');
-      SetLength(P.Contour, Length(Chain) + 1);
-      P.Contour[0] := Point(StrToIntDef(GetXMLAttr(Child, 'X'), 0), StrToIntDef(GetXMLAttr(Child, 'Y'), 0));
-      for k := 1 to Length(Chain) do
+      SetLength(P.Contours, 1);
+      P.Contours[0] := ReadContour(Child);
+      S := GetXMLAttr(Child, 'Outline');
+      if (S <> '') then
       begin
-        d := Ord(Chain[k]) - Ord('0');
-        if (d < 0) or (d > 7) then
-          d := 0;
-        P.Contour[k] := Point(P.Contour[k - 1].X + DX[d], P.Contour[k - 1].Y + DY[d]);
+        SetLength(P.Outlines, 1);
+        P.Outlines[0] := StrToOutline(S);
       end;
-      P.Outline := StrToOutline(GetXMLAttr(Child, 'Outline'));
+      // Further pieces of areas
+      Sub := Child.FirstChild;
+      while Assigned(Sub) do
+      begin
+        if (Sub.CompareName('piece') = 0) then
+        begin
+          SetLength(P.Contours, Length(P.Contours) + 1);
+          P.Contours[High(P.Contours)] := ReadContour(Sub);
+        end
+        else if (Sub.CompareName('outline') = 0) then
+        begin
+          SetLength(P.Outlines, Length(P.Outlines) + 1);
+          P.Outlines[High(P.Outlines)] := StrToOutline(GetXMLAttr(Sub, 'Points'));
+        end;
+        Sub := Sub.NextSibling;
+      end;
       SetLength(FParticles, Length(FParticles) + 1);
       FParticles[High(FParticles)] := P;
     end;
