@@ -3,8 +3,8 @@ inherited MapFrame: TMapFrame
   Width = 1000
   ClientHeight = 498
   ClientWidth = 1000
-  DesignLeft = 315
-  DesignTop = 177
+  DesignLeft = 324
+  DesignTop = 176
   object MapLeftPanel: TPanel[0]
     Left = 0
     Height = 498
@@ -70,7 +70,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Control = sbCalibration
             AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 16
+            Height = 15
             Top = 4
             Width = 206
             Anchors = [akTop, akLeft, akRight]
@@ -86,8 +86,8 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Control = sbCalibration
             AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 18
-            Top = 24
+            Height = 19
+            Top = 23
             Width = 206
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1317,13 +1317,12 @@ inherited MapFrame: TMapFrame
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
-            DecimalPlaces = 2
             Increment = 0.1
             MaxValue = 1000
             MinValue = 1
             TabOrder = 11
-            OnChange = seRangeChange
             Value = 1
+            OnChange = seRangeChange
           end
           object lblMaxAspect: TLabel
             AnchorSideLeft.Control = sbParticles
@@ -1352,7 +1351,6 @@ inherited MapFrame: TMapFrame
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
-            DecimalPlaces = 2
             Increment = 0.1
             MaxValue = 1000
             TabOrder = 12
@@ -2213,11 +2211,11 @@ inherited MapFrame: TMapFrame
             Height = 249
             Width = 218
             VertScrollBar.Page = 247
-            ClientHeight = 249
+            ClientHeight = 247
+            ClientWidth = 216
             inherited gbVertex1: TGroupBox
               Width = 201
-              ClientHeight = 71
-              ClientWidth = 201
+              ClientWidth = 191
               inherited lblVX1: TLabel
                 Width = 26
               end
@@ -2235,8 +2233,7 @@ inherited MapFrame: TMapFrame
             end
             inherited gbVertex2: TGroupBox
               Width = 201
-              ClientHeight = 71
-              ClientWidth = 201
+              ClientWidth = 191
               inherited lblVX2: TLabel
                 Width = 26
               end
@@ -2254,8 +2251,7 @@ inherited MapFrame: TMapFrame
             end
             inherited gbVertex3: TGroupBox
               Width = 201
-              ClientHeight = 71
-              ClientWidth = 201
+              ClientWidth = 191
               inherited lblVX3: TLabel
                 Width = 26
               end
@@ -2273,8 +2269,7 @@ inherited MapFrame: TMapFrame
             end
             inherited gbVertex4: TGroupBox
               Width = 201
-              ClientHeight = 71
-              ClientWidth = 201
+              ClientWidth = 191
               inherited lblVX4: TLabel
                 Width = 26
               end
@@ -2314,8 +2309,8 @@ inherited MapFrame: TMapFrame
           inherited sbGrid: TScrollBox
             Height = 209
             Width = 218
-            ClientHeight = 209
-            ClientWidth = 218
+            ClientHeight = 207
+            ClientWidth = 216
             inherited btnMajorGrid: TColorButton
               Width = 115
             end
@@ -2369,17 +2364,17 @@ inherited MapFrame: TMapFrame
     TabOrder = 1
     object tsPicture: TTabSheet
       Caption = 'Image'
-      ClientHeight = 464
-      ClientWidth = 765
+      ClientHeight = 470
+      ClientWidth = 767
       object ScrollBox: TScrollBox
         Left = 0
-        Height = 464
+        Height = 470
         Top = 0
-        Width = 765
+        Width = 767
         HorzScrollBar.Page = 100
         VertScrollBar.Page = 100
         Align = alClient
-        ClientHeight = 462
+        ClientHeight = 466
         ClientWidth = 763
         ParentBackground = False
         TabOrder = 0
@@ -2413,13 +2408,13 @@ inherited MapFrame: TMapFrame
     end
     object tsLog: TTabSheet
       Caption = 'Log'
-      ClientHeight = 464
-      ClientWidth = 765
+      ClientHeight = 470
+      ClientWidth = 767
       object msgArea: TListBox
         Left = 0
-        Height = 464
+        Height = 470
         Top = 0
-        Width = 765
+        Width = 767
         Align = alClient
         ItemHeight = 0
         Style = lbOwnerDrawFixed
