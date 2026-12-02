@@ -20,7 +20,11 @@ type
     FillHoles: Boolean;
     SplitTouching: Boolean;
     SplitDepth: Double;
-    MinArea: Double;
+    // Counting ranges: equivalent diameter in map units, 0 = no upper limit
+    MinDiameter: Double;
+    MaxDiameter: Double;
+    MinAspect: Double;
+    MaxAspect: Double;
     ExcludeEdges: Boolean;
     OutlineSmoothing: Double;
     // Areas grown by colour
@@ -48,8 +52,12 @@ type
     Contour: TContour;
     // Smoothed sub-pixel outline, empty when not smoothed
     Outline: TOutline;
+    // Inside the counting ranges
+    Counted: Boolean;
   end;
   TParticleArray = array of TParticle;
+
+  TParticleQuantity = (pqDiameter, pqAspect);
 
   TParticleStats = record
     Count: Integer;
@@ -97,6 +105,8 @@ type
     procedure ParticleMask(Index: Integer; out Mask: TBooleanDynArray; out R: TRect);
     procedure AddPieces(const R: TRect; const Lbl: TIntegerDynArray; n: Integer);
     function SmoothParticle(Index: Integer; Sigma: Double): Boolean;
+    function InRanges(const Part: TParticle): Boolean;
+    function QuantityOf(const Part: TParticle; Quantity: TParticleQuantity): Double;
   public
     constructor Create;
 
@@ -119,9 +129,11 @@ type
     function SmoothOutlines(const Ids: array of Integer; Sigma: Double): Integer;
     function Snapshot: TParticleArray;
     procedure Restore(const Data: TParticleArray);
+    procedure ApplyRanges;
+    function ExcludedIds: TIntegerDynArray;
 
-    function DiameterStats: TParticleStats;
-    procedure DiameterHistogram(Bins: Integer; out Edges, Counts: TDoubleDynArray);
+    function Stats(Quantity: TParticleQuantity = pqDiameter): TParticleStats;
+    procedure Histogram(Quantity: TParticleQuantity; Bins: Integer; out Edges, Counts: TDoubleDynArray);
     procedure SaveCSV(const FileName: String; Scale: TMapScale);
 
     function ExportToXML(Doc: TXMLDocument; const AName: String = 'particles'): TDOMNode;
@@ -957,7 +969,10 @@ begin
     FillHoles := True;
     SplitTouching := True;
     SplitDepth := 2;
-    MinArea := 0;
+    MinDiameter := 0;
+    MaxDiameter := 0;
+    MinAspect := 1;
+    MaxAspect := 0;
     ExcludeEdges := True;
     OutlineSmoothing := 2;
     ColourTolerance := 32;
@@ -1407,6 +1422,7 @@ begin
   Part.Circularity := 0;
   if (Part.PerimeterPx > 0) then
     Part.Circularity := 4*Pi*Part.AreaPx/Sqr(Part.PerimeterPx);
+  Part.Counted := InRanges(Part);
 end;
 
 procedure TParticleAnalysis.ClearLabels(const Part: TParticle);
@@ -1681,8 +1697,7 @@ begin
       Progress(70 + Round(30*k/n));
       if Cancelled then Break;
     end;
-    if (Cnt[k] < MinPixels) or (Cnt[k]*FScale.PixelArea < FParams.MinArea) or
-       (FParams.ExcludeEdges and Edge[k]) then
+    if (Cnt[k] < MinPixels) or (FParams.ExcludeEdges and Edge[k]) then
       Continue;
     p := Start[k] - Cnt[k];
     AddParticle(Pix, p, Cnt[k]);
@@ -2208,32 +2223,77 @@ procedure TParticleAnalysis.Restore(const Data: TParticleArray);
 begin
   FParticles := Copy(Data);
   Rebuild;
+  ApplyRanges;
+end;
+
+function TParticleAnalysis.InRanges(const Part: TParticle): Boolean;
+begin
+  // An undefined aspect ratio (one pixel wide) is never out of range
+  Result := (Part.EqDiameter >= FParams.MinDiameter) and
+    ((FParams.MaxDiameter <= 0) or (Part.EqDiameter <= FParams.MaxDiameter)) and
+    ((Part.Aspect <= 0) or ((Part.Aspect >= FParams.MinAspect) and
+     ((FParams.MaxAspect <= 0) or (Part.Aspect <= FParams.MaxAspect))));
+end;
+
+function TParticleAnalysis.QuantityOf(const Part: TParticle; Quantity: TParticleQuantity): Double;
+begin
+  if (Quantity = pqAspect) then
+    Result := Part.Aspect
+  else
+    Result := Part.EqDiameter;
+end;
+
+procedure TParticleAnalysis.ApplyRanges;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FParticles) do
+    FParticles[i].Counted := InRanges(FParticles[i]);
   Changed;
 end;
 
-function TParticleAnalysis.DiameterStats: TParticleStats;
+function TParticleAnalysis.ExcludedIds: TIntegerDynArray;
 var
-  i, j: Integer;
+  i, n: Integer;
+begin
+  SetLength(Result, Count);
+  n := 0;
+  for i := 0 to Count - 1 do
+    if not FParticles[i].Counted then
+    begin
+      Result[n] := FParticles[i].Id;
+      Inc(n);
+    end;
+  SetLength(Result, n);
+end;
+
+function TParticleAnalysis.Stats(Quantity: TParticleQuantity = pqDiameter): TParticleStats;
+var
+  i, j, n: Integer;
   v: TDoubleDynArray;
   s, s2: Double;
 begin
+  // Only counted particles; aspect ratios also need a defined value
   Result := Default(TParticleStats);
-  Result.Count := Count;
-  if (Count = 0) then Exit;
   SetLength(v, Count);
+  n := 0;
   s := 0;
   s2 := 0;
   for i := 0 to Count - 1 do
-  begin
-    v[i] := FParticles[i].EqDiameter;
-    s := s + v[i];
-    s2 := s2 + Sqr(v[i]);
-  end;
-  Result.Mean := s/Count;
-  if (Count > 1) then
-    Result.SD := Sqrt(Max(0, (s2 - Count*Sqr(Result.Mean))/(Count - 1)));
+    if FParticles[i].Counted and ((Quantity <> pqAspect) or (FParticles[i].Aspect > 0)) then
+    begin
+      v[n] := QuantityOf(FParticles[i], Quantity);
+      s := s + v[n];
+      s2 := s2 + Sqr(v[n]);
+      Inc(n);
+    end;
+  Result.Count := n;
+  if (n = 0) then Exit;
+  Result.Mean := s/n;
+  if (n > 1) then
+    Result.SD := Sqrt(Max(0, (s2 - n*Sqr(Result.Mean))/(n - 1)));
   // Insertion sort is enough for the median of a few thousand values
-  for i := 1 to Count - 1 do
+  for i := 1 to n - 1 do
   begin
     s := v[i];
     j := i - 1;
@@ -2245,14 +2305,14 @@ begin
     v[j + 1] := s;
   end;
   Result.MinValue := v[0];
-  Result.MaxValue := v[Count - 1];
-  if (Count mod 2 = 1) then
-    Result.Median := v[Count div 2]
+  Result.MaxValue := v[n - 1];
+  if (n mod 2 = 1) then
+    Result.Median := v[n div 2]
   else
-    Result.Median := (v[Count div 2 - 1] + v[Count div 2])/2;
+    Result.Median := (v[n div 2 - 1] + v[n div 2])/2;
 end;
 
-procedure TParticleAnalysis.DiameterHistogram(Bins: Integer; out Edges, Counts: TDoubleDynArray);
+procedure TParticleAnalysis.Histogram(Quantity: TParticleQuantity; Bins: Integer; out Edges, Counts: TDoubleDynArray);
 var
   i, k: Integer;
   St: TParticleStats;
@@ -2261,17 +2321,18 @@ begin
   Bins := Max(Bins, 1);
   SetLength(Edges, Bins + 1);
   SetLength(Counts, Bins);
-  St := DiameterStats;
+  St := Stats(Quantity);
   if (St.Count = 0) then Exit;
   Width := (St.MaxValue - St.MinValue)/Bins;
   if (Width <= 0) then Width := 1;
   for i := 0 to Bins do
     Edges[i] := St.MinValue + i*Width;
   for i := 0 to Count - 1 do
-  begin
-    k := Min(Bins - 1, Trunc((FParticles[i].EqDiameter - St.MinValue)/Width));
-    Counts[k] := Counts[k] + 1;
-  end;
+    if FParticles[i].Counted and ((Quantity <> pqAspect) or (FParticles[i].Aspect > 0)) then
+    begin
+      k := EnsureRange(Trunc((QuantityOf(FParticles[i], Quantity) - St.MinValue)/Width), 0, Bins - 1);
+      Counts[k] := Counts[k] + 1;
+    end;
 end;
 
 procedure TParticleAnalysis.SaveCSV(const FileName: String; Scale: TMapScale);
@@ -2284,13 +2345,13 @@ begin
   Lines := TStringList.Create;
   try
     Lines.Add(Format('id,x_%s,y_%s,area_px,area_%s,eq_diameter_%s,perimeter_%s,' +
-      'feret_max_%s,feret_min_%s,aspect,circularity', [U, U, Scale.AreaUnits, U, U, U, U]));
+      'feret_max_%s,feret_min_%s,aspect,circularity,counted', [U, U, Scale.AreaUnits, U, U, U, U]));
     for i := 0 to Count - 1 do
       with FParticles[i] do
-        Lines.Add(Format('%d,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s',
+        Lines.Add(Format('%d,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%d',
           [Id, XMLFloat(CentroidMap.X), XMLFloat(CentroidMap.Y), AreaPx, XMLFloat(Area),
            XMLFloat(EqDiameter), XMLFloat(Perimeter), XMLFloat(FeretMax),
-           XMLFloat(FeretMin), XMLFloat(Aspect), XMLFloat(Circularity)]));
+           XMLFloat(FeretMin), XMLFloat(Aspect), XMLFloat(Circularity), Ord(Counted)]));
     Lines.SaveToFile(FileName);
   finally
     Lines.Free;
@@ -2328,7 +2389,12 @@ begin
     SetAttribute('FillHoles', UTF8Decode(BoolToStr(FParams.FillHoles, True)));
     SetAttribute('SplitTouching', UTF8Decode(BoolToStr(FParams.SplitTouching, True)));
     SetAttribute('SplitDepth', UTF8Decode(XMLFloat(FParams.SplitDepth)));
-    SetAttribute('MinAreaMap', UTF8Decode(XMLFloat(FParams.MinArea)));
+    // MinAreaMap is kept for older versions
+    SetAttribute('MinAreaMap', UTF8Decode(XMLFloat(Pi*Sqr(FParams.MinDiameter/2))));
+    SetAttribute('MinDiameter', UTF8Decode(XMLFloat(FParams.MinDiameter)));
+    SetAttribute('MaxDiameter', UTF8Decode(XMLFloat(FParams.MaxDiameter)));
+    SetAttribute('MinAspect', UTF8Decode(XMLFloat(FParams.MinAspect)));
+    SetAttribute('MaxAspect', UTF8Decode(XMLFloat(FParams.MaxAspect)));
     SetAttribute('ExcludeEdges', UTF8Decode(BoolToStr(FParams.ExcludeEdges, True)));
     SetAttribute('OutlineSmoothing', UTF8Decode(XMLFloat(FParams.OutlineSmoothing)));
     SetAttribute('ColourTolerance', UTF8Decode(IntToStr(FParams.ColourTolerance)));
@@ -2392,7 +2458,11 @@ begin
   FParams.FillHoles := ReadBool('FillHoles', True);
   FParams.SplitTouching := ReadBool('SplitTouching', True);
   FParams.SplitDepth := GetXMLFloat(Node, 'SplitDepth', 2);
-  FParams.MinArea := GetXMLFloat(Node, 'MinAreaMap', 0);
+  // Older projects only have a minimum area
+  FParams.MinDiameter := GetXMLFloat(Node, 'MinDiameter', 2*Sqrt(Max(0, GetXMLFloat(Node, 'MinAreaMap', 0))/Pi));
+  FParams.MaxDiameter := GetXMLFloat(Node, 'MaxDiameter', 0);
+  FParams.MinAspect := GetXMLFloat(Node, 'MinAspect', 1);
+  FParams.MaxAspect := GetXMLFloat(Node, 'MaxAspect', 0);
   FParams.ExcludeEdges := ReadBool('ExcludeEdges', True);
   FParams.OutlineSmoothing := GetXMLFloat(Node, 'OutlineSmoothing', 2);
   FParams.ColourTolerance := StrToIntDef(GetXMLAttr(Node, 'ColourTolerance'), 32);

@@ -62,8 +62,14 @@ type
     seOpen: TBCTrackbarUpdown;
     lblClose: TLabel;
     seClose: TBCTrackbarUpdown;
-    lblMinArea: TLabel;
-    seMinArea: TFloatSpinEdit;
+    lblMinDiameter: TLabel;
+    seMinDiameter: TFloatSpinEdit;
+    lblMaxDiameter: TLabel;
+    seMaxDiameter: TFloatSpinEdit;
+    lblMinAspect: TLabel;
+    seMinAspect: TFloatSpinEdit;
+    lblMaxAspect: TLabel;
+    seMaxAspect: TFloatSpinEdit;
     chkFill: TCheckBox;
     chkSplit: TCheckBox;
     lblSplitDepth: TLabel;
@@ -75,6 +81,7 @@ type
     lblEdit: TLabel;
     btnDeleteParticles: TButton;
     btnDeleteAllParticles: TButton;
+    btnDeleteExcluded: TButton;
     btnSplitParticle: TButton;
     btnMergeParticles: TButton;
     lblOutlineSmooth: TLabel;
@@ -83,6 +90,8 @@ type
     lblResults: TLabel;
     chHist: TChart;
     srHist: TBarSeries;
+    chAspect: TChart;
+    srAspect: TBarSeries;
     tsAreas: TExtPage;
     sbAreas: TScrollBox;
     lblAreaTolerance: TLabel;
@@ -133,6 +142,8 @@ type
     procedure btnSplitParticleClick(Sender: TObject);
     procedure btnMergeParticlesClick(Sender: TObject);
     procedure btnDeleteAllParticlesClick(Sender: TObject);
+    procedure btnDeleteExcludedClick(Sender: TObject);
+    procedure seRangeChange(Sender: TObject);
     procedure btnSmoothParticlesClick(Sender: TObject);
     procedure chkShowAreasClick(Sender: TObject);
     procedure btnDeleteAreasClick(Sender: TObject);
@@ -535,12 +546,14 @@ begin
 
     btnAnalyze.Enabled := MapImage.ImageIsLoaded;
     btnExportParticles.Enabled := MapImage.Particles.Count > 0;
-    lblMinArea.Caption := Format('Minimum area (%s)', [MapImage.MapScale.AreaUnits]);
+    lblMinDiameter.Caption := Format('Minimum diameter (%s)', [MapImage.MapScale.Units]);
+    lblMaxDiameter.Caption := Format('Maximum diameter (%s, 0 = no limit)', [MapImage.MapScale.Units]);
     seSplitDepth.Enabled := chkSplit.Checked;
     btnDeleteParticles.Enabled := Length(MapImage.SelectedParticles) > 0;
     btnSplitParticle.Enabled := Length(MapImage.SelectedParticles) = 1;
     btnMergeParticles.Enabled := Length(MapImage.SelectedParticles) > 1;
     btnDeleteAllParticles.Enabled := MapImage.Particles.Count > 0;
+    btnDeleteExcluded.Enabled := Length(MapImage.Particles.ExcludedIds) > 0;
     btnSmoothParticles.Enabled := MapImage.Particles.Count > 0;
     if (Length(MapImage.SelectedParticles) > 0) then
       btnSmoothParticles.Caption := 'Smooth selected outlines'
@@ -863,6 +876,21 @@ begin
   UpdateControls;
 end;
 
+procedure TMapFrame.btnDeleteExcludedClick(Sender: TObject);
+begin
+  MapImage.DeleteExcludedParticles;
+  UpdateControls;
+end;
+
+procedure TMapFrame.seRangeChange(Sender: TObject);
+begin
+  // Ranges only decide which particles are counted
+  if FUpdating or (not Assigned(MapImage)) then Exit;
+  ParamsToMap;
+  MapImage.ApplyParticleRanges;
+  UpdateControls;
+end;
+
 procedure TMapFrame.btnSmoothParticlesClick(Sender: TObject);
 begin
   // Uses the current settings
@@ -970,7 +998,10 @@ begin
   P.FillHoles := chkFill.Checked;
   P.SplitTouching := chkSplit.Checked;
   P.SplitDepth := seSplitDepth.Value;
-  P.MinArea := seMinArea.Value;
+  P.MinDiameter := seMinDiameter.Value;
+  P.MaxDiameter := seMaxDiameter.Value;
+  P.MinAspect := seMinAspect.Value;
+  P.MaxAspect := seMaxAspect.Value;
   P.ExcludeEdges := chkEdges.Checked;
   P.OutlineSmoothing := seOutlineSmooth.Value;
   MapImage.Particles.Params := P;
@@ -985,6 +1016,7 @@ end;
 procedure TMapFrame.ParamsFromMap;
 var
   P: TParticleParams;
+  Old: Boolean;
 begin
   P := MapImage.Particles.Params;
   cbThreshold.ItemIndex := Ord(P.ThresholdMethod);
@@ -1000,7 +1032,17 @@ begin
   chkSplit.Checked := P.SplitTouching;
   seSplitDepth.Value := P.SplitDepth;
   seSplitDepth.Enabled := P.SplitTouching;
-  seMinArea.Value := P.MinArea;
+  // Setting the ranges must not apply them again
+  Old := FUpdating;
+  FUpdating := True;
+  try
+    seMinDiameter.Value := P.MinDiameter;
+    seMaxDiameter.Value := P.MaxDiameter;
+    seMinAspect.Value := P.MinAspect;
+    seMaxAspect.Value := P.MaxAspect;
+  finally
+    FUpdating := Old;
+  end;
   chkEdges.Checked := P.ExcludeEdges;
   seOutlineSmooth.Value := P.OutlineSmoothing;
   chkShow.Checked := MapImage.ShowParticles;
@@ -1028,28 +1070,47 @@ begin
 end;
 procedure TMapFrame.ShowResults;
 var
-  i, Bins: Integer;
-  St: TParticleStats;
+  i, Bins, Excluded: Integer;
+  St, Ar: TParticleStats;
   Edges, Counts: TDoubleDynArray;
   U: String;
 begin
   srHist.Clear;
-  St := MapImage.Particles.DiameterStats;
+  srAspect.Clear;
+  St := MapImage.Particles.Stats(pqDiameter);
+  Ar := MapImage.Particles.Stats(pqAspect);
+  Excluded := MapImage.Particles.Count - St.Count;
   U := MapImage.MapScale.Units;
   if (St.Count = 0) then
   begin
-    lblResults.Caption := 'No particles found';
+    if (Excluded > 0) then
+      lblResults.Caption := Format('No particles counted (%d excluded)', [Excluded])
+    else
+      lblResults.Caption := 'No particles found';
     Exit;
   end;
   lblResults.Caption := Format('N = %d, threshold = %.4g' + LineEnding +
     'Eq. diameter = %.4g ± %.4g %s' + LineEnding + 'Median = %.4g %s, range %.4g-%.4g',
     [St.Count, MapImage.Particles.UsedThreshold, St.Mean, St.SD, U, St.Median, U,
      St.MinValue, St.MaxValue]);
+  if (Ar.Count > 0) then
+    lblResults.Caption := lblResults.Caption + LineEnding +
+      Format('Aspect ratio = %.3g ± %.3g', [Ar.Mean, Ar.SD]);
+  if (Excluded > 0) then
+    lblResults.Caption := lblResults.Caption + LineEnding + Format('%d excluded by the ranges', [Excluded]);
+
   chHist.BottomAxis.Title.Caption := 'Equivalent diameter (' + U + ')';
   Bins := EnsureRange(Round(Sqrt(St.Count)), 5, 30);
-  MapImage.Particles.DiameterHistogram(Bins, Edges, Counts);
+  MapImage.Particles.Histogram(pqDiameter, Bins, Edges, Counts);
   for i := 0 to Bins - 1 do
     srHist.AddXY((Edges[i] + Edges[i + 1])/2, Counts[i]);
+
+  chAspect.BottomAxis.Title.Caption := 'Aspect ratio';
+  if (Ar.Count = 0) then Exit;
+  Bins := EnsureRange(Round(Sqrt(Ar.Count)), 5, 30);
+  MapImage.Particles.Histogram(pqAspect, Bins, Edges, Counts);
+  for i := 0 to Bins - 1 do
+    srAspect.AddXY((Edges[i] + Edges[i + 1])/2, Counts[i]);
 end;
 procedure TMapFrame.MapScaleBarPicked(Sender: TObject; const P1, P2: TCurvePoint);
 var

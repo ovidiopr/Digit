@@ -166,6 +166,8 @@ type
     function MergeSelectedParticles(S: TParticleSet = psParticles): Boolean;
     procedure ClearParticleSelection(S: TParticleSet = psParticles);
     procedure DeleteAllParticles(S: TParticleSet = psParticles);
+    procedure DeleteExcludedParticles;
+    procedure ApplyParticleRanges;
     function SmoothParticles(S: TParticleSet = psParticles): Boolean;
     function ItemUnder(X, Y: Integer; out S: TParticleSet): Integer;
     function ParticleInfo(Id: Integer; S: TParticleSet = psParticles): String;
@@ -1104,6 +1106,13 @@ var
           end;
           if IsParticleSelected(Id, S) then
             WhiteBoard.DrawPolygonAntialias(Pts, BGRA(255, 220, 0), 2, Fill)
+          else if not Counted then
+          begin
+            // Outside the counting ranges: grey and dashed
+            WhiteBoard.PenStyle := psDash;
+            WhiteBoard.DrawPolygonAntialias(Pts, BGRA(160, 160, 160), 1, Fill);
+            WhiteBoard.PenStyle := psSolid;
+          end
           else
             WhiteBoard.DrawPolygonAntialias(Pts, AColor, 1, Fill);
         end;
@@ -1420,6 +1429,8 @@ begin
         EqDiameter/2, FMapScale.Units]);
       if (FeretMin > 0) then
         Result := Result + Format(', AR = %.3g', [Aspect]);
+      if not Counted then
+        Result := Result + ' (excluded)';
     end;
 end;
 
@@ -1439,6 +1450,28 @@ begin
   SetLength(FSel[S], 0);
   FHoverParticle := 0;
   IsChanged := True;
+  RepaintAll;
+end;
+
+procedure TMapImage.DeleteExcludedParticles;
+var
+  Ids: TIntegerDynArray;
+begin
+  Ids := FParticles.ExcludedIds;
+  if (Length(Ids) = 0) then Exit;
+  PrepareSet(psParticles);
+  PushUndo;
+  FParticles.Delete(Ids);
+  SetLength(FSel[psParticles], 0);
+  FHoverParticle := 0;
+  IsChanged := True;
+  RepaintAll;
+end;
+
+procedure TMapImage.ApplyParticleRanges;
+begin
+  // Only the counted flags change, so no undo step
+  FParticles.ApplyRanges;
   RepaintAll;
 end;
 

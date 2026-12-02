@@ -1226,7 +1226,7 @@ inherited MapFrame: TMapFrame
             TabOrder = 8
             Value = 2
           end
-          object lblMinArea: TLabel
+          object lblMinDiameter: TLabel
             AnchorSideLeft.Control = sbParticles
             AnchorSideTop.Control = seSplitDepth
             AnchorSideTop.Side = asrBottom
@@ -1238,12 +1238,12 @@ inherited MapFrame: TMapFrame
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
-            Caption = 'Minimum area (px)'
+            Caption = 'Minimum diameter (px)'
             ParentColor = False
           end
-          object seMinArea: TFloatSpinEdit
+          object seMinDiameter: TFloatSpinEdit
             AnchorSideLeft.Control = sbParticles
-            AnchorSideTop.Control = lblMinArea
+            AnchorSideTop.Control = lblMinDiameter
             AnchorSideTop.Side = asrBottom
             AnchorSideRight.Control = sbParticles
             AnchorSideRight.Side = asrBottom
@@ -1256,23 +1256,124 @@ inherited MapFrame: TMapFrame
             DecimalPlaces = 4
             MaxValue = 1000000000
             TabOrder = 9
+            OnChange = seRangeChange
+          end
+          object lblMaxDiameter: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seMinDiameter
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 16
+            Top = 402
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Maximum diameter (px, 0 = no limit)'
+            ParentColor = False
+          end
+          object seMaxDiameter: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblMaxDiameter
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 20
+            Top = 422
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            DecimalPlaces = 4
+            MaxValue = 1000000000
+            TabOrder = 10
+            OnChange = seRangeChange
+          end
+          object lblMinAspect: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seMaxDiameter
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 16
+            Top = 446
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Minimum aspect ratio'
+            ParentColor = False
+          end
+          object seMinAspect: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblMinAspect
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 20
+            Top = 466
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            DecimalPlaces = 2
+            Increment = 0.1
+            MaxValue = 1000
+            MinValue = 1
+            TabOrder = 11
+            OnChange = seRangeChange
+            Value = 1
+          end
+          object lblMaxAspect: TLabel
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = seMinAspect
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 16
+            Top = 490
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Maximum aspect ratio (0 = no limit)'
+            ParentColor = False
+          end
+          object seMaxAspect: TFloatSpinEdit
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = lblMaxAspect
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 20
+            Top = 510
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            DecimalPlaces = 2
+            Increment = 0.1
+            MaxValue = 1000
+            TabOrder = 12
+            OnChange = seRangeChange
           end
           object chkEdges: TCheckBox
             AnchorSideLeft.Control = sbParticles
-            AnchorSideTop.Control = seMinArea
+            AnchorSideTop.Control = seMaxAspect
             AnchorSideTop.Side = asrBottom
             AnchorSideRight.Control = sbParticles
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 18
-            Top = 402
+            Top = 534
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Exclude edge particles'
             Checked = True
             State = cbChecked
-            TabOrder = 10
+            TabOrder = 13
           end
           object chkShow: TCheckBox
             AnchorSideLeft.Control = sbParticles
@@ -1282,13 +1383,13 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 18
-            Top = 424
+            Top = 556
             Width = 105
             BorderSpacing.Around = 4
             Caption = 'Show outlines'
             Checked = True
             State = cbChecked
-            TabOrder = 11
+            TabOrder = 14
             OnClick = chkShowClick
           end
           object btnAnalyze: TButton
@@ -1299,12 +1400,12 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 446
+            Top = 578
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Analyze image'
-            TabOrder = 12
+            TabOrder = 15
             OnClick = btnAnalyzeClick
           end
           object btnExportParticles: TButton
@@ -1315,12 +1416,12 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 476
+            Top = 608
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Export CSV...'
-            TabOrder = 13
+            TabOrder = 16
             OnClick = btnExportParticlesClick
           end
           object lblEdit: TLabel
@@ -1331,7 +1432,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 64
-            Top = 516
+            Top = 648
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Top = 10
@@ -1348,12 +1449,12 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 584
+            Top = 716
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Delete selected'
-            TabOrder = 14
+            TabOrder = 17
             OnClick = btnDeleteParticlesClick
           end
           object btnDeleteAllParticles: TButton
@@ -1364,15 +1465,15 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 614
+            Top = 746
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Delete all'
-            TabOrder = 15
+            TabOrder = 18
             OnClick = btnDeleteAllParticlesClick
           end
-          object btnSplitParticle: TButton
+          object btnDeleteExcluded: TButton
             AnchorSideLeft.Control = sbParticles
             AnchorSideTop.Control = btnDeleteAllParticles
             AnchorSideTop.Side = asrBottom
@@ -1380,12 +1481,28 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 644
+            Top = 776
+            Width = 191
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Around = 4
+            Caption = 'Delete excluded'
+            TabOrder = 19
+            OnClick = btnDeleteExcludedClick
+          end
+          object btnSplitParticle: TButton
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = btnDeleteExcluded
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 26
+            Top = 806
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Split selected'
-            TabOrder = 16
+            TabOrder = 20
             OnClick = btnSplitParticleClick
           end
           object btnMergeParticles: TButton
@@ -1396,12 +1513,12 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 674
+            Top = 836
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Merge selected'
-            TabOrder = 17
+            TabOrder = 21
             OnClick = btnMergeParticlesClick
           end
           object lblOutlineSmooth: TLabel
@@ -1412,7 +1529,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
-            Top = 714
+            Top = 876
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Top = 10
@@ -1428,7 +1545,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 20
-            Top = 734
+            Top = 896
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1436,7 +1553,7 @@ inherited MapFrame: TMapFrame
             Increment = 0.5
             MaxValue = 20
             MinValue = 0.5
-            TabOrder = 18
+            TabOrder = 22
             Value = 2
           end
           object btnSmoothParticles: TButton
@@ -1447,12 +1564,12 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 758
+            Top = 920
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Caption = 'Smooth all outlines'
-            TabOrder = 19
+            TabOrder = 23
             OnClick = btnSmoothParticlesClick
           end
           object lblResults: TLabel
@@ -1463,7 +1580,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 1
-            Top = 788
+            Top = 950
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1478,7 +1595,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 140
-            Top = 799
+            Top = 961
             Width = 191
             AxisList = <            
               item
@@ -1501,6 +1618,41 @@ inherited MapFrame: TMapFrame
             BorderSpacing.Top = 10
             Constraints.MinHeight = 140
             object srHist: TBarSeries
+              BarBrush.Color = clRed
+              BarWidthPercent = 90
+            end
+          end
+          object chAspect: TChart
+            AnchorSideLeft.Control = sbParticles
+            AnchorSideTop.Control = chHist
+            AnchorSideTop.Side = asrBottom
+            AnchorSideRight.Control = sbParticles
+            AnchorSideRight.Side = asrBottom
+            Left = 6
+            Height = 140
+            Top = 1111
+            Width = 191
+            AxisList = <            
+              item
+                Marks.LabelBrush.Style = bsClear
+                Minors = <>
+                Title.LabelFont.Orientation = 900
+                Title.LabelBrush.Style = bsClear
+              end            
+              item
+                Alignment = calBottom
+                Marks.LabelBrush.Style = bsClear
+                Minors = <>
+                Title.Visible = True
+                Title.LabelBrush.Style = bsClear
+              end>
+            Title.Text.Strings = (
+              'TAChart'
+            )
+            Anchors = [akTop, akLeft, akRight]
+            BorderSpacing.Top = 10
+            Constraints.MinHeight = 140
+            object srAspect: TBarSeries
               BarBrush.Color = clRed
               BarWidthPercent = 90
             end
