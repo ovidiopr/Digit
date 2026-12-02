@@ -986,7 +986,7 @@ begin
     else
     begin
       PushUndo;
-      if (S = psAreas) then
+      if (S = psAreas) or PA.Params.ColorClick then
         Id := PA.AddByColour(A.X, A.Y)
       else
         Id := PA.AddAt(A.X, A.Y);
@@ -1001,6 +1001,8 @@ begin
         DropUndo;
         if (S = psAreas) then
           ParticleMessage('No area of that colour at this point; try a higher colour tolerance.')
+        else if PA.Params.ColorClick then
+          ParticleMessage('No particle of that color at this point; try a higher color tolerance.')
         else
           ParticleMessage('No particle found at this point.');
       end;
@@ -1602,9 +1604,8 @@ begin
       else
         Grey[y*W + x] := Luminance(PlotImg.GetPixel(x, y));
   SetOf(S).SetImage(Grey, W, H, FMapScale);
-  if (S = psParticles) then Exit;
 
-  // Areas are grown on the displayed colours
+  // Regions grown by color use the displayed colors
   SetLength(RGB, W*H);
   for y := 0 to H - 1 do
     for x := 0 to W - 1 do
@@ -1612,7 +1613,7 @@ begin
       c := PlotImg.GetPixel(x, y);
       RGB[y*W + x] := c.red + (LongWord(c.green) shl 8) + (LongWord(c.blue) shl 16);
     end;
-  FAreas.SetColours(RGB);
+  SetOf(S).SetColours(RGB);
 end;
 
 function TMapImage.SetOf(S: TParticleSet): TParticleAnalysis;

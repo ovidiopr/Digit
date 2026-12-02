@@ -79,6 +79,10 @@ type
     btnAnalyze: TButton;
     btnExportParticles: TButton;
     lblEdit: TLabel;
+    lblClickMode: TLabel;
+    cbClickMode: TComboBox;
+    lblParticleTolerance: TLabel;
+    edtParticleTolerance: TBCTrackbarUpdown;
     btnDeleteParticles: TButton;
     btnDeleteAllParticles: TButton;
     btnDeleteExcluded: TButton;
@@ -138,6 +142,7 @@ type
     procedure btnExportParticlesClick(Sender: TObject);
     procedure chkShowClick(Sender: TObject);
     procedure chkSplitClick(Sender: TObject);
+    procedure cbClickModeChange(Sender: TObject);
     procedure btnDeleteParticlesClick(Sender: TObject);
     procedure btnSplitParticleClick(Sender: TObject);
     procedure btnMergeParticlesClick(Sender: TObject);
@@ -549,6 +554,7 @@ begin
     lblMinDiameter.Caption := Format('Minimum diameter (%s)', [MapImage.MapScale.Units]);
     lblMaxDiameter.Caption := Format('Maximum diameter (%s, 0 = no limit)', [MapImage.MapScale.Units]);
     seSplitDepth.Enabled := chkSplit.Checked;
+    edtParticleTolerance.Enabled := cbClickMode.ItemIndex = 1;
     btnDeleteParticles.Enabled := Length(MapImage.SelectedParticles) > 0;
     btnSplitParticle.Enabled := Length(MapImage.SelectedParticles) = 1;
     btnMergeParticles.Enabled := Length(MapImage.SelectedParticles) > 1;
@@ -850,6 +856,11 @@ begin
   seSplitDepth.Enabled := chkSplit.Checked;
 end;
 
+procedure TMapFrame.cbClickModeChange(Sender: TObject);
+begin
+  edtParticleTolerance.Enabled := cbClickMode.ItemIndex = 1;
+end;
+
 procedure TMapFrame.btnDeleteParticlesClick(Sender: TObject);
 begin
   MapImage.DeleteSelectedParticles;
@@ -1004,6 +1015,9 @@ begin
   P.MaxAspect := seMaxAspect.Value;
   P.ExcludeEdges := chkEdges.Checked;
   P.OutlineSmoothing := seOutlineSmooth.Value;
+  P.ColorClick := cbClickMode.ItemIndex = 1;
+  P.ColourTolerance := edtParticleTolerance.Value;
+  P.BorderGrowth := 0;
   MapImage.Particles.Params := P;
 
   P := MapImage.Areas.Params;
@@ -1045,6 +1059,12 @@ begin
   end;
   chkEdges.Checked := P.ExcludeEdges;
   seOutlineSmooth.Value := P.OutlineSmoothing;
+  if P.ColorClick then
+    cbClickMode.ItemIndex := 1
+  else
+    cbClickMode.ItemIndex := 0;
+  edtParticleTolerance.Value := P.ColourTolerance;
+  edtParticleTolerance.Enabled := P.ColorClick;
   chkShow.Checked := MapImage.ShowParticles;
   seThreshold.Enabled := cbThreshold.ItemIndex = Ord(tmManual);
 

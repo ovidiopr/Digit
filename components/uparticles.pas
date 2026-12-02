@@ -30,6 +30,8 @@ type
     // Areas grown by colour
     ColourTolerance: Integer;
     BorderGrowth: Integer;
+    // A click on the background grows a particle by color, not by threshold
+    ColorClick: Boolean;
   end;
 
   TContour = array of TPoint;
@@ -2399,6 +2401,7 @@ begin
     SetAttribute('OutlineSmoothing', UTF8Decode(XMLFloat(FParams.OutlineSmoothing)));
     SetAttribute('ColourTolerance', UTF8Decode(IntToStr(FParams.ColourTolerance)));
     SetAttribute('BorderGrowth', UTF8Decode(IntToStr(FParams.BorderGrowth)));
+    SetAttribute('ColorClick', UTF8Decode(BoolToStr(FParams.ColorClick, True)));
     SetAttribute('Left', UTF8Decode(IntToStr(FRegion.Left)));
     SetAttribute('Top', UTF8Decode(IntToStr(FRegion.Top)));
     SetAttribute('Right', UTF8Decode(IntToStr(FRegion.Right)));
@@ -2467,6 +2470,7 @@ begin
   FParams.OutlineSmoothing := GetXMLFloat(Node, 'OutlineSmoothing', 2);
   FParams.ColourTolerance := StrToIntDef(GetXMLAttr(Node, 'ColourTolerance'), 32);
   FParams.BorderGrowth := StrToIntDef(GetXMLAttr(Node, 'BorderGrowth'), 1);
+  FParams.ColorClick := ReadBool('ColorClick', False);
   FRegion := TRect.Create(StrToIntDef(GetXMLAttr(Node, 'Left'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Top'), 0),
                           StrToIntDef(GetXMLAttr(Node, 'Right'), 0),
