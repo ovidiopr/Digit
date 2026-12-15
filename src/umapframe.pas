@@ -536,7 +536,7 @@ begin
     btnExportSummary.Enabled := MapImage.Features.Count > 0;
     btnExportProfile.Enabled := Assigned(MapImage.SelectedFeature) and (MapImage.SelectedFeature.Count > 1);
 
-    // Colour bar
+    // Color bar
     with MapImage.ColorBar do
       if Defined or NeedsRebuild then
       begin
@@ -545,14 +545,13 @@ begin
           lblColorBar.Caption := lblColorBar.Caption + ' (log)';
       end
       else
-        lblColorBar.Caption := 'Not defined: pick both ends with the Colour bar tool';
+        lblColorBar.Caption := 'Not defined: pick both ends with the Color bar tool';
     btnExportGrid.Enabled := MapImage.ColorBar.Defined or MapImage.ColorBar.NeedsRebuild;
     btnClearColorBar.Enabled := btnExportGrid.Enabled;
 
     btnAnalyze.Enabled := MapImage.ImageIsLoaded;
     btnExportParticles.Enabled := MapImage.Particles.Count > 0;
-    lblMinDiameter.Caption := Format('Minimum diameter (%s)', [MapImage.MapScale.Units]);
-    lblMaxDiameter.Caption := Format('Maximum diameter (%s, 0 = no limit)', [MapImage.MapScale.Units]);
+    lblMinDiameter.Caption := Format('Diameter (%s, 0 = no limit)', [MapImage.MapScale.Units]);
     seSplitDepth.Enabled := chkSplit.Checked;
     edtParticleTolerance.Enabled := cbClickMode.ItemIndex = 1;
     btnDeleteParticles.Enabled := Length(MapImage.SelectedParticles) > 0;
@@ -1172,7 +1171,7 @@ begin
   V[1] := '1';
   V[2] := '';
   V[3] := 'False';
-  if AskValues('Colour bar', ['Value at first point', 'Value at second point', 'Units',
+  if AskValues('Color bar', ['Value at first point', 'Value at second point', 'Units',
     '?Logarithmic scale'], V) then
     MapImage.SetColorBar(P1, P2, ParseFloat(V[0]), ParseFloat(V[1]),
                      SameText(V[3], 'True'), Trim(V[2]));

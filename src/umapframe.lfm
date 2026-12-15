@@ -70,7 +70,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Control = sbCalibration
             AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 15
+            Height = 16
             Top = 4
             Width = 206
             Anchors = [akTop, akLeft, akRight]
@@ -86,8 +86,8 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Control = sbCalibration
             AnchorSideRight.Side = asrBottom
             Left = 6
-            Height = 19
-            Top = 23
+            Height = 18
+            Top = 24
             Width = 206
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -136,7 +136,7 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 218
+          ClientWidth = 203
           ParentBackground = False
           TabOrder = 0
           object lvFeatures: TListView
@@ -1238,19 +1238,18 @@ inherited MapFrame: TMapFrame
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
-            Caption = 'Minimum diameter (px)'
+            Caption = 'Diameter (px, 0 = no limit)'
             ParentColor = False
           end
           object seMinDiameter: TFloatSpinEdit
             AnchorSideLeft.Control = sbParticles
             AnchorSideTop.Control = lblMinDiameter
             AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = sbParticles
-            AnchorSideRight.Side = asrBottom
+            AnchorSideRight.Control = lblMaxDiameter
             Left = 6
             Height = 20
             Top = 378
-            Width = 191
+            Width = 88
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             DecimalPlaces = 4
@@ -1260,29 +1259,29 @@ inherited MapFrame: TMapFrame
           end
           object lblMaxDiameter: TLabel
             AnchorSideLeft.Control = sbParticles
+            AnchorSideLeft.Side = asrCenter
             AnchorSideTop.Control = seMinDiameter
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = sbParticles
+            AnchorSideTop.Side = asrCenter
             AnchorSideRight.Side = asrBottom
-            Left = 6
+            Left = 98
             Height = 16
-            Top = 402
-            Width = 191
-            Anchors = [akTop, akLeft, akRight]
+            Top = 380
+            Width = 6
             BorderSpacing.Around = 4
-            Caption = 'Maximum diameter (px, 0 = no limit)'
+            Caption = '-'
             ParentColor = False
           end
           object seMaxDiameter: TFloatSpinEdit
-            AnchorSideLeft.Control = sbParticles
-            AnchorSideTop.Control = lblMaxDiameter
-            AnchorSideTop.Side = asrBottom
+            AnchorSideLeft.Control = lblMaxDiameter
+            AnchorSideLeft.Side = asrBottom
+            AnchorSideTop.Control = seMinDiameter
+            AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbParticles
             AnchorSideRight.Side = asrBottom
-            Left = 6
+            Left = 108
             Height = 20
-            Top = 422
-            Width = 191
+            Top = 378
+            Width = 89
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             DecimalPlaces = 4
@@ -1298,23 +1297,22 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
-            Top = 446
+            Top = 402
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
-            Caption = 'Minimum aspect ratio'
+            Caption = 'Aspect ratio (0 = no limit)'
             ParentColor = False
           end
           object seMinAspect: TFloatSpinEdit
             AnchorSideLeft.Control = sbParticles
             AnchorSideTop.Control = lblMinAspect
             AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = sbParticles
-            AnchorSideRight.Side = asrBottom
+            AnchorSideRight.Control = lblMaxAspect
             Left = 6
             Height = 20
-            Top = 466
-            Width = 191
+            Top = 422
+            Width = 88
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Increment = 0.1
@@ -1326,29 +1324,29 @@ inherited MapFrame: TMapFrame
           end
           object lblMaxAspect: TLabel
             AnchorSideLeft.Control = sbParticles
+            AnchorSideLeft.Side = asrCenter
             AnchorSideTop.Control = seMinAspect
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = sbParticles
+            AnchorSideTop.Side = asrCenter
             AnchorSideRight.Side = asrBottom
-            Left = 6
+            Left = 98
             Height = 16
-            Top = 490
-            Width = 191
-            Anchors = [akTop, akLeft, akRight]
+            Top = 424
+            Width = 6
             BorderSpacing.Around = 4
-            Caption = 'Maximum aspect ratio (0 = no limit)'
+            Caption = '-'
             ParentColor = False
           end
           object seMaxAspect: TFloatSpinEdit
-            AnchorSideLeft.Control = sbParticles
-            AnchorSideTop.Control = lblMaxAspect
-            AnchorSideTop.Side = asrBottom
+            AnchorSideLeft.Control = lblMaxAspect
+            AnchorSideLeft.Side = asrBottom
+            AnchorSideTop.Control = seMinAspect
+            AnchorSideTop.Side = asrCenter
             AnchorSideRight.Control = sbParticles
             AnchorSideRight.Side = asrBottom
-            Left = 6
+            Left = 108
             Height = 20
-            Top = 510
-            Width = 191
+            Top = 422
+            Width = 89
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
             Increment = 0.1
@@ -1364,7 +1362,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 18
-            Top = 534
+            Top = 446
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1381,7 +1379,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 18
-            Top = 556
+            Top = 468
             Width = 105
             BorderSpacing.Around = 4
             Caption = 'Show outlines'
@@ -1398,7 +1396,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 578
+            Top = 490
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1414,7 +1412,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 608
+            Top = 520
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1430,7 +1428,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 64
-            Top = 648
+            Top = 560
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Top = 10
@@ -1447,7 +1445,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
-            Top = 716
+            Top = 628
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1462,7 +1460,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 19
-            Top = 736
+            Top = 648
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1485,7 +1483,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
-            Top = 759
+            Top = 671
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1500,7 +1498,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 22
-            Top = 779
+            Top = 691
             Width = 191
             AllowNegativeValues = False
             BarExponent = 1
@@ -1582,7 +1580,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 805
+            Top = 717
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1598,7 +1596,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 835
+            Top = 747
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1614,7 +1612,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 865
+            Top = 777
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1630,7 +1628,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 895
+            Top = 807
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1646,7 +1644,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 925
+            Top = 837
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1662,7 +1660,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 16
-            Top = 965
+            Top = 877
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Top = 10
@@ -1678,7 +1676,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 20
-            Top = 985
+            Top = 897
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1697,7 +1695,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 26
-            Top = 1009
+            Top = 921
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1713,7 +1711,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 1
-            Top = 1039
+            Top = 951
             Width = 191
             Anchors = [akTop, akLeft, akRight]
             BorderSpacing.Around = 4
@@ -1728,7 +1726,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 140
-            Top = 1050
+            Top = 962
             Width = 191
             AxisList = <            
               item
@@ -1763,7 +1761,7 @@ inherited MapFrame: TMapFrame
             AnchorSideRight.Side = asrBottom
             Left = 6
             Height = 140
-            Top = 1200
+            Top = 1112
             Width = 191
             AxisList = <            
               item
@@ -1815,7 +1813,7 @@ inherited MapFrame: TMapFrame
           ChildSizing.Layout = cclLeftToRightThenTopToBottom
           ChildSizing.ControlsPerLine = 1
           ClientHeight = 249
-          ClientWidth = 218
+          ClientWidth = 203
           ParentBackground = False
           TabOrder = 0
           object lblAreaTolerance: TLabel
@@ -2212,7 +2210,7 @@ inherited MapFrame: TMapFrame
             Width = 218
             VertScrollBar.Page = 247
             ClientHeight = 247
-            ClientWidth = 216
+            ClientWidth = 201
             inherited gbVertex1: TGroupBox
               Width = 201
               ClientWidth = 191
@@ -2364,17 +2362,17 @@ inherited MapFrame: TMapFrame
     TabOrder = 1
     object tsPicture: TTabSheet
       Caption = 'Image'
-      ClientHeight = 470
-      ClientWidth = 767
+      ClientHeight = 464
+      ClientWidth = 765
       object ScrollBox: TScrollBox
         Left = 0
-        Height = 470
+        Height = 464
         Top = 0
-        Width = 767
+        Width = 765
         HorzScrollBar.Page = 100
         VertScrollBar.Page = 100
         Align = alClient
-        ClientHeight = 466
+        ClientHeight = 462
         ClientWidth = 763
         ParentBackground = False
         TabOrder = 0
@@ -2408,13 +2406,13 @@ inherited MapFrame: TMapFrame
     end
     object tsLog: TTabSheet
       Caption = 'Log'
-      ClientHeight = 470
-      ClientWidth = 767
+      ClientHeight = 464
+      ClientWidth = 765
       object msgArea: TListBox
         Left = 0
-        Height = 470
+        Height = 464
         Top = 0
-        Width = 767
+        Width = 765
         Align = alClient
         ItemHeight = 0
         Style = lbOwnerDrawFixed
