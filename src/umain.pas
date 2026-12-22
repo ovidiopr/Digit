@@ -458,7 +458,7 @@ const
 
 var
   DigitMainForm: TDigitMainForm;
-  MustOpen: Boolean;
+  MustOpen: Boolean = True;
   {$IFDEF TIFF_CLIPBOARD_FORMAT}
 tiffClipboardFormat: TClipboardFormat;
   {$ENDIF}
@@ -1052,7 +1052,6 @@ end;
 //Beginning of form functions
 procedure TDigitMainForm.FormActivate(Sender: TObject);
 begin
-  MustOpen := True;
   if Assigned(ActivePlot) then
     with ActivePlot do
     begin
@@ -1095,7 +1094,7 @@ end;
 
 procedure TDigitMainForm.FormShow(Sender: TObject);
 var
-  i: Byte;
+  i: Integer;
   S: String;
 begin
   if MustOpen then
@@ -1103,14 +1102,14 @@ begin
     S := '';
     for i := 1 to ParamCount do
     begin
+      // Names with unquoted spaces arrive in several pieces
       S := S + ParamStr(i);
-      if UpperCase(Copy(ParamStr(i), Length(ParamStr(i)) - 3, 1)) = '.' then
+      if FileExists(ParamStr(i)) then
+        S := ParamStr(i);
+      if FileExists(S) then
       begin
-        if FileExists(S) then
-        begin
-          OpenFile(S);
-          S := '';
-        end;
+        OpenFile(ExpandFileName(S));
+        S := '';
       end
       else
         S := S + ' ';
