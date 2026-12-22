@@ -1138,7 +1138,12 @@ var
   i: Integer;
   F: TextFile;
   PtCv: TCurve;
+  FS: TFormatSettings;
 begin
+  // Commas separate the columns, so decimals always use a point
+  FS := DefaultFormatSettings;
+  FS.DecimalSeparator := '.';
+
   //Export digitization to a .csv file
   DigitMainForm.SaveDataDlg.FileName := ExtractFilePath(DigitFileName) +
     PlotImage.Plot.DigitCurve.Name + '.csv';
@@ -1151,7 +1156,7 @@ begin
       PlotImage.Plot.Scale.YLabel + '"');
       PtCv := PlotImage.Plot.PlotCurve;
       for i := 0 to PtCv.Count - 1 do
-        Writeln(F, PtCv.Point[i].ToStr('%.5g'));
+        Writeln(F, Format('%.5g, %.5g', [PtCv.X[i], PtCv.Y[i]], FS));
     finally
       PtCv.Free;
       CloseFile(F);
