@@ -1856,6 +1856,7 @@ begin
 
   WhiteBoard.SetSize(Width, Height);
   WhiteBoard.PutImage(0, 0, ZoomImg, dmSet);
+  RepaintAll;
 
   IsChanged := True;
 end;
@@ -1883,6 +1884,7 @@ begin
 
     WhiteBoard.SetSize(Width, Height);
     WhiteBoard.PutImage(0, 0, ZoomImg, dmSet);
+    RepaintAll;
   end;
 end;
 
@@ -1916,6 +1918,9 @@ begin
       RebuildGridCurves(Boxes);
 
     ResetZoomImage;
+
+    WhiteBoard.SetSize(Width, Height);
+    WhiteBoard.PutImage(0, 0, ZoomImg, dmSet);
     RepaintAll;
   finally
     SetLength(Boxes, 0);
