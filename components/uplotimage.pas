@@ -1055,17 +1055,18 @@ begin
     Exit;
   end;
 
+  // Keep the previous curve as an undo step
+  Plot.DigitCurve.NextCurve(False);
+
   if FCurrentDigitMode = digColorTracing then
   begin
     // Color Tracing Result Logic
-    Plot.DigitCurve.NextCurve(False); // Start a new curve segment
     for i := 0 to ACurve.Count - 1 do
       Plot.Curve.AddPoint(ACurve.Point[i]);
   end
   else
   begin
     // Spectrum/Line Tracing Result Logic
-    Plot.Curve.Clear;
     dmin := MaxDouble;
     best := 0;
 
