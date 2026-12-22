@@ -2399,6 +2399,10 @@ end;
 procedure TPlotFrame.ToolCurveAddExecute(Sender: TObject);
 begin
   PlotImage.AddCurve;
+
+  // Update the curve list
+  CurveCount := PlotImage.CurveCount;
+
   tcCurves.TabIndex := PlotImage.CurveCount - 1;
   tcCurvesTabChanged(Self, PlotImage.CurveCount - 1);
 end;
