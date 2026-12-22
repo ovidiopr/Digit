@@ -993,8 +993,22 @@ begin
 end;
 
 procedure TPlotFrame.EditCopyCurveExecute(Sender: TObject);
+var
+  i: Integer;
+  Lines: TStringList;
 begin
-  leData.CopyToClipboard(False);
+  // The table is filled in batches, so copy the curve itself
+  Lines := TStringList.Create;
+  try
+    Lines.Add(leData.TitleCaptions[0] + #9 + leData.TitleCaptions[1]);
+    with PlotImage do
+      if Plot.Scale.IsValid then
+        for i := 0 to NumPoints - 1 do
+          Lines.Add(Format('%.5g'#9'%.5g', [Point[i].X, Point[i].Y]));
+    Clipboard.AsText := Lines.Text;
+  finally
+    Lines.Free;
+  end;
 end;
 
 procedure TPlotFrame.EditIX1Change(Sender: TObject; AByUser: Boolean);
