@@ -3,7 +3,7 @@ Version: 5.0
 Section: utils
 Priority: optional
 Architecture: @ARCH@
-Depends: libc6, curl
+Depends: libc6, curl, libgtk2.0-0t64 | libgtk2.0-0
 Maintainer: Ovidio <ovidio@bytesfall.com>
 Description: Digit application
  Digit allows you to digitize scanned documents.
