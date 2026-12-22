@@ -60,19 +60,8 @@ jobs:
 
         sudo apt-get update
 
-        # Install all Lazarus dependencies
-        sudo apt-get install -y \
-          libgtk2.0-dev \
-          libgtk2.0-0 \
-          libglib2.0-0 \
-          libx11-6 \
-          libxext6 \
-          libxrender1 \
-          libcairo2 \
-          libpango-1.0-0 \
-          libpangocairo-1.0-0 \
-          libgdk-pixbuf2.0-0 \
-          libatk1.0-0
+        # The GTK2 development package installs all Lazarus dependencies
+        sudo apt-get install -y libgtk2.0-dev
 
         sudo dpkg -i fpc-laz_${{ matrix.FPC_VER }}_${{ matrix.ARCH_VER }}.deb fpc-src_${{ matrix.FPC_VER }}_${{ matrix.ARCH_VER }}.deb lazarus-project_${LAZ_VER}_${{ matrix.ARCH_VER }}.deb
         sudo apt-get install -f -y
